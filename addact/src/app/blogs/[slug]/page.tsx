@@ -11,7 +11,13 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { slug } = await params;
   const blog = await getBlogBySlug(slug);
   const seo = blog?.SEO;
-  if (!seo) return { title: "Blog" };
+  const fallbackCanonical = `https://addact.net/blogs/${slug}`;
+  if (!seo) {
+    return {
+      title: "Blog",
+      alternates: { canonical: fallbackCanonical },
+    };
+  }
 
   return {
     title: seo.metaTitle,
@@ -25,7 +31,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       title: seo.twitterCardTitle,
     },
     alternates: {
-      canonical: seo.canonicalURL || undefined,
+      canonical: seo.canonicalURL || fallbackCanonical,
     },
     robots: seo.metaRobots
       ? {

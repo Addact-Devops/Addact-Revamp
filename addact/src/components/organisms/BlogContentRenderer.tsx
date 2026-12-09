@@ -32,7 +32,7 @@ export default function BlogContentRenderer({ blocks }: { blocks: ContentBlock[]
       {blocks &&
         blocks?.length > 0 &&
         blocks?.map((block, index) => {
-          if (block.h1) return <Heading key={block.id || index} level={1} text={block.h1} />;
+          if (block.h1) return <Heading key={block.id || index} level={2} text={block.h1} />;
           if (block.h2) return <Heading key={block.id || index} level={2} text={block.h2} />;
           if (block.h3) return <Heading key={block.id || index} level={3} text={block.h3} />;
           if (block.h4) return <Heading key={block.id || index} level={4} text={block.h4} />;
