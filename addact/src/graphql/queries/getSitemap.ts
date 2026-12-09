@@ -1,6 +1,8 @@
 import { gql } from "graphql-request";
 import client from "../client";
 
+import { IMAGE_FIELDS } from "../fragments/common";
+
 export type SitemapBannerType = {
   BannerTitle?: string;
   BannerDescription?: string;
@@ -27,11 +29,8 @@ const sitemapQuery = gql`
         Banner {
           ... on ComponentBannerBanner {
             BannerImage {
-              url
-              width
-              height
-              alternativeText
-            }
+      ${IMAGE_FIELDS}
+    }
             BannerTitle
             BannerDescription
           }

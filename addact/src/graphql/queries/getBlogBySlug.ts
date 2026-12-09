@@ -1,25 +1,16 @@
 import { gql } from "graphql-request";
 import client from "../client";
 
+import { LINK_FIELDS, SEO_FIELDS, HEADINGS_FIELDS, IMAGE_FIELDS } from "../fragments/common";
+
 const GET_BLOG_BY_SLUG = gql`
   query GetBlogBySlug($filters: AddactBlogFiltersInput) {
     addactBlogs(filters: $filters) {
       Slug
 
       SEO {
-        metaTitle
-        metaDescription
-        ogTitle
-        ogDescription
-        ogImage {
-          url
-        }
-        metaRobots
-        twitterCardTitle
-        canonicalURL
-        structuredData
-        languageTag
-      }
+      ${SEO_FIELDS}
+    }
 
       HeadingSection {
         ... on ComponentBaseTemplateCommonSection {
@@ -32,20 +23,12 @@ const GET_BLOG_BY_SLUG = gql`
           BannerTitle
           BannerDescription
           BannerImage {
-            alternativeText
-            height
-            name
-            url
-            width
-          }
+      ${IMAGE_FIELDS}
+    }
           PublishDate
           ReadNow {
-            id
-            href
-            label
-            target
-            isExternal
-          }
+      ${LINK_FIELDS}
+    }
           author {
             Author {
               AuthorName
@@ -60,47 +43,16 @@ const GET_BLOG_BY_SLUG = gql`
       }
 
       BlogContent {
-        ... on ComponentHeadingsH6 {
-          id
-          h6
-        }
-        ... on ComponentHeadingsH5 {
-          id
-          h5
-        }
-        ... on ComponentHeadingsH4 {
-          id
-          h5
-        }
-        ... on ComponentHeadingsH3 {
-          id
-          h3
-        }
-        ... on ComponentHeadingsH2 {
-          id
-          h2
-        }
-        ... on ComponentHeadingsH1 {
-          id
-          h1
-        }
-        ... on ComponentSharedImage {
+        ${HEADINGS_FIELDS}
+... on ComponentSharedImage {
           id
           Image {
-            alternativeText
-            name
-            height
-            url
-            width
-          }
+      ${IMAGE_FIELDS}
+    }
         }
         ... on ComponentSharedLink {
-          id
-          href
-          label
-          target
-          isExternal
-        }
+      ${LINK_FIELDS}
+    }
         ... on ComponentBaseTemplateRichtext {
           id
           Richtext
@@ -116,12 +68,8 @@ const GET_BLOG_BY_SLUG = gql`
           AuthorName
           AuthorDescription
           AuthorImage {
-            alternativeText
-            height
-            width
-            url
-            name
-          }
+      ${IMAGE_FIELDS}
+    }
           designation {
             DesignationTitle
           }
@@ -142,20 +90,12 @@ const GET_BLOG_BY_SLUG = gql`
           ... on ComponentBlogHeroBannerBlogHeroBanner {
             BannerTitle
             BannerImage {
-              alternativeText
-              height
-              name
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             PublishDate
             ReadNow {
-              id
-              href
-              label
-              target
-              isExternal
-            }
+      ${LINK_FIELDS}
+    }
             author {
               Author {
                 AuthorName
@@ -176,26 +116,14 @@ const GET_BLOG_BY_SLUG = gql`
             Title
             ClassName
             Links {
-              id
-              href
-              label
-              target
-              isExternal
-            }
+      ${LINK_FIELDS}
+    }
             Icons {
-              alternativeText
-              name
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             HoverIcon {
-              alternativeText
-              name
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
           }
         }
       }
@@ -212,19 +140,11 @@ const GET_BLOG_BY_SLUG = gql`
             CardTitle
             CardDescription
             CardLink {
-              id
-              href
-              label
-              target
-              isExternal
-            }
+      ${LINK_FIELDS}
+    }
             BgImage {
-              width
-              url
-              name
-              height
-              alternativeText
-            }
+      ${IMAGE_FIELDS}
+    }
           }
           ... on Error {
             code

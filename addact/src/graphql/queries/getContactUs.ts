@@ -2,6 +2,8 @@ import { gql } from "graphql-request";
 import client from "../client"; // Adjust path if needed
 import { Image, Link } from "@/types/common";
 
+import { LINK_FIELDS, SEO_FIELDS, IMAGE_FIELDS } from "../fragments/common";
+
 export const GET_CONTACT_US = gql`
   query Contactus {
     contactus {
@@ -13,11 +15,8 @@ export const GET_CONTACT_US = gql`
         Banner {
           ... on ComponentBannerBanner {
             BannerImage {
-              url
-              alternativeText
-              width
-              height
-            }
+      ${IMAGE_FIELDS}
+    }
             BannerTitle
             BannerDescription
             BannerLink {
@@ -28,11 +27,8 @@ export const GET_CONTACT_US = gql`
         }
       }
       AddactTeamImage {
-        url
-        alternativeText
-        width
-        height
-      }
+      ${IMAGE_FIELDS}
+    }
       TitleLine1
       TitleLine2
       Descriptions
@@ -54,11 +50,8 @@ export const GET_CONTACT_US = gql`
         LeftTitle
         LeftDescription
         LeftBackgroundImage {
-          url
-          alternativeText
-          width
-          height
-        }
+      ${IMAGE_FIELDS}
+    }
         RightTitle
         RightDescription
         RecipientEmails
@@ -70,38 +63,19 @@ export const GET_CONTACT_US = gql`
             Title
             Description
             Image {
-              alternativeText
-              height
-              name
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             Link {
-              id
-              href
-              label
-              target
-              isExternal
-            }
+      ${LINK_FIELDS}
+    }
           }
         }
         pageReference
         RecipientEmails
       }
       SEO {
-        metaTitle
-        metaDescription
-        ogTitle
-        ogDescription
-        ogImage {
-          url
-        }
-        metaRobots
-        twitterCardTitle
-        canonicalURL
-        structuredData
-        languageTag
-      }
+      ${SEO_FIELDS}
+    }
     }
   }
 `;

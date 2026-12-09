@@ -2,40 +2,25 @@ import { gql } from "graphql-request";
 import client from "../client";
 import { Heading, Image, Link } from "./getHomePage";
 
+import { LINK_FIELDS, SEO_FIELDS, HEADINGS_FIELDS, IMAGE_FIELDS } from "../fragments/common";
+
 const servicesDetailSlugQuery = gql`
   query ServicesDetailSlug($filters: ServicesDetailFiltersInput) {
     servicesDetails(filters: $filters) {
       SEO {
-        metaTitle
-        metaDescription
-        ogTitle
-        ogDescription
-        ogImage {
-          url
-        }
-        metaRobots
-        twitterCardTitle
-        canonicalURL
-        structuredData
-        languageTag
-      }
+      ${SEO_FIELDS}
+    }
       Banner: banner {
         Banner {
           ... on ComponentBannerBanner {
             BannerTitle
             BannerDescription
             BannerLogo {
-              alternativeText
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             BannerImage {
-              alternativeText
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             isTextAlignCenter
             isVideo
             show_searchbox
@@ -48,11 +33,8 @@ const servicesDetailSlugQuery = gql`
               isExternal
               SubDisc
               Icon {
-                alternativeText
-                height
-                url
-                width
-              }
+      ${IMAGE_FIELDS}
+    }
             }
           }
         }
@@ -63,12 +45,8 @@ const servicesDetailSlugQuery = gql`
         CTAImage {
           ... on ComponentSharedImage {
             Image {
-              alternativeText
-              height
-              name
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
           }
         }
         CTALink {
@@ -81,60 +59,14 @@ const servicesDetailSlugQuery = gql`
           }
         }
         Title {
-          ... on ComponentHeadingsH6 {
-            id
-            h6
-          }
-          ... on ComponentHeadingsH5 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH4 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH3 {
-            id
-            h3
-          }
-          ... on ComponentHeadingsH2 {
-            id
-            h2
-          }
-          ... on ComponentHeadingsH1 {
-            id
-            h1
-          }
-        }
+          ${HEADINGS_FIELDS}
+}
       }
 
       whyaddact {
         Title {
-          ... on ComponentHeadingsH1 {
-            id
-            h1
-          }
-          ... on ComponentHeadingsH2 {
-            id
-            h2
-          }
-          ... on ComponentHeadingsH3 {
-            id
-            h3
-          }
-          ... on ComponentHeadingsH4 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH5 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH6 {
-            id
-            h6
-          }
-        }
+          ${HEADINGS_FIELDS}
+}
         pageReference
         GlobalCard {
           ... on ComponentBaseTemplatePromo {
@@ -142,19 +74,11 @@ const servicesDetailSlugQuery = gql`
             Title
             Description
             Image {
-              alternativeText
-              height
-              name
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             Link {
-              id
-              href
-              label
-              target
-              isExternal
-            }
+      ${LINK_FIELDS}
+    }
           }
         }
       }
@@ -180,11 +104,8 @@ const servicesDetailSlugQuery = gql`
               isExternal
               SubDisc
               Icon {
-                alternativeText
-                height
-                url
-                width
-              }
+      ${IMAGE_FIELDS}
+    }
             }
           }
         }
@@ -198,11 +119,8 @@ const servicesDetailSlugQuery = gql`
             title
             description
             image {
-              alternativeText
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             link {
               id
               href
@@ -210,11 +128,8 @@ const servicesDetailSlugQuery = gql`
               isExternal
               SubDisc
               Icon {
-                alternativeText
-                url
-                width
-                height
-              }
+      ${IMAGE_FIELDS}
+    }
             }
           }
         }
@@ -233,11 +148,8 @@ const servicesDetailSlugQuery = gql`
               title
               description
               image {
-                alternativeText
-                url
-                width
-                height
-              }
+      ${IMAGE_FIELDS}
+    }
               link {
                 id
                 href
@@ -246,11 +158,8 @@ const servicesDetailSlugQuery = gql`
                 isExternal
                 SubDisc
                 Icon {
-                  alternativeText
-                  height
-                  url
-                  width
-                }
+      ${IMAGE_FIELDS}
+    }
               }
             }
           }
@@ -260,31 +169,8 @@ const servicesDetailSlugQuery = gql`
 
       our_process: ourProcess {
         Title {
-          ... on ComponentHeadingsH6 {
-            id
-            h6
-          }
-          ... on ComponentHeadingsH5 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH4 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH3 {
-            id
-            h3
-          }
-          ... on ComponentHeadingsH2 {
-            id
-            h2
-          }
-          ... on ComponentHeadingsH1 {
-            id
-            h1
-          }
-          ... on Error {
+          ${HEADINGS_FIELDS}
+... on Error {
             code
             message
           }
@@ -297,11 +183,8 @@ const servicesDetailSlugQuery = gql`
           isExternal
           SubDisc
           Icon {
-            alternativeText
-            width
-            url
-            height
-          }
+      ${IMAGE_FIELDS}
+    }
         }
         ProcessData {
           ... on ComponentBaseTemplateTitleWithDescription {
@@ -315,11 +198,8 @@ const servicesDetailSlugQuery = gql`
               isExternal
               SubDisc
               Icon {
-                alternativeText
-                height
-                url
-                width
-              }
+      ${IMAGE_FIELDS}
+    }
             }
           }
         }

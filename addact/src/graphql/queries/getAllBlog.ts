@@ -1,6 +1,8 @@
 import { gql } from "graphql-request";
 import client from "../client";
 
+import { LINK_FIELDS, IMAGE_FIELDS } from "../fragments/common";
+
 const GET_ALL_BLOGS = gql`
   query AddactBlogs($page: Int, $pageSize: Int, $sort: [String]) {
     blogs {
@@ -44,12 +46,8 @@ const GET_ALL_BLOGS = gql`
           BannerTitle
           BannerDescription
           BannerImage {
-            url
-            width
-            height
-            name
-            alternativeText
-          }
+      ${IMAGE_FIELDS}
+    }
           PublishDate
           author {
             Author {
@@ -57,12 +55,8 @@ const GET_ALL_BLOGS = gql`
             }
           }
           ReadNow {
-            id
-            href
-            label
-            target
-            isExternal
-          }
+      ${LINK_FIELDS}
+    }
           blogcategory {
             Category {
               CategoryTitle

@@ -2,40 +2,25 @@ import { gql } from "graphql-request";
 import client from "../client";
 import { Heading, Image, Link } from "./getHomePage";
 
+import { LINK_FIELDS, SEO_FIELDS, HEADINGS_FIELDS, IMAGE_FIELDS } from "../fragments/common";
+
 const aiServiceQuery = gql`
   query AiSolveProblem {
     aiService {
       SEO {
-        metaTitle
-        metaDescription
-        ogTitle
-        ogDescription
-        ogImage {
-          url
-        }
-        metaRobots
-        twitterCardTitle
-        canonicalURL
-        structuredData
-        languageTag
-      }
+      ${SEO_FIELDS}
+    }
       Banner {
         Banner {
           ... on ComponentBannerBanner {
             BannerTitle
             BannerDescription
             BannerLogo {
-              alternativeText
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             BannerImage {
-              alternativeText
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             isTextAlignCenter
             isVideo
             show_searchbox
@@ -48,11 +33,8 @@ const aiServiceQuery = gql`
               isExternal
               SubDisc
               Icon {
-                alternativeText
-                height
-                url
-                width
-              }
+      ${IMAGE_FIELDS}
+    }
             }
           }
         }
@@ -63,12 +45,8 @@ const aiServiceQuery = gql`
         CTAImage {
           ... on ComponentSharedImage {
             Image {
-              alternativeText
-              height
-              name
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
           }
         }
         CTALink {
@@ -81,31 +59,8 @@ const aiServiceQuery = gql`
           }
         }
         Title {
-          ... on ComponentHeadingsH6 {
-            id
-            h6
-          }
-          ... on ComponentHeadingsH5 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH4 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH3 {
-            id
-            h3
-          }
-          ... on ComponentHeadingsH2 {
-            id
-            h2
-          }
-          ... on ComponentHeadingsH1 {
-            id
-            h1
-          }
-        }
+          ${HEADINGS_FIELDS}
+}
       }
 
       faq {
@@ -118,31 +73,8 @@ const aiServiceQuery = gql`
       }
          whyaddact {
         Title {
-          ... on ComponentHeadingsH1 {
-            id
-            h1
-          }
-          ... on ComponentHeadingsH2 {
-            id
-            h2
-          }
-          ... on ComponentHeadingsH3 {
-            id
-            h3
-          }
-          ... on ComponentHeadingsH4 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH5 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH6 {
-            id
-            h6
-          }
-        }
+          ${HEADINGS_FIELDS}
+}
         pageReference
         GlobalCard {
           ... on ComponentBaseTemplatePromo {
@@ -150,19 +82,11 @@ const aiServiceQuery = gql`
             Title
             Description
             Image {
-              alternativeText
-              height
-              name
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             Link {
-              id
-              href
-              label
-              target
-              isExternal
-            }
+      ${LINK_FIELDS}
+    }
           }
         }
       }
@@ -180,11 +104,8 @@ const aiServiceQuery = gql`
               isExternal
               SubDisc
               Icon {
-                alternativeText
-                height
-                url
-                width
-              }
+      ${IMAGE_FIELDS}
+    }
             }
           }
         }
@@ -200,11 +121,8 @@ const aiServiceQuery = gql`
           tabContent {
             title
             logo {
-              alternativeText
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
           }
         }
       }
@@ -215,17 +133,11 @@ const aiServiceQuery = gql`
           list {
             title
             image {
-              alternativeText
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             bgImage {
-              alternativeText
-              url
-              width
-              height
-            }
+      ${IMAGE_FIELDS}
+    }
           }
         }
       }
@@ -237,11 +149,8 @@ const aiServiceQuery = gql`
             title
             description
             image {
-              alternativeText
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             link {
               id
               href
@@ -250,11 +159,8 @@ const aiServiceQuery = gql`
               isExternal
               SubDisc
               Icon {
-                alternativeText
-                height
-                url
-                width
-              }
+      ${IMAGE_FIELDS}
+    }
             }
           }
         }
@@ -266,11 +172,8 @@ const aiServiceQuery = gql`
             title
             description
             image {
-              alternativeText
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             link {
               id
               href
@@ -279,11 +182,8 @@ const aiServiceQuery = gql`
               isExternal
               SubDisc
               Icon {
-                alternativeText
-                height
-                url
-                width
-              }
+      ${IMAGE_FIELDS}
+    }
             }
           }
           serviceList {
@@ -292,11 +192,8 @@ const aiServiceQuery = gql`
               title
               description
               image {
-                alternativeText
-                height
-                url
-                width
-              }
+      ${IMAGE_FIELDS}
+    }
               link {
                 id
                 href
@@ -305,11 +202,8 @@ const aiServiceQuery = gql`
                 isExternal
                 SubDisc
                 Icon {
-                  alternativeText
-                  height
-                  url
-                  width
-                }
+      ${IMAGE_FIELDS}
+    }
               }
             }
           }
@@ -318,31 +212,8 @@ const aiServiceQuery = gql`
 
       ourprocess {
         Title {
-          ... on ComponentHeadingsH6 {
-            id
-            h6
-          }
-          ... on ComponentHeadingsH5 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH4 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH3 {
-            id
-            h3
-          }
-          ... on ComponentHeadingsH2 {
-            id
-            h2
-          }
-          ... on ComponentHeadingsH1 {
-            id
-            h1
-          }
-          ... on Error {
+          ${HEADINGS_FIELDS}
+... on Error {
             code
             message
           }
@@ -359,11 +230,8 @@ const aiServiceQuery = gql`
               isExternal
               SubDisc
               Icon {
-                alternativeText
-                height
-                url
-                width
-              }
+      ${IMAGE_FIELDS}
+    }
             }
           }
         }
@@ -376,11 +244,8 @@ const aiServiceQuery = gql`
             title
             description
             image {
-              alternativeText
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             link {
               id
               href
@@ -388,11 +253,8 @@ const aiServiceQuery = gql`
               isExternal
               SubDisc
               Icon {
-                alternativeText
-                url
-                width
-                height
-              }
+      ${IMAGE_FIELDS}
+    }
             }
           }
         }

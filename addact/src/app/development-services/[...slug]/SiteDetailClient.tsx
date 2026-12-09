@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 // import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
 
@@ -45,11 +45,15 @@ const SiteDetailClient = ({ data }: { data: PageData }) => {
   const [loading, setLoading] = useState(false); // set false, we already have data
 
   const params = useParams();
-  const slugArray = Array.isArray(params?.slug)
-    ? params.slug
-    : typeof params?.slug === "string"
-      ? [params.slug]
-      : [];
+  const slugArray = useMemo(
+    () =>
+      Array.isArray(params?.slug)
+        ? params.slug
+        : typeof params?.slug === "string"
+          ? [params.slug]
+          : [],
+    [params?.slug],
+  );
 
   useEffect(() => {
     if (!pageData && slugArray.length > 0) {

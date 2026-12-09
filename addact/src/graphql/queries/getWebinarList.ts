@@ -2,6 +2,8 @@ import { gql } from "graphql-request";
 import client from "../client";
 import { Image } from "@/types/common";
 
+import { IMAGE_FIELDS } from "../fragments/common";
+
 const GET_WEBINAR_LIST_PAGE = gql`
   query WebinarList {
     webinar {
@@ -11,12 +13,8 @@ const GET_WEBINAR_LIST_PAGE = gql`
             BannerTitle
             BannerDescription
             BannerImage {
-              alternativeText
-              height
-              name
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
           }
         }
       }
@@ -33,12 +31,8 @@ const GET_WEBINAR_LIST_PAGE = gql`
           BannerTitle
           BannerDescription
           BannerImage {
-            alternativeText
-            height
-            name
-            url
-            width
-          }
+      ${IMAGE_FIELDS}
+    }
           PublishDate
           ReadNow {
             id

@@ -1,6 +1,8 @@
 import { gql } from "graphql-request";
 import client from "../client";
 
+import { LINK_FIELDS, HEADINGS_FIELDS, IMAGE_FIELDS } from "../fragments/common";
+
 const GET_HOME_PAGE = gql`
   query Home {
     home {
@@ -13,81 +15,27 @@ const GET_HOME_PAGE = gql`
       }
       cta {
         Title {
-          ... on ComponentHeadingsH6 {
-            id
-            h6
-          }
-          ... on ComponentHeadingsH5 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH4 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH3 {
-            id
-            h3
-          }
-          ... on ComponentHeadingsH2 {
-            id
-            h2
-          }
-          ... on ComponentHeadingsH1 {
-            id
-            h1
-          }
-        }
+          ${HEADINGS_FIELDS}
+}
         CTAImage {
           ... on ComponentSharedImage {
             Image {
-              alternativeText
-              height
-              name
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             id
           }
         }
         CTALink {
           ... on ComponentSharedLink {
-            id
-            href
-            label
-            target
-            isExternal
-          }
+      ${LINK_FIELDS}
+    }
         }
         pageReference
       }
       ourprocess {
         Title {
-          ... on ComponentHeadingsH1 {
-            id
-            h1
-          }
-          ... on ComponentHeadingsH2 {
-            id
-            h2
-          }
-          ... on ComponentHeadingsH3 {
-            id
-            h3
-          }
-          ... on ComponentHeadingsH4 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH5 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH6 {
-            id
-            h6
-          }
-        }
+          ${HEADINGS_FIELDS}
+}
         ProcessData {
           ... on ComponentBaseTemplateTitleWithDescription {
             id
@@ -101,12 +49,8 @@ const GET_HOME_PAGE = gql`
           ... on ComponentBannerBanner {
             BannerDescription
             BannerImage {
-              alternativeText
-              height
-              name
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             BannerLink {
               href
               id
@@ -123,12 +67,8 @@ const GET_HOME_PAGE = gql`
           ... on ComponentBaseTemplatePromo {
             Description
             Image {
-              alternativeText
-              height
-              name
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             Link {
               href
               isExternal
@@ -141,31 +81,8 @@ const GET_HOME_PAGE = gql`
           }
         }
         Title {
-          ... on ComponentHeadingsH1 {
-            id
-            h1
-          }
-          ... on ComponentHeadingsH2 {
-            id
-            h2
-          }
-          ... on ComponentHeadingsH3 {
-            id
-            h3
-          }
-          ... on ComponentHeadingsH4 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH5 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH6 {
-            id
-            h6
-          }
-        }
+          ${HEADINGS_FIELDS}
+}
         documentId
         pageReference
       }
@@ -176,19 +93,11 @@ const GET_HOME_PAGE = gql`
             Title
             Description
             Image {
-              alternativeText
-              height
-              name
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             Link {
-              id
-              href
-              label
-              target
-              isExternal
-            }
+      ${LINK_FIELDS}
+    }
           }
         }
         RecipientEmails
@@ -196,31 +105,8 @@ const GET_HOME_PAGE = gql`
       }
       whyaddact {
         Title {
-          ... on ComponentHeadingsH1 {
-            id
-            h1
-          }
-          ... on ComponentHeadingsH2 {
-            id
-            h2
-          }
-          ... on ComponentHeadingsH3 {
-            id
-            h3
-          }
-          ... on ComponentHeadingsH4 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH5 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH6 {
-            id
-            h6
-          }
-        }
+          ${HEADINGS_FIELDS}
+}
         pageReference
         GlobalCard {
           ... on ComponentBaseTemplatePromo {
@@ -228,19 +114,11 @@ const GET_HOME_PAGE = gql`
             Title
             Description
             Image {
-              alternativeText
-              height
-              name
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             Link {
-              id
-              href
-              label
-              target
-              isExternal
-            }
+      ${LINK_FIELDS}
+    }
           }
         }
       }
@@ -248,45 +126,29 @@ const GET_HOME_PAGE = gql`
         Title
         Locations
         Video {
-          alternativeText
-          url
-          name
-          width
-          height
-        }
+      ${IMAGE_FIELDS}
+    }
       }
       animationBanner {
         animationTitle
         firstAnimationImage {
-          alternativeText
-          height
-          url
-          width
-        }
+      ${IMAGE_FIELDS}
+    }
         secondAnimationImage {
-          alternativeText
-          height
-          url
-          width
-        }
+      ${IMAGE_FIELDS}
+    }
         bannerTitle
         bannerDescription
         bannerSubTitle {
           Title
         }
         bannerImage {
-          alternativeText
-          height
-          url
-          width
-        }
+      ${IMAGE_FIELDS}
+    }
         bannerLink {
           Icon {
-            alternativeText
-            height
-            url
-            width
-          }
+      ${IMAGE_FIELDS}
+    }
           SubDisc
           href
           id
@@ -309,18 +171,12 @@ const GET_HOME_PAGE = gql`
             isExternal
             SubDisc
             Icon {
-              alternativeText
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
           }
           image {
-            alternativeText
-            height
-            url
-            width
-          }
+      ${IMAGE_FIELDS}
+    }
           sublinks {
             id
             href
@@ -329,11 +185,8 @@ const GET_HOME_PAGE = gql`
             isExternal
             SubDisc
             Icon {
-              alternativeText
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
           }
         }
       }
@@ -344,34 +197,22 @@ const GET_HOME_PAGE = gql`
           description
           tagLine
           firstImage {
-            alternativeText
-            height
-            url
-            width
-          }
+      ${IMAGE_FIELDS}
+    }
           secondImage {
-            alternativeText
-            height
-            url
-            width
-          }
+      ${IMAGE_FIELDS}
+    }
           firstLayerlogos {
             tooltip
             Image {
-              alternativeText
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
           }
           secondLayerlogos {
             tooltip
             Image {
-              alternativeText
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
           }
         }
       }
@@ -384,11 +225,8 @@ const GET_HOME_PAGE = gql`
             title
             description
             image {
-              alternativeText
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             link {
               id
               href
@@ -396,11 +234,8 @@ const GET_HOME_PAGE = gql`
               isExternal
               SubDisc
               Icon {
-                alternativeText
-                url
-                width
-                height
-              }
+      ${IMAGE_FIELDS}
+    }
             }
           }
         }

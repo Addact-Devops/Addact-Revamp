@@ -3,23 +3,14 @@ import client from "../client";
 import { gql } from "graphql-request";
 import { Heading, Link } from "./getHomePage";
 
+import { LINK_FIELDS, SEO_FIELDS, HEADINGS_FIELDS, IMAGE_FIELDS } from "../fragments/common";
+
 const GET_PRESS_RELEASE_LIST_PAGE = gql`
   query QATesting {
     qaTestingAndSupport {
       SEO {
-        metaTitle
-        metaDescription
-        ogTitle
-        ogDescription
-        ogImage {
-          url
-        }
-        metaRobots
-        twitterCardTitle
-        canonicalURL
-        structuredData
-        languageTag
-      }
+      ${SEO_FIELDS}
+    }
 
       industry {
         industryListTitle
@@ -29,11 +20,8 @@ const GET_PRESS_RELEASE_LIST_PAGE = gql`
             title
             description
             image {
-              alternativeText
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             link {
               id
               href
@@ -41,42 +29,16 @@ const GET_PRESS_RELEASE_LIST_PAGE = gql`
               isExternal
               SubDisc
               Icon {
-                alternativeText
-                url
-                width
-                height
-              }
+      ${IMAGE_FIELDS}
+    }
             }
           }
         }
       }
       whyaddact {
         Title {
-          ... on ComponentHeadingsH1 {
-            id
-            h1
-          }
-          ... on ComponentHeadingsH2 {
-            id
-            h2
-          }
-          ... on ComponentHeadingsH3 {
-            id
-            h3
-          }
-          ... on ComponentHeadingsH4 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH5 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH6 {
-            id
-            h6
-          }
-        }
+          ${HEADINGS_FIELDS}
+}
         pageReference
         GlobalCard {
           ... on ComponentBaseTemplatePromo {
@@ -84,19 +46,11 @@ const GET_PRESS_RELEASE_LIST_PAGE = gql`
             Title
             Description
             Image {
-              alternativeText
-              height
-              name
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             Link {
-              id
-              href
-              label
-              target
-              isExternal
-            }
+      ${LINK_FIELDS}
+    }
           }
         }
       }
@@ -107,17 +61,11 @@ const GET_PRESS_RELEASE_LIST_PAGE = gql`
             BannerTitle
             BannerDescription
             BannerLogo {
-              alternativeText
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             BannerImage {
-              alternativeText
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             isTextAlignCenter
             isVideo
             show_searchbox
@@ -130,11 +78,8 @@ const GET_PRESS_RELEASE_LIST_PAGE = gql`
               isExternal
               SubDisc
               Icon {
-                alternativeText
-                height
-                url
-                width
-              }
+      ${IMAGE_FIELDS}
+    }
             }
           }
         }
@@ -153,11 +98,8 @@ const GET_PRESS_RELEASE_LIST_PAGE = gql`
               title
               description
               image {
-                alternativeText
-                url
-                width
-                height
-              }
+      ${IMAGE_FIELDS}
+    }
               link {
                 id
                 href
@@ -166,11 +108,8 @@ const GET_PRESS_RELEASE_LIST_PAGE = gql`
                 isExternal
                 SubDisc
                 Icon {
-                  alternativeText
-                  height
-                  url
-                  width
-                }
+      ${IMAGE_FIELDS}
+    }
               }
             }
           }
@@ -184,12 +123,8 @@ const GET_PRESS_RELEASE_LIST_PAGE = gql`
         CTAImage {
           ... on ComponentSharedImage {
             Image {
-              alternativeText
-              height
-              name
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
           }
         }
         CTALink {
@@ -202,31 +137,8 @@ const GET_PRESS_RELEASE_LIST_PAGE = gql`
           }
         }
         Title {
-          ... on ComponentHeadingsH6 {
-            id
-            h6
-          }
-          ... on ComponentHeadingsH5 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH4 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH3 {
-            id
-            h3
-          }
-          ... on ComponentHeadingsH2 {
-            id
-            h2
-          }
-          ... on ComponentHeadingsH1 {
-            id
-            h1
-          }
-        }
+          ${HEADINGS_FIELDS}
+}
       }
       faq {
         Title
@@ -246,41 +158,15 @@ const GET_PRESS_RELEASE_LIST_PAGE = gql`
           tabContent {
             title
             logo {
-              alternativeText
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
           }
         }
       }
       ourprocess {
         Title {
-          ... on ComponentHeadingsH1 {
-            id
-            h1
-          }
-          ... on ComponentHeadingsH2 {
-            id
-            h2
-          }
-          ... on ComponentHeadingsH3 {
-            id
-            h3
-          }
-          ... on ComponentHeadingsH4 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH5 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH6 {
-            id
-            h6
-          }
-        }
+          ${HEADINGS_FIELDS}
+}
         link {
           id
           href
@@ -289,11 +175,8 @@ const GET_PRESS_RELEASE_LIST_PAGE = gql`
           isExternal
           SubDisc
           Icon {
-            alternativeText
-            width
-            url
-            height
-          }
+      ${IMAGE_FIELDS}
+    }
         }
         ProcessData {
           ... on ComponentBaseTemplateTitleWithDescription {
@@ -316,11 +199,8 @@ const GET_PRESS_RELEASE_LIST_PAGE = gql`
               isExternal
               SubDisc
               Icon {
-                alternativeText
-                height
-                url
-                width
-              }
+      ${IMAGE_FIELDS}
+    }
             }
           }
         }

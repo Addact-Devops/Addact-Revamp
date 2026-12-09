@@ -2,40 +2,25 @@ import { gql } from "graphql-request";
 import client from "../client";
 import { Heading, Image, Link } from "./getHomePage";
 
+import { LINK_FIELDS, SEO_FIELDS, HEADINGS_FIELDS, IMAGE_FIELDS } from "../fragments/common";
+
 const hireExpertsQuery = gql`
   query HireExpert {
     hireExpert {
       SEO {
-        metaTitle
-        metaDescription
-        ogTitle
-        ogDescription
-        ogImage {
-          url
-        }
-        metaRobots
-        twitterCardTitle
-        canonicalURL
-        structuredData
-        languageTag
-      }
+      ${SEO_FIELDS}
+    }
       Banner {
         Banner {
           ... on ComponentBannerBanner {
             BannerTitle
             BannerDescription
             BannerLogo {
-              alternativeText
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             BannerImage {
-              alternativeText
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             isTextAlignCenter
             isVideo
             show_searchbox
@@ -48,11 +33,8 @@ const hireExpertsQuery = gql`
               isExternal
               SubDisc
               Icon {
-                alternativeText
-                height
-                url
-                width
-              }
+      ${IMAGE_FIELDS}
+    }
             }
           }
         }
@@ -63,12 +45,8 @@ const hireExpertsQuery = gql`
         CTAImage {
           ... on ComponentSharedImage {
             Image {
-              alternativeText
-              height
-              name
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
           }
         }
         CTALink {
@@ -81,60 +59,14 @@ const hireExpertsQuery = gql`
           }
         }
         Title {
-          ... on ComponentHeadingsH6 {
-            id
-            h6
-          }
-          ... on ComponentHeadingsH5 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH4 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH3 {
-            id
-            h3
-          }
-          ... on ComponentHeadingsH2 {
-            id
-            h2
-          }
-          ... on ComponentHeadingsH1 {
-            id
-            h1
-          }
-        }
+          ${HEADINGS_FIELDS}
+}
       }
 
       whyaddact {
         Title {
-          ... on ComponentHeadingsH1 {
-            id
-            h1
-          }
-          ... on ComponentHeadingsH2 {
-            id
-            h2
-          }
-          ... on ComponentHeadingsH3 {
-            id
-            h3
-          }
-          ... on ComponentHeadingsH4 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH5 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH6 {
-            id
-            h6
-          }
-        }
+          ${HEADINGS_FIELDS}
+}
         pageReference
         GlobalCard {
           ... on ComponentBaseTemplatePromo {
@@ -142,19 +74,11 @@ const hireExpertsQuery = gql`
             Title
             Description
             Image {
-              alternativeText
-              height
-              name
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             Link {
-              id
-              href
-              label
-              target
-              isExternal
-            }
+      ${LINK_FIELDS}
+    }
           }
         }
       }
@@ -180,11 +104,8 @@ const hireExpertsQuery = gql`
               isExternal
               SubDisc
               Icon {
-                alternativeText
-                height
-                url
-                width
-              }
+      ${IMAGE_FIELDS}
+    }
             }
           }
         }
@@ -200,11 +121,8 @@ const hireExpertsQuery = gql`
           tabContent {
             title
             logo {
-              alternativeText
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
           }
         }
       }
@@ -217,11 +135,8 @@ const hireExpertsQuery = gql`
             title
             description
             image {
-              alternativeText
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             link {
               id
               href
@@ -229,11 +144,8 @@ const hireExpertsQuery = gql`
               isExternal
               SubDisc
               Icon {
-                alternativeText
-                url
-                width
-                height
-              }
+      ${IMAGE_FIELDS}
+    }
             }
           }
         }
@@ -251,11 +163,8 @@ const hireExpertsQuery = gql`
               title
               description
               image {
-                alternativeText
-                height
-                url
-                width
-              }
+      ${IMAGE_FIELDS}
+    }
               link {
                 id
                 href
@@ -264,11 +173,8 @@ const hireExpertsQuery = gql`
                 isExternal
                 SubDisc
                 Icon {
-                  alternativeText
-                  height
-                  url
-                  width
-                }
+      ${IMAGE_FIELDS}
+    }
               }
             }
           }
@@ -277,31 +183,8 @@ const hireExpertsQuery = gql`
 
       ourprocess {
         Title {
-          ... on ComponentHeadingsH6 {
-            id
-            h6
-          }
-          ... on ComponentHeadingsH5 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH4 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH3 {
-            id
-            h3
-          }
-          ... on ComponentHeadingsH2 {
-            id
-            h2
-          }
-          ... on ComponentHeadingsH1 {
-            id
-            h1
-          }
-          ... on Error {
+          ${HEADINGS_FIELDS}
+... on Error {
             code
             message
           }
@@ -314,11 +197,8 @@ const hireExpertsQuery = gql`
           isExternal
           SubDisc
           Icon {
-            alternativeText
-            width
-            url
-            height
-          }
+      ${IMAGE_FIELDS}
+    }
         }
         ProcessData {
           ... on ComponentBaseTemplateTitleWithDescription {
@@ -332,11 +212,8 @@ const hireExpertsQuery = gql`
               isExternal
               SubDisc
               Icon {
-                alternativeText
-                height
-                url
-                width
-              }
+      ${IMAGE_FIELDS}
+    }
             }
           }
         }

@@ -1,6 +1,8 @@
 import { gql } from "graphql-request";
 import client from "../client";
 
+import { IMAGE_FIELDS } from "../fragments/common";
+
 const endpoint = process.env.NEXT_PUBLIC_STRAPI_GRAPHQL_ENDPOINT;
 
 if (!endpoint) {
@@ -22,9 +24,8 @@ const query = gql`
       Name
       Images(pagination: { limit: -1 }) {
         Image {
-          url
-          alternativeText
-        }
+      ${IMAGE_FIELDS}
+    }
         Year
       }
     }

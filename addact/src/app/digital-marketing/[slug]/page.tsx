@@ -23,7 +23,6 @@ export async function generateMetadata({ params }: { params: Params }) {
     metaRobots,
     twitterCardTitle,
     canonicalURL,
-    structuredData,
   } = data.SEO;
 
   return {
@@ -42,11 +41,6 @@ export async function generateMetadata({ params }: { params: Params }) {
     },
     robots: metaRobots || undefined,
     metadataBase: new URL("https://www.addact.net"),
-    ...(structuredData && {
-      other: {
-        structuredData: JSON.stringify(structuredData),
-      },
-    }),
   };
 }
 

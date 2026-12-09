@@ -3,6 +3,8 @@
 import { gql } from "graphql-request";
 import client from "../client";
 
+import { IMAGE_FIELDS } from "../fragments/common";
+
 export const GET_CLIENT_TESTIMONIALS = gql`
   query GetClientTestimonials {
     clientTestimonials {
@@ -16,11 +18,8 @@ export const GET_CLIENT_TESTIMONIALS = gql`
       bgText
       rating
       ratingImage {
-        alternativeText
-        height
-        url
-        width
-      }
+      ${IMAGE_FIELDS}
+    }
     }
   }
 `;

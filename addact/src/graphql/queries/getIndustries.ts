@@ -1,6 +1,8 @@
 import { gql } from "graphql-request";
 import client from "../client";
 
+import { LINK_FIELDS, IMAGE_FIELDS } from "../fragments/common";
+
 const industries_Query = gql`
   query industriesWeServes {
     industriesWeServes {
@@ -10,19 +12,11 @@ const industries_Query = gql`
       }
       Industries {
         Icons {
-          alternativeText
-          height
-          name
-          url
-          width
-        }
+      ${IMAGE_FIELDS}
+    }
         LinkIcons {
-          id
-          href
-          label
-          target
-          isExternal
-        }
+      ${LINK_FIELDS}
+    }
         Title
       }
     }
