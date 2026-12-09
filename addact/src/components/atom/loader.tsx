@@ -1,9 +1,27 @@
-import Image from "next/image";
-
 const Loader = () => {
   return (
-    <div className="flex items-center justify-center h-screen w-full">
-      <Image src="/loader.gif" alt="Loading..." width={100} height={100} />
+    <div
+      className="flex flex-col items-center justify-center min-h-[70vh] w-full gap-5"
+      role="status"
+      aria-label="Loading"
+    >
+      <div className="relative flex items-center justify-center w-20 h-20">
+        <span className="absolute inset-0 rounded-full bg-[#3C4CFF]/15 blur-md animate-pulse" />
+        <span className="absolute inset-0 rounded-full border-[3px] border-[#3C4CFF]/20" />
+        <span className="absolute inset-0 rounded-full border-[3px] border-transparent border-t-[#3C4CFF] border-r-[#3C4CFF] animate-spin" />
+        <span className="text-2xl font-bold tracking-wider text-white select-none">
+          A
+        </span>
+      </div>
+
+      <div className="flex flex-col items-center gap-2">
+        <span className="text-xs font-semibold uppercase tracking-[0.35em] text-white/80">
+          ADDACT
+        </span>
+        <div className="w-24 h-[2px] bg-white/10 rounded-full overflow-hidden">
+          <div className="h-full w-1/2 bg-[#3C4CFF] rounded-full animate-pulse" />
+        </div>
+      </div>
     </div>
   );
 };
