@@ -131,9 +131,9 @@ const AIDevelopmentProcess: FC<AIDevelopmentProcessProps> = ({ data }) => {
   return (
     <section className="w-full bg-[#0F0F0F]">
       <div className="container-main mx-auto flex flex-col min-h-screen px-6 py-10 md:px-12 md:py-16 lg:px-20! lg:py-24! xl:py-20!">
-        <h1 className="text-3xl md:text-5xl lg:text-6xl! font-bold! text-white tracking-tight mb-10 md:mb-14 xl:mb-20!">
+        <h2 className="text-3xl md:text-5xl lg:text-6xl! font-bold! text-white tracking-tight mb-10 md:mb-14 xl:mb-20!">
           {sectionTitle}
-        </h1>
+        </h2>
 
         <div className="flex flex-col lg:flex-row! gap-10 lg:gap-8 flex-1 items-start">
           <div className="w-full lg:w-1/2 flex flex-col">

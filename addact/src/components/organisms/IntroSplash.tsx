@@ -316,7 +316,7 @@ const IntroSplash = ({
             transition: "transform 550ms ease, opacity 550ms ease",
           }}
         >
-          <h1 className="text-white text-center font-bold uppercase leading-[1.1]">
+          <h2 className="text-white text-center font-bold uppercase leading-[1.1]">
             {firstLine && (
               <span className="block font-bold text-[36px] md:text-[60px] lg:text-[80px] xl:text-[100px] 2xl:text-[110px]">
                 {firstLine}
@@ -332,7 +332,7 @@ const IntroSplash = ({
                 </span>
               </span>
             )}
-          </h1>
+          </h2>
         </div>
 
         <button
