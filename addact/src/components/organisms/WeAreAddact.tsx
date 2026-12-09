@@ -95,8 +95,8 @@ const WeAreAddact: React.FC<Props> = ({ subtitle, title, content, image, numberC
             <Image
               src={image.url}
               alt={image.alternativeText || "We Are Addact"}
-              width={image.width}
-              height={image.height}
+              width={image.width ?? undefined}
+              height={image.height ?? undefined}
               className="rounded-2xl w-full h-auto object-cover max-h-[250px]"
             />
           </div>
