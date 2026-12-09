@@ -31,7 +31,7 @@ export default async function PortfolioDetailPage({ params }: { params: Params }
   return (
     <>
       <StructuredDataScript data={structuredData} />
-      <PortfolioDetailClient slug={slug} />
+      <PortfolioDetailClient slug={slug} initialData={seoData} />
     </>
   );
 }

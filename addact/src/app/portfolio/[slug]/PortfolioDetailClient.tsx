@@ -9,13 +9,20 @@ import "../../../styles/components/caseStudy-detail.scss";
 import Loader from "@/components/atom/loader";
 import { notFound } from "next/navigation";
 
-export default function PortfolioDetailClient({ slug }: { slug: string }) {
-  const [caseStudy, setCaseStudy] =
-    useState<CaseStudyBySlugResponse["addactCaseStudies"][number]>();
-  const [loading, setLoading] = useState(true);
+export default function PortfolioDetailClient({
+  slug,
+  initialData,
+}: {
+  slug: string;
+  initialData?: CaseStudyBySlugResponse["addactCaseStudies"][number];
+}) {
+  const [caseStudy, setCaseStudy] = useState<
+    CaseStudyBySlugResponse["addactCaseStudies"][number] | undefined
+  >(initialData);
+  const [loading, setLoading] = useState(!initialData);
 
   useEffect(() => {
-    if (slug) {
+    if (!initialData && slug) {
       const fetchData = async () => {
         const result = await getCaseStudyBySlug(slug);
         setCaseStudy(result);
@@ -23,7 +30,7 @@ export default function PortfolioDetailClient({ slug }: { slug: string }) {
       };
       fetchData();
     }
-  }, [slug]);
+  }, [slug, initialData]);
 
   if (loading) {
     return <Loader />;
