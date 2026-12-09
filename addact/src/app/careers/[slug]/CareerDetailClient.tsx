@@ -196,11 +196,10 @@ export default function CareerDetailClient({ data }: CareerDetailClientProps) {
       )}
 
       <section className="bg-[#f4f4f4] py-[40px]">
-        <div className="w-full px-6 sm:px-10 md:px-16 lg:px-24 mt-8 mb-10 text-[#1a1a1a] [&_h2]:!text-[24px] md:[&_h2]:!text-[30px] [&_h2]:!font-semibold [&_h2]:!text-[#0F0F0F] [&_h2]:mt-8 [&_h2]:mb-4 [&_h2]:pb-2 [&_h2]:border-b [&_h2]:border-gray-200 [&_h2:first-child]:mt-0 [&_h3]:!text-[18px] md:[&_h3]:!text-[22px] [&_h3]:!font-semibold [&_h3]:!text-[#0F0F0F] [&_h3]:mt-6 [&_h3]:mb-3 [&_p]:text-base [&_p]:leading-relaxed [&_p]:text-[#333] [&_p]:mb-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-2 [&_ul]:mb-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-2 [&_ol]:mb-6 [&_li]:text-base [&_li]:leading-relaxed [&_li]:text-[#333] [&_li::marker]:text-[#3C4CFF] [&_table]:block [&_table]:overflow-x-auto md:[&_table]:table [&_table]:w-full [&_table]:border-collapse [&_table]:my-6 [&_th]:bg-[#0F0F0F] [&_th]:text-white [&_th]:text-left [&_th]:px-4 [&_th]:py-3 [&_th]:text-sm [&_th]:font-semibold [&_td]:border [&_td]:border-gray-200 [&_td]:px-4 [&_td]:py-3 [&_td]:text-sm [&_td]:text-[#333]">
-          <BlogContentRenderer blocks={data.JobDescription} />
-        </div>
-
         <div className="container-main">
+          <div className="max-w-[1200px] mx-auto mt-8 mb-10 text-[#1a1a1a] [&_h2]:!text-[24px] md:[&_h2]:!text-[30px] [&_h2]:!font-semibold [&_h2]:!text-[#0F0F0F] [&_h2]:mt-8 [&_h2]:mb-4 [&_h2]:pb-2 [&_h2]:border-b [&_h2]:border-gray-200 [&_h2:first-child]:mt-0 [&_h3]:!text-[18px] md:[&_h3]:!text-[22px] [&_h3]:!font-semibold [&_h3]:!text-[#0F0F0F] [&_h3]:mt-6 [&_h3]:mb-3 [&_p]:text-base [&_p]:leading-relaxed [&_p]:text-[#333] [&_p]:mb-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-2 [&_ul]:mb-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-2 [&_ol]:mb-6 [&_li]:text-base [&_li]:leading-relaxed [&_li]:text-[#333] [&_li::marker]:text-[#3C4CFF] [&_table]:block [&_table]:overflow-x-auto md:[&_table]:table [&_table]:w-full [&_table]:border-collapse [&_table]:my-6 [&_th]:bg-[#0F0F0F] [&_th]:text-white [&_th]:text-left [&_th]:px-4 [&_th]:py-3 [&_th]:text-sm [&_th]:font-semibold [&_td]:border [&_td]:border-gray-200 [&_td]:px-4 [&_td]:py-3 [&_td]:text-sm [&_td]:text-[#333]">
+            <BlogContentRenderer blocks={data.JobDescription} />
+          </div>
 
           <section id="form" className="bg-[#f4f4f4] py-10 scroll-mt-20 md:scroll-mt-32">
             <div className="max-w-[1200px] mx-auto bg-white rounded-[20px] overflow-hidden flex flex-col md:flex-row shadow-lg">
