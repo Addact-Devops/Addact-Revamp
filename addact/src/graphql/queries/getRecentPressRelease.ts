@@ -2,6 +2,8 @@ import { gql } from "graphql-request";
 import client from "../client";
 import { Image } from "@/types/common";
 
+import { IMAGE_FIELDS } from "../fragments/common";
+
 const GET_RECENT_PRESS_RELEASE = gql`
   query Recentitem($pagination: PaginationArg, $sort: [String]) {
     addactPressReleases(pagination: $pagination, sort: $sort) {
@@ -9,12 +11,8 @@ const GET_RECENT_PRESS_RELEASE = gql`
         ... on ComponentBlogHeroBannerBlogHeroBanner {
           BannerTitle
           BannerImage {
-            alternativeText
-            height
-            name
-            url
-            width
-          }
+      ${IMAGE_FIELDS}
+    }
         }
       }
       Slug

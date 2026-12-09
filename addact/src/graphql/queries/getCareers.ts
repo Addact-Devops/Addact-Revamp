@@ -1,6 +1,8 @@
 import { gql } from "graphql-request";
 import client from "../client";
 
+import { LINK_FIELDS, HEADINGS_FIELDS, IMAGE_FIELDS } from "../fragments/common";
+
 const endpoint = process.env.NEXT_PUBLIC_STRAPI_GRAPHQL_ENDPOINT;
 
 if (!endpoint) {
@@ -21,42 +23,15 @@ const query = gql`
             BannerDescription
             show_searchbox
             BannerImage {
-              url
-              name
-              width
-              height
-              alternativeText
-            }
+      ${IMAGE_FIELDS}
+    }
           }
         }
       }
       Careercard {
         Title {
-          ... on ComponentHeadingsH1 {
-            id
-            h1
-          }
-          ... on ComponentHeadingsH2 {
-            id
-            h2
-          }
-          ... on ComponentHeadingsH3 {
-            id
-            h3
-          }
-          ... on ComponentHeadingsH4 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH5 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH6 {
-            id
-            h6
-          }
-          ... on ComponentBaseTemplateRichtext {
+          ${HEADINGS_FIELDS}
+... on ComponentBaseTemplateRichtext {
             id
             Richtext
           }
@@ -71,19 +46,11 @@ const query = gql`
             Title
             Description
             Image {
-              url
-              width
-              height
-              name
-              alternativeText
-            }
+      ${IMAGE_FIELDS}
+    }
             Link {
-              id
-              href
-              label
-              target
-              isExternal
-            }
+      ${LINK_FIELDS}
+    }
           }
           ... on Error {
             code
@@ -100,42 +67,22 @@ const query = gql`
         CardInfo {
           ... on ComponentReuseCard {
             AerrowIcon {
-              url
-              name
-              width
-              height
-              alternativeText
-            }
+      ${IMAGE_FIELDS}
+    }
             HoverIcon {
-              url
-              name
-              width
-              height
-              alternativeText
-            }
+      ${IMAGE_FIELDS}
+    }
             Icon {
-              url
-              name
-              width
-              height
-              alternativeText
-            }
+      ${IMAGE_FIELDS}
+    }
             LogoLink {
-              id
-              href
-              label
-              target
-              isExternal
-            }
+      ${LINK_FIELDS}
+    }
             LogoTitle
             TitleIcon {
               Icon {
-                url
-                name
-                width
-                height
-                alternativeText
-              }
+      ${IMAGE_FIELDS}
+    }
               Title
             }
           }

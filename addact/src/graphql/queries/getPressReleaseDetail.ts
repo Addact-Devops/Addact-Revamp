@@ -2,34 +2,21 @@ import { gql } from "graphql-request";
 import client from "../client";
 import { Heading, Image, Link } from "@/types/common";
 
+import { SEO_FIELDS, HEADINGS_FIELDS, IMAGE_FIELDS } from "../fragments/common";
+
 const GET_PRESS_RELEASE_DETAIL_PAGE = gql`
   query AddactPressReleases($filters: AddactPressReleaseFiltersInput) {
     addactPressReleases(filters: $filters) {
       SEO {
-        metaTitle
-        metaDescription
-        ogTitle
-        ogDescription
-        ogImage {
-          url
-        }
-        metaRobots
-        twitterCardTitle
-        canonicalURL
-        structuredData
-        languageTag
-      }
+      ${SEO_FIELDS}
+    }
       HeroBanner {
         ... on ComponentBlogHeroBannerBlogHeroBanner {
           BannerTitle
           BannerDescription
           BannerImage {
-            alternativeText
-            height
-            name
-            url
-            width
-          }
+      ${IMAGE_FIELDS}
+    }
         }
       }
       PressContent {
@@ -42,38 +29,11 @@ const GET_PRESS_RELEASE_DETAIL_PAGE = gql`
         ... on ComponentSharedImage {
           id
           Image {
-            alternativeText
-            height
-            name
-            url
-            width
-          }
+      ${IMAGE_FIELDS}
+    }
         }
-        ... on ComponentHeadingsH1 {
-          id
-          h1
-        }
-        ... on ComponentHeadingsH2 {
-          id
-          h2
-        }
-        ... on ComponentHeadingsH3 {
-          id
-          h3
-        }
-        ... on ComponentHeadingsH4 {
-          id
-          h5
-        }
-        ... on ComponentHeadingsH5 {
-          id
-          h5
-        }
-        ... on ComponentHeadingsH6 {
-          id
-          h6
-        }
-        ... on ComponentBaseTemplateRichtext {
+        ${HEADINGS_FIELDS}
+... on ComponentBaseTemplateRichtext {
           id
           Richtext
         }
@@ -89,19 +49,11 @@ const GET_PRESS_RELEASE_DETAIL_PAGE = gql`
               label
             }
             Icons {
-              alternativeText
-              height
-              name
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             HoverIcon {
-              alternativeText
-              height
-              name
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
           }
         }
       }

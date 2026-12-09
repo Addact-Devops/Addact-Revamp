@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 type ImageProps = {
   src: string;
   alt?: string;
@@ -7,12 +9,12 @@ type ImageProps = {
 
 export default function StrapiImage({ src, alt, width, height }: ImageProps) {
   return (
-    <img
+    <Image
       src={src}
       alt={alt || ""}
-      width={width}
-      height={height}
-      className="rounded-lg w-full my-4"
+      width={width || 1200}
+      height={height || 675}
+      className="rounded-lg w-full h-auto my-4"
     />
   );
 }

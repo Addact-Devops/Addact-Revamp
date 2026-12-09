@@ -3,6 +3,8 @@ import { gql } from "graphql-request";
 import client from "../client";
 import { Heading, Image } from "./getHomePage";
 
+import { SEO_FIELDS, IMAGE_FIELDS, HEADINGS_FIELDS } from "../fragments/common";
+
 /**
  * Main detail query — filtered by slug.
  * Now includes `faq`, `ContactUs`, and newly added `ProjectHighlights`.
@@ -14,19 +16,8 @@ const GET_INDUSTRY_BY_SLUG = gql`
       ReferenceTitle
 
       SEO {
-        metaTitle
-        metaDescription
-        ogTitle
-        ogDescription
-        ogImage {
-          url
-        }
-        metaRobots
-        twitterCardTitle
-        canonicalURL
-        structuredData
-        languageTag
-      }
+      ${SEO_FIELDS}
+    }
 
       HeroBanner {
         Banner {
@@ -34,17 +25,11 @@ const GET_INDUSTRY_BY_SLUG = gql`
             BannerTitle
             BannerDescription
             BannerLogo {
-              alternativeText
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             BannerImage {
-              alternativeText
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             isTextAlignCenter
             isVideo
             show_searchbox
@@ -57,11 +42,8 @@ const GET_INDUSTRY_BY_SLUG = gql`
               isExternal
               SubDisc
               Icon {
-                alternativeText
-                height
-                url
-                width
-              }
+      ${IMAGE_FIELDS}
+    }
             }
           }
         }
@@ -69,37 +51,13 @@ const GET_INDUSTRY_BY_SLUG = gql`
 
       OurPartner {
         Title {
-          ... on ComponentHeadingsH1 {
-            id
-            h1
-          }
-          ... on ComponentHeadingsH2 {
-            id
-            h2
-          }
-          ... on ComponentHeadingsH3 {
-            id
-            h3
-          }
-          ... on ComponentHeadingsH4 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH5 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH6 {
-            id
-            h6
-          }
-        }
+          ${HEADINGS_FIELDS}
+}
         Image {
           ... on ComponentSharedImage {
             Image {
-              url
-              alternativeText
-            }
+      ${IMAGE_FIELDS}
+    }
           }
         }
       }
@@ -131,23 +89,8 @@ const GET_INDUSTRY_BY_SLUG = gql`
             h2
             id
           }
-          ... on ComponentHeadingsH3 {
-            id
-            h3
-          }
-          ... on ComponentHeadingsH4 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH5 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH6 {
-            id
-            h6
-          }
-          ... on ComponentBaseTemplateRichtext {
+          ${HEADINGS_FIELDS}
+... on ComponentBaseTemplateRichtext {
             id
             Richtext
           }
@@ -157,11 +100,8 @@ const GET_INDUSTRY_BY_SLUG = gql`
             Title
             Description
             Image {
-              url
-              alternativeText
-              width
-              height
-            }
+      ${IMAGE_FIELDS}
+    }
           }
         }
       }
@@ -181,12 +121,8 @@ const GET_INDUSTRY_BY_SLUG = gql`
         CTAImage {
           ... on ComponentSharedImage {
             Image {
-              alternativeText
-              height
-              name
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
           }
         }
         CTALink {
@@ -197,31 +133,8 @@ const GET_INDUSTRY_BY_SLUG = gql`
           }
         }
         Title {
-          ... on ComponentHeadingsH6 {
-            id
-            h6
-          }
-          ... on ComponentHeadingsH5 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH4 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH3 {
-            id
-            h3
-          }
-          ... on ComponentHeadingsH2 {
-            id
-            h2
-          }
-          ... on ComponentHeadingsH1 {
-            id
-            h1
-          }
-          ... on Error {
+          ${HEADINGS_FIELDS}
+... on Error {
             code
             message
           }
@@ -245,11 +158,8 @@ const GET_INDUSTRY_BY_SLUG = gql`
             Title
             Description
             Image {
-              url
-              alternativeText
-              width
-              height
-            }
+      ${IMAGE_FIELDS}
+    }
           }
         }
         NameLable
@@ -270,11 +180,8 @@ const GET_INDUSTRY_BY_SLUG = gql`
               BannerTitle
               PublishDate
               BannerImage {
-                url
-                alternativeText
-                width
-                height
-              }
+      ${IMAGE_FIELDS}
+    }
             }
           }
         }
@@ -290,11 +197,8 @@ const GET_INDUSTRY_BY_SLUG = gql`
           tabContent {
             title
             logo {
-              alternativeText
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
           }
         }
       }

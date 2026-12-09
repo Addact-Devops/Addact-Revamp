@@ -1,6 +1,8 @@
 import client from "../client";
 import { gql } from "graphql-request";
 
+import { HEADINGS_FIELDS } from "../fragments/common";
+
 type Heading = {
   h1?: string;
   h2?: string;
@@ -31,31 +33,8 @@ export const getOurProcess = async (): Promise<OurProcessData> => {
       home {
         ourprocess {
           Title {
-            ... on ComponentHeadingsH1 {
-              id
-              h1
-            }
-            ... on ComponentHeadingsH2 {
-              id
-              h2
-            }
-            ... on ComponentHeadingsH3 {
-              id
-              h3
-            }
-            ... on ComponentHeadingsH4 {
-              id
-              h5
-            }
-            ... on ComponentHeadingsH5 {
-              id
-              h5
-            }
-            ... on ComponentHeadingsH6 {
-              id
-              h6
-            }
-          }
+            ${HEADINGS_FIELDS}
+}
           ProcessData {
             ... on ComponentBaseTemplateTitleWithDescription {
               id

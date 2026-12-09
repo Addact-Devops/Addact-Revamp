@@ -1,6 +1,8 @@
 import { gql } from "graphql-request";
 import client from "../client";
 
+import { SEO_FIELDS, IMAGE_FIELDS } from "../fragments/common";
+
 // -----------------------------
 // ✅ Types
 // -----------------------------
@@ -56,36 +58,19 @@ const projectCostEstimatorQuery = gql`
   query ProjectCostEstimator {
     projectCostEstimator {
       SEO {
-        metaTitle
-        metaDescription
-        ogTitle
-        ogDescription
-        ogImage {
-          url
-        }
-        metaRobots
-        twitterCardTitle
-        canonicalURL
-        structuredData
-        languageTag
-      }
+      ${SEO_FIELDS}
+    }
       banner {
         Banner {
           ... on ComponentBannerBanner {
             BannerImage {
-              url
-              alternativeText
-              width
-              height
-            }
+      ${IMAGE_FIELDS}
+    }
             BannerTitle
             BannerDescription
             BannerLogo {
-              url
-              alternativeText
-              width
-              height
-            }
+      ${IMAGE_FIELDS}
+    }
           }
         }
       }

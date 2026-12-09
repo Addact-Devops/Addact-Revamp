@@ -1,23 +1,14 @@
 import { gql } from "graphql-request";
 import client from "../client";
 
+import { LINK_FIELDS, SEO_FIELDS, HEADINGS_FIELDS } from "../fragments/common";
+
 const GET_CASE_STUDY_BY_SLUG = gql`
   query AddactCaseStudies($filters: AddactCaseStudyFiltersInput) {
     addactCaseStudies(filters: $filters) {
       SEO {
-        metaTitle
-        metaDescription
-        ogTitle
-        ogDescription
-        ogImage {
-          url
-        }
-        metaRobots
-        twitterCardTitle
-        canonicalURL
-        structuredData
-        languageTag
-      }
+      ${SEO_FIELDS}
+    }
       Slug
       HeadingSection {
         ... on ComponentBaseTemplateCommonSection {
@@ -50,12 +41,8 @@ const GET_CASE_STUDY_BY_SLUG = gql`
             }
           }
           ReadNow {
-            id
-            href
-            label
-            target
-            isExternal
-          }
+      ${LINK_FIELDS}
+    }
         }
         ... on Error {
           code
@@ -63,37 +50,10 @@ const GET_CASE_STUDY_BY_SLUG = gql`
         }
       }
       CaseStudyContent {
-        ... on ComponentHeadingsH6 {
-          id
-          h6
-        }
-        ... on ComponentHeadingsH5 {
-          id
-          h5
-        }
-        ... on ComponentHeadingsH4 {
-          id
-          h5
-        }
-        ... on ComponentHeadingsH3 {
-          id
-          h3
-        }
-        ... on ComponentHeadingsH2 {
-          id
-          h2
-        }
-        ... on ComponentHeadingsH1 {
-          id
-          h1
-        }
-        ... on ComponentSharedLink {
-          id
-          href
-          label
-          target
-          isExternal
-        }
+        ${HEADINGS_FIELDS}
+... on ComponentSharedLink {
+      ${LINK_FIELDS}
+    }
         ... on ComponentSharedImage {
           id
           Image {

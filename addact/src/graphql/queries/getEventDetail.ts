@@ -2,6 +2,8 @@ import { gql } from "graphql-request";
 import client from "../client";
 import { Heading, Image } from "@/types/common";
 
+import { SEO_FIELDS, HEADINGS_FIELDS, IMAGE_FIELDS } from "../fragments/common";
+
 const GET_EVENT_DETAIL_PAGE = gql`
   query AddactsEvents($filters: AddactEventsFiltersInput) {
     addactsEvents(filters: $filters) {
@@ -9,55 +11,24 @@ const GET_EVENT_DETAIL_PAGE = gql`
         ... on ComponentBlogHeroBannerBlogHeroBanner {
           BannerDescription
           BannerImage {
-            alternativeText
-            height
-            name
-            url
-            width
-          }
+      ${IMAGE_FIELDS}
+    }
           BannerTitle
           PublishDate
           eventLocation
         }
       }
       EventContent {
-        ... on ComponentHeadingsH1 {
-          id
-          h1
-        }
-        ... on ComponentHeadingsH2 {
-          id
-          h2
-        }
-        ... on ComponentHeadingsH3 {
-          id
-          h3
-        }
-        ... on ComponentHeadingsH4 {
-          id
-          h5
-        }
-        ... on ComponentHeadingsH5 {
-          id
-          h5
-        }
-        ... on ComponentHeadingsH6 {
-          id
-          h6
-        }
-        ... on ComponentBaseTemplateRichtext {
+        ${HEADINGS_FIELDS}
+... on ComponentBaseTemplateRichtext {
           id
           Richtext
         }
         ... on ComponentSharedImage {
           id
           Image {
-            alternativeText
-            height
-            name
-            url
-            width
-          }
+      ${IMAGE_FIELDS}
+    }
         }
         ... on ComponentSharedLink {
           id
@@ -87,19 +58,8 @@ const GET_EVENT_DETAIL_PAGE = gql`
         }
       }
       SEO {
-        metaTitle
-        metaDescription
-        ogTitle
-        ogDescription
-        ogImage {
-          url
-        }
-        metaRobots
-        twitterCardTitle
-        canonicalURL
-        structuredData
-        languageTag
-      }
+      ${SEO_FIELDS}
+    }
     }
   }
 `;

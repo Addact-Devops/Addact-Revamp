@@ -1,6 +1,8 @@
 import { gql } from "graphql-request";
 import client from "../client";
 
+import { IMAGE_FIELDS } from "../fragments/common";
+
 const ourInsights_Query = gql`
   query AddactBlogsAndCaseStudy {
     addactBlogs(pagination: { page: 1, pageSize: 2 }, sort: ["publishedAt:desc"]) {
@@ -16,12 +18,8 @@ const ourInsights_Query = gql`
         ... on ComponentBlogHeroBannerBlogHeroBanner {
           id
           BannerImage {
-            width
-            url
-            name
-            height
-            alternativeText
-          }
+      ${IMAGE_FIELDS}
+    }
           BannerDescription
           BannerTitle
           PublishDate
@@ -41,12 +39,8 @@ const ourInsights_Query = gql`
       HeroBanner {
         ... on ComponentBlogHeroBannerBlogHeroBanner {
           BannerImage {
-            alternativeText
-            height
-            name
-            url
-            width
-          }
+      ${IMAGE_FIELDS}
+    }
           BannerTitle
           ReadNow {
             href
@@ -138,11 +132,8 @@ const home_Query = gql`
               isExternal
               SubDisc
               Icon {
-                alternativeText
-                height
-                url
-                width
-              }
+      ${IMAGE_FIELDS}
+    }
             }
           }
         }

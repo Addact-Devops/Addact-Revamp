@@ -2,6 +2,8 @@ import { gql } from "graphql-request";
 import client from "../client";
 import { Image, Link } from "@/types/common";
 
+import { LINK_FIELDS, SEO_FIELDS, HEADINGS_FIELDS, IMAGE_FIELDS } from "../fragments/common";
+
 const GET_CAREER_DETAIL = gql`
   query careerDetailBySlug($filters: CareerDetailFiltersInput) {
     careerDetails(filters: $filters) {
@@ -9,68 +11,29 @@ const GET_CAREER_DETAIL = gql`
         ... on ComponentBannerBanner {
           BannerDescription
           BannerImage {
-            alternativeText
-            height
-            name
-            url
-            width
-          }
+      ${IMAGE_FIELDS}
+    }
           BannerTitle
           show_searchbox
           BannerLink {
-            id
-            href
-            label
-            target
-            isExternal
-          }
+      ${LINK_FIELDS}
+    }
         }
       }
       JobDescription {
-        ... on ComponentHeadingsH6 {
-          id
-          h6
-        }
-        ... on ComponentHeadingsH5 {
-          id
-          h5
-        }
-        ... on ComponentHeadingsH4 {
-          id
-          h5
-        }
-        ... on ComponentHeadingsH3 {
-          id
-          h3
-        }
-        ... on ComponentHeadingsH2 {
-          id
-          h2
-        }
-        ... on ComponentHeadingsH1 {
-          id
-          h1
-        }
-        ... on ComponentBaseTemplateRichtext {
+        ${HEADINGS_FIELDS}
+... on ComponentBaseTemplateRichtext {
           id
           Richtext
         }
         ... on ComponentSharedLink {
-          id
-          href
-          label
-          target
-          isExternal
-        }
+      ${LINK_FIELDS}
+    }
         ... on ComponentSharedImage {
           id
           Image {
-            alternativeText
-            height
-            name
-            url
-            width
-          }
+      ${IMAGE_FIELDS}
+    }
         }
       }
       PageHeading {
@@ -85,12 +48,8 @@ const GET_CAREER_DETAIL = gql`
           Title
           Description
           Image {
-            alternativeText
-            height
-            name
-            url
-            width
-          }
+      ${IMAGE_FIELDS}
+    }
         }
         FormFields {
           Form {
@@ -98,12 +57,8 @@ const GET_CAREER_DETAIL = gql`
               Title
               Description
               Image {
-                alternativeText
-                height
-                name
-                url
-                width
-              }
+      ${IMAGE_FIELDS}
+    }
               Link {
                 label
               }
@@ -123,19 +78,8 @@ const GET_CAREER_DETAIL = gql`
 
       # ✅ Added SEO fields exactly as per your requirement
       SEO {
-        metaTitle
-        metaDescription
-        ogTitle
-        ogDescription
-        ogImage {
-          url
-        }
-        metaRobots
-        twitterCardTitle
-        canonicalURL
-        structuredData
-        languageTag
-      }
+      ${SEO_FIELDS}
+    }
     }
   }
 `;

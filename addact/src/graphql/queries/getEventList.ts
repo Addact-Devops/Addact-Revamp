@@ -2,6 +2,8 @@ import { gql } from "graphql-request";
 import client from "../client";
 import { Image, Link } from "@/types/common";
 
+import { IMAGE_FIELDS } from "../fragments/common";
+
 const GET_EVENT_LIST_PAGE = gql`
   query EventList {
     event {
@@ -10,12 +12,8 @@ const GET_EVENT_LIST_PAGE = gql`
           ... on ComponentBannerBanner {
             BannerDescription
             BannerImage {
-              alternativeText
-              height
-              name
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             BannerLink {
               id
               href
@@ -35,12 +33,8 @@ const GET_EVENT_LIST_PAGE = gql`
       EventBanner {
         ... on ComponentBlogHeroBannerBlogHeroBanner {
           BannerImage {
-            alternativeText
-            height
-            name
-            url
-            width
-          }
+      ${IMAGE_FIELDS}
+    }
           BannerTitle
           PublishDate
           eventLocation

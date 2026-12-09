@@ -2,6 +2,8 @@ import { gql } from "graphql-request";
 import client from "../client";
 import { Heading, Image, Link } from "./getHomePage";
 
+import { LINK_FIELDS, SEO_FIELDS, HEADINGS_FIELDS, IMAGE_FIELDS } from "../fragments/common";
+
 const ServiceDetailBySlug = gql`
   query SubServicePages($filters: SubServicePageFiltersInput) {
     subServicePages(filters: $filters) {
@@ -10,12 +12,8 @@ const ServiceDetailBySlug = gql`
         BannerTitle
         BannerDescription
         BannerImage {
-          alternativeText
-          height
-          name
-          url
-          width
-        }
+      ${IMAGE_FIELDS}
+    }
         BannerLink {
           id
           href
@@ -39,31 +37,8 @@ const ServiceDetailBySlug = gql`
             }
           }
           Title {
-            ... on ComponentHeadingsH1 {
-              id
-              h1
-            }
-            ... on ComponentHeadingsH2 {
-              id
-              h2
-            }
-            ... on ComponentHeadingsH3 {
-              id
-              h3
-            }
-            ... on ComponentHeadingsH4 {
-              id
-              h5
-            }
-            ... on ComponentHeadingsH5 {
-              id
-              h5
-            }
-            ... on ComponentHeadingsH6 {
-              id
-              h6
-            }
-            ... on ComponentBaseTemplateRichtext {
+            ${HEADINGS_FIELDS}
+... on ComponentBaseTemplateRichtext {
               id
               Richtext
             }
@@ -76,43 +51,16 @@ const ServiceDetailBySlug = gql`
             Title
             id
             Link {
-              id
-              href
-              label
-              target
-              isExternal
-            }
+      ${LINK_FIELDS}
+    }
           }
           Description
         }
       }
       our_process {
         Title {
-          ... on ComponentHeadingsH1 {
-            id
-            h1
-          }
-          ... on ComponentHeadingsH2 {
-            id
-            h2
-          }
-          ... on ComponentHeadingsH3 {
-            id
-            h3
-          }
-          ... on ComponentHeadingsH4 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH5 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH6 {
-            id
-            h6
-          }
-        }
+          ${HEADINGS_FIELDS}
+}
         ProcessData {
           ... on ComponentBaseTemplateTitleWithDescription {
             id
@@ -123,31 +71,8 @@ const ServiceDetailBySlug = gql`
       }
       why_addact {
         Title {
-          ... on ComponentHeadingsH1 {
-            id
-            h1
-          }
-          ... on ComponentHeadingsH2 {
-            id
-            h2
-          }
-          ... on ComponentHeadingsH3 {
-            id
-            h3
-          }
-          ... on ComponentHeadingsH4 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH5 {
-            id
-            h5
-          }
-          ... on ComponentHeadingsH6 {
-            id
-            h6
-          }
-          ... on ComponentBaseTemplateRichtext {
+          ${HEADINGS_FIELDS}
+... on ComponentBaseTemplateRichtext {
             id
             Richtext
           }
@@ -160,12 +85,8 @@ const ServiceDetailBySlug = gql`
           ... on ComponentBaseTemplatePromo {
             Description
             Image {
-              alternativeText
-              height
-              name
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             Title
           }
         }
@@ -173,12 +94,8 @@ const ServiceDetailBySlug = gql`
       cta2 {
         CtaDescription
         CtaImage {
-          alternativeText
-          height
-          name
-          url
-          width
-        }
+      ${IMAGE_FIELDS}
+    }
         CtaLink {
           id
           href
@@ -190,12 +107,8 @@ const ServiceDetailBySlug = gql`
       cta {
         CtaDescription
         CtaImage {
-          alternativeText
-          height
-          name
-          url
-          width
-        }
+      ${IMAGE_FIELDS}
+    }
         CtaLink {
           id
           href
@@ -218,38 +131,19 @@ const ServiceDetailBySlug = gql`
             Title
             Description
             Image {
-              alternativeText
-              height
-              name
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             Link {
-              id
-              href
-              label
-              target
-              isExternal
-            }
+      ${LINK_FIELDS}
+    }
           }
         }
         pageReference
         RecipientEmails
       }
       SEO {
-        metaTitle
-        metaDescription
-        ogTitle
-        ogDescription
-        ogImage {
-          url
-        }
-        metaRobots
-        twitterCardTitle
-        canonicalURL
-        structuredData
-        languageTag
-      }
+      ${SEO_FIELDS}
+    }
     }
   }
 `;

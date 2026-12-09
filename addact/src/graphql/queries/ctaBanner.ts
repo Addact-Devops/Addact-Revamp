@@ -1,5 +1,7 @@
+import { cache } from "react";
 import client from "../client";
 import { gql } from "graphql-request";
+import { HEADINGS_FIELDS, IMAGE_FIELDS, LINK_FIELDS } from "../fragments/common";
 
 export type CTAImage = {
     Image: {
@@ -31,54 +33,25 @@ export type CtaBannerResponse = {
     };
 };
 
-export const getOurPartners = async (): Promise<CtaBannerResponse> => {
+export const getOurPartners = cache(async (): Promise<CtaBannerResponse> => {
     const query = gql`
         query Home {
             home {
                 cta {
                     Title {
-                        ... on ComponentHeadingsH6 {
-                            id
-                            h6
-                        }
-                        ... on ComponentHeadingsH5 {
-                            id
-                            h5
-                        }
-                        ... on ComponentHeadingsH4 {
-                            id
-                            h5
-                        }
-                        ... on ComponentHeadingsH3 {
-                            id
-                            h3
-                        }
-                        ... on ComponentHeadingsH2 {
-                            id
-                            h2
-                        }
-                        ... on ComponentHeadingsH1 {
-                            id
-                            h1
-                        }
+                        ${HEADINGS_FIELDS}
                     }
                     CTAImage {
                         ... on ComponentSharedImage {
                             Image {
-                                alternativeText
+                                ${IMAGE_FIELDS}
                                 caption
-                                width
-                                height
-                                url
                             }
                         }
                     }
                     CTALink {
                         ... on ComponentSharedLink {
-                            href
-                            label
-                            target
-                            isExternal
+                            ${LINK_FIELDS}
                         }
                     }
                 }
@@ -88,4 +61,4 @@ export const getOurPartners = async (): Promise<CtaBannerResponse> => {
 
     const data = await client.request(query);
     return data as CtaBannerResponse;
-};
+});

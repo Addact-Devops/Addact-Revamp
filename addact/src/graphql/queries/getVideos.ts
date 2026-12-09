@@ -3,6 +3,8 @@
 import { gql } from "graphql-request";
 import client from "../client";
 
+import { IMAGE_FIELDS } from "../fragments/common";
+
 // -----------------------------
 // ✅ Types
 // -----------------------------
@@ -63,11 +65,8 @@ const videosQuery = gql`
             BannerTitle
             BannerDescription
             BannerImage {
-              url
-              width
-              height
-              alternativeText
-            }
+      ${IMAGE_FIELDS}
+    }
           }
         }
       }

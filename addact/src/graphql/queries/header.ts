@@ -1,16 +1,14 @@
 import { gql } from "graphql-request";
 import client from "../client";
 
+import { LINK_FIELDS, IMAGE_FIELDS } from "../fragments/common";
+
 const GET_HEADER = gql`
   query Headers {
     headers {
       HeaderLogo {
-        width
-        url
-        height
-        name
-        alternativeText
-      }
+      ${IMAGE_FIELDS}
+    }
       main_navigations {
         Parent {
           HeaderNavLink {
@@ -29,30 +27,19 @@ const GET_HEADER = gql`
             target
             SubDisc
             Icon {
-              url
-              alternativeText
-              height
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
           }
         }
         ReferenceTitle
         SubNavImage {
-          alternativeText
-          height
-          name
-          url
-          width
-        }
+      ${IMAGE_FIELDS}
+    }
       }
       contact_us {
         ... on ComponentSharedLink {
-          id
-          href
-          label
-          target
-          isExternal
-        }
+      ${LINK_FIELDS}
+    }
       }
     }
   }

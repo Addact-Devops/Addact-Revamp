@@ -2,34 +2,21 @@ import { gql } from "graphql-request";
 import client from "../client";
 import { Heading, Image } from "@/types/common";
 
+import { LINK_FIELDS, SEO_FIELDS, HEADINGS_FIELDS, IMAGE_FIELDS } from "../fragments/common";
+
 const GET_WEBINAR_DETAIL_PAGE = gql`
   query AddactWebinars($filters: AddactWebinarFiltersInput) {
     addactWebinars(filters: $filters) {
       SEO {
-        metaTitle
-        metaDescription
-        ogTitle
-        ogDescription
-        ogImage {
-          url
-        }
-        metaRobots
-        twitterCardTitle
-        canonicalURL
-        structuredData
-        languageTag
-      }
+      ${SEO_FIELDS}
+    }
       HeroBanner {
         ... on ComponentBlogHeroBannerBlogHeroBanner {
           BannerTitle
           BannerDescription
           BannerImage {
-            alternativeText
-            height
-            name
-            url
-            width
-          }
+      ${IMAGE_FIELDS}
+    }
           PublishDate
           ReadNow {
             id
@@ -40,61 +27,26 @@ const GET_WEBINAR_DETAIL_PAGE = gql`
         }
       }
       WebinarContent {
-        ... on ComponentHeadingsH1 {
-          id
-          h1
-        }
-        ... on ComponentHeadingsH2 {
-          id
-          h2
-        }
-        ... on ComponentHeadingsH3 {
-          id
-          h3
-        }
-        ... on ComponentHeadingsH4 {
-          id
-          h5
-        }
-        ... on ComponentHeadingsH5 {
-          id
-          h5
-        }
-        ... on ComponentHeadingsH6 {
-          id
-          h6
-        }
-        ... on ComponentBaseTemplateRichtext {
+        ${HEADINGS_FIELDS}
+... on ComponentBaseTemplateRichtext {
           id
           Richtext
         }
         ... on ComponentSharedImage {
           id
           Image {
-            alternativeText
-            height
-            name
-            url
-            width
-          }
+      ${IMAGE_FIELDS}
+    }
         }
         ... on ComponentSharedLink {
-          id
-          href
-          label
-          target
-          isExternal
-        }
+      ${LINK_FIELDS}
+    }
       }
       Speakers {
         Author {
           AuthorImage {
-            alternativeText
-            height
-            name
-            url
-            width
-          }
+      ${IMAGE_FIELDS}
+    }
           AuthorName
           designation {
             DesignationTitle
@@ -104,12 +56,8 @@ const GET_WEBINAR_DETAIL_PAGE = gql`
       Host {
         Author {
           AuthorImage {
-            alternativeText
-            height
-            name
-            url
-            width
-          }
+      ${IMAGE_FIELDS}
+    }
           AuthorName
           designation {
             DesignationTitle
