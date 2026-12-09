@@ -1,6 +1,8 @@
 import { gql } from "graphql-request";
 import client from "../client";
 
+import { IMAGE_FIELDS } from "../fragments/common";
+
 const GET_ALL_CASE_STUDY = gql`
   query CaseStudyList {
     caseStudy {
@@ -10,12 +12,8 @@ const GET_ALL_CASE_STUDY = gql`
             BannerTitle
             BannerDescription
             BannerImage {
-              alternativeText
-              name
-              height
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
             show_searchbox
           }
         }
@@ -29,12 +27,8 @@ const GET_ALL_CASE_STUDY = gql`
           PublishDate
           BannerTitle
           BannerImage {
-            alternativeText
-            height
-            name
-            url
-            width
-          }
+      ${IMAGE_FIELDS}
+    }
         }
       }
       caseStudySummary

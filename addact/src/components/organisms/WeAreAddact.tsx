@@ -2,13 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Image from "../atom/image";
-
-type ImageType = {
-  url: string;
-  alternativeText: string | null;
-  height: number;
-  width: number;
-};
+import type { StrapiImage } from "@/graphql/types/common";
 
 type ContentChild = {
   text: string;
@@ -28,7 +22,7 @@ type Props = {
   subtitle: string;
   title: string;
   content: ContentBlock[];
-  image: ImageType;
+  image: StrapiImage;
   numberContent?: NumberItem[];
 };
 
@@ -38,41 +32,38 @@ const WeAreAddact: React.FC<Props> = ({ subtitle, title, content, image, numberC
   const [counts, setCounts] = useState<number[]>(numberContent.map(() => 0));
 
   useEffect(() => {
+    const el = sectionRef.current;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting && !hasAnimated) {
-          animateCount();
+          numberContent.forEach((item, index) => {
+            const num = parseInt(item.Number);
+            let current = 0;
+            const step = Math.ceil(num / 50);
+            const interval = setInterval(() => {
+              current += step;
+              if (current >= num) {
+                current = num;
+                clearInterval(interval);
+              }
+              setCounts((prev) => {
+                const updated = [...prev];
+                updated[index] = current;
+                return updated;
+              });
+            }, 30);
+          });
           setHasAnimated(true);
         }
       },
       { threshold: 0.3 },
     );
 
-    if (sectionRef.current) observer.observe(sectionRef.current);
+    if (el) observer.observe(el);
     return () => {
-      if (sectionRef.current) observer.unobserve(sectionRef.current);
+      if (el) observer.unobserve(el);
     };
-  }, []);
-
-  const animateCount = () => {
-    numberContent.forEach((item, index) => {
-      const num = parseInt(item.Number);
-      let current = 0;
-      const step = Math.ceil(num / 50);
-      const interval = setInterval(() => {
-        current += step;
-        if (current >= num) {
-          current = num;
-          clearInterval(interval);
-        }
-        setCounts((prev) => {
-          const updated = [...prev];
-          updated[index] = current;
-          return updated;
-        });
-      }, 20);
-    });
-  };
+  }, [hasAnimated, numberContent]);
 
   return (
     <section
@@ -85,8 +76,8 @@ const WeAreAddact: React.FC<Props> = ({ subtitle, title, content, image, numberC
           <Image
             src={image.url}
             alt={image.alternativeText || "We Are Addact"}
-            width={image.width}
-            height={image.height}
+            width={image.width ?? undefined}
+            height={image.height ?? undefined}
             className="rounded-2xl w-full h-auto object-cover"
           />
         </div>
@@ -104,8 +95,8 @@ const WeAreAddact: React.FC<Props> = ({ subtitle, title, content, image, numberC
             <Image
               src={image.url}
               alt={image.alternativeText || "We Are Addact"}
-              width={image.width}
-              height={image.height}
+              width={image.width ?? undefined}
+              height={image.height ?? undefined}
               className="rounded-2xl w-full h-auto object-cover max-h-[250px]"
             />
           </div>

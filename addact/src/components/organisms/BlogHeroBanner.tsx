@@ -31,11 +31,8 @@ export default function BlogHeroBanner({
   const pathname = usePathname();
 
   useEffect(() => {
-    // Only set on mount or first render
-    if (!localSearch && searchText) {
-      setLocalSearch(searchText);
-    }
-  }, []);
+    setLocalSearch(searchText || "");
+  }, [searchText]);
 
   const handleURLSearch = () => {
     const params = new URLSearchParams();

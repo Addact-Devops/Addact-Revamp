@@ -1,44 +1,30 @@
 import { gql } from "graphql-request";
 import client from "../client";
 
+import { LINK_FIELDS, IMAGE_FIELDS } from "../fragments/common";
+
 const GET_FOOTER = gql`
   query Footers {
     footers {
       Logo {
         Image {
-          alternativeText
-          height
-          name
-          url
-          width
-        }
+      ${IMAGE_FIELDS}
+    }
       }
       BackGroundImage {
         Image {
-          alternativeText
-          height
-          name
-          url
-          width
-        }
+      ${IMAGE_FIELDS}
+    }
       }
       BackGroundImageMobile {
         Image {
-          alternativeText
-          height
-          name
-          url
-          width
-        }
+      ${IMAGE_FIELDS}
+    }
       }
       AddressInformationMobileBgImg {
         Image {
-          alternativeText
-          height
-          name
-          url
-          width
-        }
+      ${IMAGE_FIELDS}
+    }
       }
       AddressInformation {
         ... on ComponentBaseTemplateTitleWithDescription {
@@ -52,11 +38,8 @@ const GET_FOOTER = gql`
             SubDisc
             target
             Icon {
-              alternativeText
-              width
-              height
-              url
-            }
+      ${IMAGE_FIELDS}
+    }
           }
         }
       }
@@ -67,12 +50,8 @@ const GET_FOOTER = gql`
             Title
           }
           ... on ComponentSharedLink {
-            id
-            href
-            label
-            target
-            isExternal
-          }
+      ${LINK_FIELDS}
+    }
         }
       }
       milestonestitle {
@@ -86,12 +65,8 @@ const GET_FOOTER = gql`
       milestonesimage {
         ... on ComponentSharedImage {
           Image {
-            alternativeText
-            height
-            name
-            url
-            width
-          }
+      ${IMAGE_FIELDS}
+    }
         }
       }
       CopyrightText
@@ -104,11 +79,8 @@ const GET_FOOTER = gql`
         isExternal
         SubDisc
         Icon {
-          alternativeText
-          height
-          url
-          width
-        }
+      ${IMAGE_FIELDS}
+    }
       }
     }
   }

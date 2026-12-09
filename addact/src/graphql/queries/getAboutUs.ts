@@ -3,6 +3,8 @@
 import { gql } from "graphql-request";
 import client from "../client";
 
+import { IMAGE_FIELDS, HEADINGS_FIELDS } from "../fragments/common";
+
 // -----------------------------
 // ✅ About Us Hero Banner
 // -----------------------------
@@ -77,9 +79,8 @@ const quoteQuery = gql`
     aboutUs {
       Quote {
         AuthorImage {
-          alternativeText
-          url
-        }
+      ${IMAGE_FIELDS}
+    }
         AuthorMessage
         AuthorName
       }
@@ -126,9 +127,8 @@ const aboutContentQuery = gql`
         Title
         Description
         Image {
-          url
-          alternativeText
-        }
+      ${IMAGE_FIELDS}
+    }
       }
     }
   }
@@ -167,9 +167,8 @@ const visionQuery = gql`
         Title
         Description
         Image {
-          alternativeText
-          url
-        }
+      ${IMAGE_FIELDS}
+    }
       }
     }
   }
@@ -223,25 +222,14 @@ const ctaQuery = gql`
     aboutUs {
       aboutUsCTA {
         Title {
-          ... on ComponentHeadingsH1 {
-            h1
-          }
-          ... on ComponentHeadingsH2 {
-            h2
-          }
-          ... on ComponentHeadingsH3 {
-            h3
-          }
-        }
+          ${HEADINGS_FIELDS}
+}
         CTADescription
         CTAImage {
           ... on ComponentSharedImage {
             Image {
-              url
-              alternativeText
-              width
-              height
-            }
+      ${IMAGE_FIELDS}
+    }
           }
         }
         CTALink {
@@ -295,11 +283,8 @@ const brandValueQuery = gql`
         SubTitle
         Content
         Image {
-          url
-          alternativeText
-          width
-          height
-        }
+      ${IMAGE_FIELDS}
+    }
       }
     }
   }
@@ -344,11 +329,8 @@ const addactQuery = gql`
     aboutUs {
       WeAreAddact {
         Image {
-          url
-          alternativeText
-          height
-          width
-        }
+      ${IMAGE_FIELDS}
+    }
         SubTitle
         Title
         Content

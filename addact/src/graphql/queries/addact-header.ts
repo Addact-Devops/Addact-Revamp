@@ -1,147 +1,70 @@
+import { cache } from "react";
 import { gql } from "graphql-request";
 import client from "../client";
+
+const HEADER_IMAGE_FIELDS = /* GraphQL */ `
+  alternativeText
+  url
+  width
+  height
+`;
+
+const HEADER_LINK_FIELDS = /* GraphQL */ `
+  id
+  href
+  label
+  target
+  isExternal
+  SubDisc
+  Icon {
+    ${HEADER_IMAGE_FIELDS}
+  }
+`;
+
+const HEADER_CARD_FIELDS = /* GraphQL */ `
+  title
+  image {
+    ${HEADER_IMAGE_FIELDS}
+  }
+  link {
+    ${HEADER_LINK_FIELDS}
+  }
+`;
 
 const GET_ADDACT_HEADER = gql`
   query AddactHeader {
     addactHeader {
       logo {
-        alternativeText
-        url
-        width
-        height
+        ${HEADER_IMAGE_FIELDS}
       }
       contactButton {
-        title
-        image {
-          alternativeText
-          height
-          url
-          width
-        }
-        link {
-          id
-          href
-          label
-          target
-          isExternal
-          SubDisc
-          Icon {
-            alternativeText
-            height
-            url
-            width
-          }
-        }
+        ${HEADER_CARD_FIELDS}
       }
       menu(pagination: { limit: -1 }) {
         id
         link {
-          id
-          href
-          label
-          target
-          isExternal
-          SubDisc
-          Icon {
-            alternativeText
-            url
-            width
-            height
-          }
+          ${HEADER_LINK_FIELDS}
         }
         card {
-          title
-          image {
-            alternativeText
-            url
-            width
-            height
-          }
-          link {
-            id
-            href
-            label
-            target
-            isExternal
-            SubDisc
-            Icon {
-              alternativeText
-              width
-              url
-              height
-            }
-          }
+          ${HEADER_CARD_FIELDS}
         }
         subLayers(pagination: { limit: -1 }) {
           id
           link {
-            id
-            href
-            label
-            target
-            isExternal
-            SubDisc
-            Icon {
-              alternativeText
-              width
-              url
-              height
-            }
+            ${HEADER_LINK_FIELDS}
           }
           card {
-            title
-            image {
-              alternativeText
-              width
-              url
-              height
-            }
-            link {
-              id
-              href
-              label
-              target
-              isExternal
-              SubDisc
-              Icon {
-                alternativeText
-                width
-                url
-                height
-              }
-            }
+            ${HEADER_CARD_FIELDS}
           }
           subLayers(pagination: { limit: -1 }) {
             id
             link {
-              id
-              href
-              label
-              target
-              isExternal
-              SubDisc
-              Icon {
-                alternativeText
-                height
-                url
-                width
-              }
+              ${HEADER_LINK_FIELDS}
             }
             card {
               title
               link {
-                id
-                href
-                label
-                target
-                isExternal
-                SubDisc
-                Icon {
-                  alternativeText
-                  height
-                  width
-                  url
-                }
+                ${HEADER_LINK_FIELDS}
               }
             }
             isCardShow
@@ -158,32 +81,10 @@ const GET_ADDACT_HEADER = gql`
         Title
       }
       announcementLink {
-        id
-        href
-        label
-        target
-        isExternal
-        SubDisc
-        Icon {
-          alternativeText
-          url
-          width
-          height
-        }
+        ${HEADER_LINK_FIELDS}
       }
       contactDetails {
-        id
-        href
-        label
-        target
-        isExternal
-        SubDisc
-        Icon {
-          alternativeText
-          url
-          width
-          height
-        }
+        ${HEADER_LINK_FIELDS}
       }
     }
   }
@@ -263,7 +164,7 @@ export interface AddactHeaderResponse {
 
 // ─── Fetcher ──────────────────────────────────────────────────────────────────
 
-export async function getAddactHeaderData(): Promise<AddactHeaderResponse> {
+export const getAddactHeaderData = cache(async (): Promise<AddactHeaderResponse> => {
   const data = await client.request<AddactHeaderResponse>(GET_ADDACT_HEADER);
   return data;
-}
+});

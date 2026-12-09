@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import RichText from "../atom/richText";
 import Link from "next/link";
@@ -256,23 +256,27 @@ const DetailPageServices = ({
   isCaraousl = false,
   data,
 }: DetailPageServicesProps) => {
-  const sections = data?.length
-    ? data.map((section) => ({
-        id: section.id ?? null,
-        title: section.serviceTitle ?? "Our Services",
-        isCarousel: Boolean(section.isCarousel),
-        variant: normalizeVariant(section.serviceVariant?.variant),
-        items: mapDynamicItems(section),
-      }))
-    : [
-        {
-          id: "static-services",
-          title,
-          isCarousel: isCaraousl,
-          variant: "fourCard" as ServiceVariant,
-          items: items?.length ? items : staticServiceItems,
-        },
-      ];
+  const sections = useMemo(
+    () =>
+      data?.length
+        ? data.map((section) => ({
+            id: section.id ?? null,
+            title: section.serviceTitle ?? "Our Services",
+            isCarousel: Boolean(section.isCarousel),
+            variant: normalizeVariant(section.serviceVariant?.variant),
+            items: mapDynamicItems(section),
+          }))
+        : [
+            {
+              id: "static-services",
+              title,
+              isCarousel: isCaraousl,
+              variant: "fourCard" as ServiceVariant,
+              items: items?.length ? items : staticServiceItems,
+            },
+          ],
+    [data, title, isCaraousl, items],
+  );
 
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const mobileTwoCardSliderRef = useRef<HTMLDivElement | null>(null);

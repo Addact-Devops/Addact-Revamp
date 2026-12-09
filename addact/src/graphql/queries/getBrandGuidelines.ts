@@ -2,6 +2,8 @@ import { gql } from "graphql-request";
 import client from "../client";
 import { Heading, Image } from "@/types/common";
 
+import { LINK_FIELDS, HEADINGS_FIELDS, IMAGE_FIELDS } from "../fragments/common";
+
 const GET_BRAND_GUIDELINES = gql`
   query BrandGuideline {
     brandGuideline {
@@ -13,61 +15,26 @@ const GET_BRAND_GUIDELINES = gql`
             BannerTitle
             BannerDescription
             BannerImage {
-              alternativeText
-              height
-              name
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
           }
         }
       }
       Content {
-        ... on ComponentHeadingsH1 {
-          id
-          h1
-        }
-        ... on ComponentHeadingsH2 {
-          id
-          h2
-        }
-        ... on ComponentHeadingsH3 {
-          id
-          h3
-        }
-        ... on ComponentHeadingsH4 {
-          id
-          h5
-        }
-        ... on ComponentHeadingsH5 {
-          id
-          h5
-        }
-        ... on ComponentHeadingsH6 {
-          id
-          h6
-        }
-        ... on ComponentBaseTemplateRichtext {
+        ${HEADINGS_FIELDS}
+... on ComponentBaseTemplateRichtext {
           id
           Richtext
         }
         ... on ComponentSharedImage {
           id
           Image {
-            alternativeText
-            height
-            name
-            url
-            width
-          }
+      ${IMAGE_FIELDS}
+    }
         }
         ... on ComponentSharedLink {
-          id
-          href
-          label
-          target
-          isExternal
-        }
+      ${LINK_FIELDS}
+    }
       }
       FromTitle
       FormFileds {
@@ -78,9 +45,8 @@ const GET_BRAND_GUIDELINES = gql`
         ButtonLabel
       }
       GuidelinePDF {
-        alternativeText
-        url
-      }
+      ${IMAGE_FIELDS}
+    }
     }
   }
 `;

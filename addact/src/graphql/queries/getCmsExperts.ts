@@ -1,25 +1,19 @@
 import { gql } from "graphql-request";
 import client from "../client";
 
+import { LINK_FIELDS, IMAGE_FIELDS } from "../fragments/common";
+
 const GET_CMS_EXPERTISE = gql`
   query ourExpertises {
     ourExpertises {
       CMS {
         ... on ComponentBaseTemplateLinkImage {
           Icons {
-            alternativeText
-            height
-            name
-            url
-            width
-          }
+      ${IMAGE_FIELDS}
+    }
           Links {
-            id
-            href
-            label
-            target
-            isExternal
-          }
+      ${LINK_FIELDS}
+    }
           Title
           id
         }

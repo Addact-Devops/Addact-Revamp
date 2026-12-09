@@ -26,7 +26,6 @@ export default function OurPartners(/* ✅ ADDED */ props: OurPartnersProps) {
         Image: props.images ?? [],
       });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props?.titleBlocks, props?.images]);
 
   useEffect(() => {

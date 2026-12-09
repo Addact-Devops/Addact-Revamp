@@ -2,6 +2,8 @@ import { Image } from "@/types/common";
 import client from "../client";
 import { gql } from "graphql-request";
 
+import { IMAGE_FIELDS } from "../fragments/common";
+
 const GET_PRESS_RELEASE_LIST_PAGE = gql`
   query PressRelease {
     pressRelease {
@@ -15,12 +17,8 @@ const GET_PRESS_RELEASE_LIST_PAGE = gql`
             BannerDescription
             BannerTitle
             BannerImage {
-              alternativeText
-              height
-              name
-              url
-              width
-            }
+      ${IMAGE_FIELDS}
+    }
           }
         }
       }
@@ -31,12 +29,8 @@ const GET_PRESS_RELEASE_LIST_PAGE = gql`
         ... on ComponentBlogHeroBannerBlogHeroBanner {
           BannerTitle
           BannerImage {
-            alternativeText
-            height
-            name
-            url
-            width
-          }
+      ${IMAGE_FIELDS}
+    }
         }
       }
       PressReleaseSummary
