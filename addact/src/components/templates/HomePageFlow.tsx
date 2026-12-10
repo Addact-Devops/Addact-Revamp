@@ -1,25 +1,29 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
 import type { HomeItems } from "@/graphql/queries/getHomePage";
 
 import HomeBanner from "@/components/organisms/HomeBanner";
 import WhoWeAre from "@/components/organisms/WhoWeAre";
-import OurCapabilities from "@/components/organisms/OurCapabilities";
-import BuildingAIEcosystem from "@/components/organisms/BuildingAIEcosystem";
-// import OurServices from "@/components/organisms/OurServices";
-// import OurCmsExperts from "@/components/organisms/OurCmsExperts";
-// import WhyAddact from "@/components/organisms/WhyAddact";
-import CtaBanner from "@/components/molecules/CtaBanner";
-import OurProcess from "@/components/organisms/OurProcess";
-import ClientTestimonials from "@/components/organisms/ClientTestimonials";
-import OurInsights from "@/components/organisms/OurInsights";
-// import GlobeAnimation from "@/components/organisms/GlobeAnimation";
-// import ContactUs from "@/components/organisms/ContactUs";
-// import OurPartners from "../organisms/OurPartners";
-import IndustryMarqueeCards from "../organisms/IndustryMarqueeCards";
-import WhyWorkWithUs from "../organisms/WhyWorkWithUs";
 import IntroSplash from "../organisms/IntroSplash";
+
+const OurCapabilities = dynamic(() => import("@/components/organisms/OurCapabilities"), {
+  ssr: false,
+});
+const BuildingAIEcosystem = dynamic(() => import("@/components/organisms/BuildingAIEcosystem"), {
+  ssr: false,
+});
+const CtaBanner = dynamic(() => import("@/components/molecules/CtaBanner"), { ssr: false });
+const OurProcess = dynamic(() => import("@/components/organisms/OurProcess"), { ssr: false });
+const ClientTestimonials = dynamic(() => import("@/components/organisms/ClientTestimonials"), {
+  ssr: false,
+});
+const OurInsights = dynamic(() => import("@/components/organisms/OurInsights"), { ssr: false });
+const IndustryMarqueeCards = dynamic(() => import("../organisms/IndustryMarqueeCards"), {
+  ssr: false,
+});
+const WhyWorkWithUs = dynamic(() => import("../organisms/WhyWorkWithUs"), { ssr: false });
 
 interface HomePageFlowProps {
   homeData: HomeItems;
