@@ -136,6 +136,34 @@ export default function BlogListContent({}: Props) {
         setFilteredBlogs(sorted);
         setHasMore(data.hasMore);
         setCurrentPage(2);
+        setLoading(false);
+
+        // Silently load remaining pages in background so search & auto-suggest cover all blogs
+        if (data.hasMore) {
+          (async () => {
+            let nextPage = 2;
+            let more = true;
+            while (more) {
+              try {
+                const res = await getNextBlogs(nextPage);
+                const nextBlogs = res.blogs || [];
+                if (nextBlogs.length > 0) {
+                  setAddactBlogs((prev) => {
+                    const seen = new Set(prev.map((b) => b.Slug || b.documentId));
+                    const unique = nextBlogs.filter((b) => !seen.has(b.Slug || b.documentId));
+                    return [...prev, ...unique];
+                  });
+                }
+                more = Boolean(res.hasMore && nextBlogs.length > 0);
+                nextPage += 1;
+                setCurrentPage(nextPage);
+                setHasMore(more);
+              } catch {
+                more = false;
+              }
+            }
+          })();
+        }
       } catch (error) {
         console.error("Error fetching initial blogs:", error);
         setAddactBlogs([]);
@@ -253,43 +281,22 @@ export default function BlogListContent({}: Props) {
         setBgImageUrl={setBgImageUrl}
         setTitle={setTitle}
         setDescription={setDescription}
+        suggestions={addactBlogs
+          .map((b) => ({
+            title: b.BlogBanner?.[0]?.BannerTitle?.trim() || "",
+            slug: (b.Slug || "").replace(/^\/+/, ""),
+            category:
+              b.BlogBanner?.[0]?.blogcategory?.Category?.CategoryTitle?.trim() ||
+              b.blog_category?.Category?.CategoryTitle?.trim() ||
+              "",
+            author: b.BlogBanner?.[0]?.author?.Author?.AuthorName?.trim() || "",
+          }))
+          .filter((s) => s.title)}
       />
 
+      <div className="bg-[#0F0F0F] text-white">
       <div className="container-main">
-        {(selectedCategory !== "All Blogs" || searchText.trim() !== "") && (
-          <div className="flex flex-wrap items-center justify-between gap-3 mt-10 -mb-10 px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white/80">
-            <span>
-              Filtered
-              {selectedCategory !== "All Blogs" && (
-                <>
-                  {" "}
-                  by{" "}
-                  <strong className="text-white break-words">
-                    &apos;{selectedCategory.split(",").join(", ")}&apos;
-                  </strong>
-                </>
-              )}
-              {searchText.trim() !== "" && (
-                <>
-                  {" "}
-                  for <strong className="text-white">&quot;{searchText.trim()}&quot;</strong>
-                </>
-              )}
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedCategory("All Blogs");
-                setSearchText("");
-                window.history.pushState({}, "", route);
-              }}
-              className="text-xs font-semibold text-[#3C4CFF] hover:text-white transition-colors cursor-pointer"
-            >
-              Clear filters
-            </button>
-          </div>
-        )}
-        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-y-[50px] gap-x-[15px] [@media(min-width:1400px)]:gap-x-[30px] my-[80px]">
+        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-y-[50px] gap-x-[15px] [@media(min-width:1400px)]:gap-x-[30px] py-[80px]">
           {filteredBlogs.length === 0 && !loadingMore && !hasMore && (
             <p className="text-white !text-[35px] font-semibold col-span-full text-center">
               {searchText.trim()
@@ -300,7 +307,7 @@ export default function BlogListContent({}: Props) {
             </p>
           )}
 
-          {filteredBlogs.map((blog) => {
+          {filteredBlogs.map((blog, index) => {
             const banner = blog.BlogBanner?.[0];
             if (!banner) return null;
 
@@ -321,17 +328,26 @@ export default function BlogListContent({}: Props) {
 
             const author = typeof rawAuthor === "string" ? rawAuthor.trim() : "Addact Technologies";
             const category = typeof rawCategory === "string" ? rawCategory.trim() : "General";
+            const timestamp = getBlogDate(blog);
+            const formattedDate =
+              timestamp > 0
+                ? new Date(timestamp).toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                  })
+                : "";
             const handleBlogClick = () => {
               localStorage.setItem("blogListReturnUrl", fullRelativeUrl);
             };
             return (
               <Link
-                key={blog.Slug || blog.documentId}
+                key={`${blog.Slug || blog.documentId}-${index}`}
                 href={blogLink}
                 onClick={handleBlogClick}
                 className="group min-w-0"
               >
-                <div className="bg-[#141416] border border-white/10 rounded-2xl p-4 group-hover:border-[#3C4CFF]/60 group-hover:-translate-y-1 group-hover:shadow-xl group-hover:shadow-[#3C4CFF]/10 transition-all duration-300 cursor-pointer flex flex-col h-full overflow-hidden">
+                <div className="bg-[#141416] border border-white/10 rounded-2xl p-4 group-hover:border-[#3C4CFF]/60 group-hover:shadow-xl group-hover:shadow-[#3C4CFF]/10 transition-all duration-300 cursor-pointer flex flex-col h-full overflow-hidden">
                   {imageUrl && (
                     <div className="relative aspect-[16/9] w-full rounded-xl overflow-hidden mb-4 bg-[#141416]">
                       <Image
@@ -348,17 +364,20 @@ export default function BlogListContent({}: Props) {
                     </div>
                   )}
 
-                  <div>
-                    <span className="inline-block px-3 py-1 rounded-full text-xs text-white bg-[#3C4CFF] font-medium mb-3">
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="inline-block px-3 py-1 rounded-full text-xs text-white bg-[#3C4CFF] font-medium">
                       {category}
                     </span>
+                    {formattedDate && (
+                      <span className="text-xs text-white/60 shrink-0">{formattedDate}</span>
+                    )}
                   </div>
 
-                  <h2 className="text-white font-semibold !text-[22px] xl:!text-[25px] !leading-[1.35] mb-4 line-clamp-2 flex-1 group-hover:text-[#7B86FF] transition-colors">
+                  <h2 className="text-white !font-semibold !text-[22px] xl:!text-[25px] !leading-[1.35] mb-4 line-clamp-2">
                     {title}
                   </h2>
 
-                  <div className="pt-3 border-t border-white/10 text-xs xl:text-sm text-white/70">
+                  <div className="mt-auto pt-3 border-t border-white/10 text-xs xl:text-sm !font-medium text-white/70 min-h-[62px] flex items-start">
                     <span className="leading-relaxed">{author}</span>
                   </div>
                 </div>
@@ -369,10 +388,11 @@ export default function BlogListContent({}: Props) {
 
         {/* Load more trigger */}
         {hasMore && (
-          <div ref={loadMoreRef} className="h-10 flex justify-center items-center m-8">
+          <div ref={loadMoreRef} className="h-10 flex justify-center items-center py-8">
             {loadingMore && <Loader />}
           </div>
         )}
+      </div>
       </div>
     </>
   );

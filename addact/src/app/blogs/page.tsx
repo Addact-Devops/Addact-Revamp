@@ -16,7 +16,6 @@ export default async function BlogListPage() {
   return (
     <>
       <StructuredDataScript data={structuredData} />
-      <h1 className="sr-only">Blogs</h1>
 
       {/* ✅ WebSite Schema */}
 
