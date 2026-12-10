@@ -42,10 +42,9 @@ export default function HeroAISection({ data }: HeroAISectionProps) {
       </div>
 
       {/* Content */}
-      <div className="relative z-10 container mx-auto text-center px-6 pointer-events-none">
+      <div className="relative z-10 container mx-auto text-center px-6 pt-24 pointer-events-none">
         <h1
-          className="text-white font-bold! uppercase leading-[1.1]
-          text-[34px] md:text-[54px] lg:text-[60px]! xl:text-[100px]! max-w-[1234px] mx-auto"
+          className="text-white !font-bold uppercase !text-[33px] md:!text-[45px] leading-[55px] 2xl:!text-[60px] 2xl:!leading-[63px] max-w-[1234px] mx-auto"
         >
           {banner?.BannerTitle}
         </h1>

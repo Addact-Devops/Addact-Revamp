@@ -61,11 +61,11 @@ export default function BlogHeroBanner({
   return (
     <>
     <section
-      className="relative bg-cover bg-center md:mt-[120px] bg-no-repeat text-white min-h-[400px] flex flex-col justify-center pt-[80px] pb-[60px]"
+      className="relative bg-cover bg-center md:mt-[96px] bg-no-repeat text-white min-h-[400px] flex flex-col justify-center pt-[80px] pb-[60px]"
       style={{ backgroundImage: bgImageUrl ? `url(${bgImageUrl})` : "none" }}
     >
       <div className="container-main text-center">
-        <h1 className="text-[42px] md:text-[60px] font-bold mb-[20px] leading-[1.2]">{title}</h1>
+        <h1 className="!font-bold !text-[33px] md:!text-[45px] leading-[55px] 2xl:!text-[60px] 2xl:!leading-[63px] mb-[20px]">{title}</h1>
         <p className="!text-[18px] !md:text-[20px] max-w-[800px] mx-auto font-medium">
           {description}
         </p>

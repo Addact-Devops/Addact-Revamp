@@ -32,7 +32,7 @@ const HeroBannerV2 = ({
       <div className="relative z-20 container-main flex flex-col lg:flex-row items-center justify-between">
         {/* Left: Title + Subtitle */}
         <div className="text-center lg:text-left xl:max-w-[600px] 2xl:max-w-[800px] py-[30px]">
-          <h1 className="text-white mb-[10px] md:mb-[20px] !font-bold !text-[33px] md:!text-[45px] xl:!text-[50px] leading-[55px] 2xl:!text-[78px] xl:!leading-[70px] 2xl:!leading-[100px] uppercase">
+          <h1 className="text-white mb-[10px] md:mb-[20px] !font-bold !text-[33px] md:!text-[45px] leading-[55px] 2xl:!text-[60px] 2xl:!leading-[63px] uppercase">
             {title}
           </h1>
           <div className="title-head uppercase" dangerouslySetInnerHTML={{ __html: description }} />
