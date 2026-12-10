@@ -202,28 +202,34 @@ export default function CareerDetailClient({ data }: CareerDetailClientProps) {
           </div>
 
           <section id="form" className="bg-[#f4f4f4] py-10 scroll-mt-20 md:scroll-mt-32">
-            <div className="max-w-[1200px] mx-auto bg-white rounded-[20px] overflow-hidden flex flex-col md:flex-row shadow-lg">
+            <div className="max-w-[1200px] mx-auto bg-white rounded-[24px] overflow-hidden flex flex-col md:flex-row shadow-2xl border border-gray-200/80">
               {/* Left Image Block */}
               <div
-                className="w-full md:w-1/3 bg-cover bg-center p-5 pb-12 text-white flex flex-col justify-end"
+                className="relative w-full md:w-1/3 bg-cover bg-center p-6 md:p-8 pb-12 text-white flex flex-col justify-end min-h-[280px]"
                 style={{
                   backgroundImage: `url(${data.careers_form.LeftInsights.Image.url})`,
                 }}
               >
-                <h2 className="!text-[28px] md:!text-[40px] 2xl:!text-[50px] !text-white !font-semibold leading-tight mb-6">
-                  {data.careers_form.LeftInsights.Title}
-                </h2>
-                <div
-                  className="text-white text-base"
-                  dangerouslySetInnerHTML={{
-                    __html: data.careers_form.LeftInsights.Description,
-                  }}
-                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none" />
+                <div className="relative z-10">
+                  <h2 className="!text-[28px] md:!text-[36px] 2xl:!text-[44px] !text-white !font-semibold leading-tight mb-4">
+                    {data.careers_form.LeftInsights.Title}
+                  </h2>
+                  <div
+                    className="text-white/90 text-base leading-relaxed"
+                    dangerouslySetInnerHTML={{
+                      __html: data.careers_form.LeftInsights.Description,
+                    }}
+                  />
+                </div>
               </div>
 
               {/* Right Form Block */}
-              <div className="w-full md:w-2/3 pt-8 pr-4 md:pr-14 pb-14 pl-4 md:pl-14 xl:pl-20 bg-[#f9f9f9]">
-                <h2 className="!text-[28px] md:!text-[40px] 2xl:!text-[44px] font-semibold text-black leading-snug mb-3">
+              <div className="w-full md:w-2/3 p-6 sm:p-10 md:p-12 xl:px-16 bg-white">
+                <span className="inline-block px-3 py-1 rounded-full bg-[#3C4CFF]/10 text-[#3C4CFF] text-xs font-semibold uppercase tracking-wider mb-3">
+                  Apply Now
+                </span>
+                <h2 className="!text-[28px] md:!text-[38px] 2xl:!text-[42px] font-semibold text-gray-900 leading-snug mb-2">
                   {data.careers_form.FormFields.Form[0]?.Title}
                 </h2>
                 <div
@@ -469,7 +475,7 @@ export default function CareerDetailClient({ data }: CareerDetailClientProps) {
                   <button
                     type="submit"
                     disabled={formLoading}
-                    className="bg-[#3C4CFF] text-white px-6 py-2 rounded-md hover:bg-[#3440CB] shadow-sm mt-4 disabled:!cursor-not-allowed disabled:opacity-50 transition-all duration-200"
+                    className="w-full sm:w-auto bg-[#3C4CFF] text-white font-semibold px-8 py-3.5 rounded-xl hover:bg-[#2F3DE0] shadow-lg shadow-[#3C4CFF]/25 mt-5 disabled:!cursor-not-allowed disabled:opacity-50 transition-all duration-200 cursor-pointer"
                   >
                     {formLoading ? "Submitting..." : data.careers_form.FormFields.ButtonLabel}
                   </button>

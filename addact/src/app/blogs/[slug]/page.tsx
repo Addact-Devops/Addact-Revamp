@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { slug } = await params;
   const blog = await getBlogBySlug(slug);
   const seo = blog?.SEO;
-  const fallbackCanonical = `https://addact.net/blogs/${slug}`;
+  const fallbackCanonical = `https://www.addact.net/blogs/${slug}`;
   if (!seo) {
     return {
       title: "Blog",

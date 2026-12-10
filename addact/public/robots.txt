@@ -1,4 +1,4 @@
 User-agent: *
 Disallow: /api/
 Allow: /
-Sitemap: https://addact.net/sitemap.xml
+Sitemap: https://www.addact.net/sitemap.xml
