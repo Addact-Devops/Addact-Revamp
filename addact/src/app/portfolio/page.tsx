@@ -10,7 +10,6 @@ export async function generateMetadata() {
 export default function PortfolioPage() {
   return (
     <Fragment>
-      <h1 className="sr-only">Portfolio</h1>
       {/* ✅ WebSite Schema */}
 
       <script
