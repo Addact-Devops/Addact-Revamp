@@ -1,4 +1,5 @@
 import { Geist, Geist_Mono, Montserrat, Poppins } from "next/font/google";
+import { headers } from "next/headers";
 import Script from "next/script";
 import "./globals.css";
 import "../styles/custom.scss";
@@ -34,6 +35,7 @@ const poppins = Poppins({
 });
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   let headerRes;
   let footerData;
   let contactSidebarData;
@@ -95,6 +97,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Script
           id="gtm-script"
           strategy="lazyOnload"
+          nonce={nonce}
           dangerouslySetInnerHTML={{
             __html: `
               (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -110,6 +113,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Script
           id="clarity-script"
           strategy="lazyOnload"
+          nonce={nonce}
           dangerouslySetInnerHTML={{
             __html: `
               (function(c,l,a,r,i,t,y){
