@@ -238,7 +238,7 @@ function DropdownContent({
                     <span className="text-[#E3E3E3] transition-colors shrink-0">
                       <Image
                         src={lnk.Icon.url}
-                        alt=""
+                        alt={lnk.Title || "Navigation icon"}
                         width={20}
                         height={20}
                         className="w-5 h-5 object-contain"
@@ -340,7 +340,7 @@ function DropdownContent({
                   <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white transition-all">
                     <Image
                       src={detail.Icon.url}
-                      alt=""
+                      alt={detail.Title || "Contact detail icon"}
                       width={16}
                       height={16}
                       className="w-4 h-4 object-contain invert-0"
@@ -638,7 +638,7 @@ const Header = ({
             {contactIcon && (
               <Image
                 src={contactIcon}
-                alt=""
+                alt={contactLabel || "Contact icon"}
                 width={18}
                 height={18}
                 className="w-[18px] h-[18px] object-contain invert brightness-0"
@@ -660,7 +660,7 @@ const Header = ({
             {contactIcon && (
               <Image
                 src={contactIcon}
-                alt=""
+                alt={contactLabel || "Contact icon"}
                 width={14}
                 height={14}
                 className="w-[14px] h-[14px] object-contain invert brightness-0"
@@ -796,7 +796,7 @@ const Header = ({
                               {iconUrl && (
                                 <Image
                                   src={iconUrl}
-                                  alt=""
+                                  alt={subLabel || "Submenu icon"}
                                   width={20}
                                   height={20}
                                   className="w-[20px] h-[20px] object-contain"
@@ -843,7 +843,7 @@ const Header = ({
                           {iconUrl && (
                             <Image
                               src={iconUrl}
-                              alt=""
+                              alt={subLabel || "Submenu icon"}
                               width={20}
                               height={20}
                               className="w-[20px] h-[20px] object-contain"
@@ -889,7 +889,7 @@ const Header = ({
                           <div className="text-white transition-colors ml-2 shrink-0">
                             <Image
                               src={details.Icon.url}
-                              alt=""
+                              alt={details.Title || "Contact detail icon"}
                               width={details?.Icon?.width}
                               height={details?.Icon?.height}
                               className="object-contain invert brightness-0"
@@ -915,7 +915,7 @@ const Header = ({
               {contactIcon && (
                 <Image
                   src={contactIcon}
-                  alt=""
+                  alt={contactLabel || "Contact icon"}
                   width={20}
                   height={20}
                   className="w-[20px] h-[20px] invert brightness-0"

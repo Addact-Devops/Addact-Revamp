@@ -652,7 +652,7 @@ const MagicBento: React.FC<BentoProps> = ({
                 <div className="solve-ai-shadow-star shrink-0" />
                 <Image
                   src={ASSETS.chatbotStars}
-                  alt=""
+                  alt="AI chatbot stars graphic"
                   width={152}
                   height={185}
                   className="solve-ai-stars h-auto w-21 md:w-26 xl:w-32!"
@@ -750,7 +750,7 @@ const MagicBento: React.FC<BentoProps> = ({
                 <div className="solve-ai-forecast-right" /> */}
                 <Image
                   src={ASSETS.forecastArrow}
-                  alt=""
+                  alt="AI demand forecasting arrow graphic"
                   width={153}
                   height={185}
                   className="pointer-events-none absolute bottom-[16%] w-auto"

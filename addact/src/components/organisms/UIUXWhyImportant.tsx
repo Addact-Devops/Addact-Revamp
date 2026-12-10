@@ -180,7 +180,7 @@ const UIUXWhyImportant = ({ data }: { data?: OurProcess | null }) => {
                 <article className="relative flex min-h-[200px] flex-col overflow-hidden rounded-[10px] border border-[#3c4cff]/35 bg-gradient-to-b from-[rgba(60,76,255,0)] to-[rgba(60,76,255,0.06)] p-5 shadow-[-5px_5px_16px_0px_rgba(60,76,255,0.14),-4px_4px_12px_0px_rgba(15,15,15,0.10)] sm:min-h-[350px] sm:p-6 xl:py-10! xl:px-6! lg:min-h-[438px]!">
                   <Image
                     src="/figma/uiux/ux-card-bg.png"
-                    alt=""
+                    alt="UI/UX design card background"
                     fill
                     sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 25vw"
                     className="pointer-events-none absolute inset-0 h-full w-full scale-[1.06] object-cover opacity-45 blur-[30px]"
