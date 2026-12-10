@@ -1808,5 +1808,15 @@ module.exports = [
     "source": "/development-services/ui-ux-design-services",
     "destination": "/digital-marketing/ui-ux-design-services",
     "permanent": true
+  },
+  {
+    "source": "/industries/travel-hospitality-cms-development",
+    "destination": "/industries/travel-and-hospitality-industry",
+    "permanent": true
+  },
+  {
+    "source": "/industries/information-technology-cms-development",
+    "destination": "/industries/it-industry",
+    "permanent": true
   }
 ];

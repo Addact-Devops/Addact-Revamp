@@ -4,10 +4,14 @@ import { usePathname } from "next/navigation";
 import React from "react";
 import Header from "@/components/templates/header";
 import Footer from "@/components/templates/Footer";
+import dynamic from "next/dynamic";
 import type { AddactHeaderData } from "@/graphql/queries/addact-header";
 import type { CONTACTUS } from "@/graphql/queries/getHomePage";
-import ContactUs from "@/components/organisms/ContactUs";
 import { CONTACT_DRAWER_EVENT } from "@/lib/contactDrawer";
+
+const ContactUs = dynamic(() => import("@/components/organisms/ContactUs"), {
+  ssr: false,
+});
 
 // 🔹 infer Footer prop type directly from Footer component
 type FooterProps = React.ComponentProps<typeof Footer>;
