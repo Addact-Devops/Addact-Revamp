@@ -340,7 +340,7 @@ const ContactUs = ({ data, isDrawer = false, isOpen = false, onClose, addressInf
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-6 md:gap-7">
               <DrawerField
-                id="name"
+                id="drawer-name"
                 name="name"
                 autoComplete="name"
                 value={formData?.name || ""}
@@ -351,7 +351,7 @@ const ContactUs = ({ data, isDrawer = false, isOpen = false, onClose, addressInf
               />
 
               <DrawerField
-                id="email"
+                id="drawer-email"
                 name="email"
                 autoComplete="email"
                 value={formData?.email || ""}
@@ -362,7 +362,7 @@ const ContactUs = ({ data, isDrawer = false, isOpen = false, onClose, addressInf
               />
 
               <DrawerField
-                id="company"
+                id="drawer-company"
                 name="company"
                 autoComplete="organization"
                 value={formData?.company || ""}
@@ -373,7 +373,7 @@ const ContactUs = ({ data, isDrawer = false, isOpen = false, onClose, addressInf
               />
 
               <DrawerField
-                id="message"
+                id="drawer-message"
                 name="message"
                 autoComplete="off"
                 value={formData?.message || ""}
