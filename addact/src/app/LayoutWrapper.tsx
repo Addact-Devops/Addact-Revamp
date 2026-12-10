@@ -31,7 +31,7 @@ function LayoutWrapper({
   const [isContactSidebarOpen, setContactSidebarOpen] = React.useState(false);
   const hideHeaderFooter = pathname === "/hire-certified-sitecore-developer";
 
-  const isAIPage = pathname === "/ai-services";
+  const isAIPage = pathname.startsWith("/ai-services");
   const isUIUXPage = pathname === "/ui-ux-service";
   const isHomePage = pathname === "/";
 
