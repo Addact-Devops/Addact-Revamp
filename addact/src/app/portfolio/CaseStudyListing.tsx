@@ -23,7 +23,14 @@ const CaseStudyListing = () => {
     fetchCaseStudy();
   }, []);
 
-  if (loading) return <Loader />;
+  if (loading) {
+    return (
+      <div>
+        <h1 className="sr-only">Portfolio</h1>
+        <Loader />
+      </div>
+    );
+  }
   if (!caseStudyListing) return notFound();
 
   const sortedData: IAllCaseStudy["addactCaseStudies"] = caseStudyListing.sort((a, b) => {

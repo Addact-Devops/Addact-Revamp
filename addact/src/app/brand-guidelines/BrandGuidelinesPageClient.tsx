@@ -24,7 +24,12 @@ const BrandGuidelinesPageClient = () => {
   }, []);
 
   if (loading) {
-    return <Loader />;
+    return (
+      <div>
+        <HeroBanner title="Brand Guidelines" description="" backgroundImageUrl="" />
+        <Loader />
+      </div>
+    );
   }
 
   if (!brandGuideline) {

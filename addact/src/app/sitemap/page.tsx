@@ -37,13 +37,11 @@ export default async function SitemapPage() {
 
   return (
     <main>
-      {banner && (
-        <HeroBanner
-          title={banner.BannerTitle || "Sitemap"}
-          description={banner.BannerDescription || ""}
-          backgroundImageUrl={banner.BannerImage?.url || ""}
-        />
-      )}
+      <HeroBanner
+        title={banner?.BannerTitle || "Sitemap"}
+        description={banner?.BannerDescription || ""}
+        backgroundImageUrl={banner?.BannerImage?.url || ""}
+      />
 
       <div className="container-main my-20 lg:my-25 2xl:my-50 space-y-10">
         {/* ── Section 1: leaf pages (no sub-pages) ── */}
