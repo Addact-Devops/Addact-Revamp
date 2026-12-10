@@ -238,7 +238,7 @@ function DropdownContent({
                     <span className="text-[#E3E3E3] transition-colors shrink-0">
                       <Image
                         src={lnk.Icon.url}
-                        alt={lnk.Title || "Navigation icon"}
+                        alt="Navigation icon"
                         width={20}
                         height={20}
                         className="w-5 h-5 object-contain"
@@ -340,7 +340,7 @@ function DropdownContent({
                   <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white transition-all">
                     <Image
                       src={detail.Icon.url}
-                      alt={detail.Title || "Contact detail icon"}
+                      alt="Contact detail icon"
                       width={16}
                       height={16}
                       className="w-4 h-4 object-contain invert-0"
@@ -889,7 +889,7 @@ const Header = ({
                           <div className="text-white transition-colors ml-2 shrink-0">
                             <Image
                               src={details.Icon.url}
-                              alt={details.Title || "Contact detail icon"}
+                              alt="Contact detail icon"
                               width={details?.Icon?.width}
                               height={details?.Icon?.height}
                               className="object-contain invert brightness-0"
