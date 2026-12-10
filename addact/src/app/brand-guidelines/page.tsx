@@ -16,7 +16,6 @@ export default async function Page() {
   return (
     <>
       <StructuredDataScript data={structuredData} />
-      <h1 className="sr-only">Brand Guidelines</h1>
 
       <BrandGuidelinesPageClient />
     </>
