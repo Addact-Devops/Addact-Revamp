@@ -62,7 +62,7 @@ function LayoutWrapper({
           transparentHeader={isTransparentHeaderPage}
         />
       )}
-      {children}
+      <main id="main-content">{children}</main>
       {!hideHeaderFooter && footerData && <Footer data={footerData} />}
       {!hideHeaderFooter && contactSidebarData && (
         <ContactUs
