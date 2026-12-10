@@ -284,7 +284,7 @@ export default function BlogHeroBanner({
                   spellCheck={false}
                   autoComplete="off"
                   placeholder="Search by keyword"
-                  className="flex-1 text-left text-white placeholder:text-white/50 outline-none bg-transparent text-sm !font-medium"
+                  className="flex-1 text-left text-white placeholder:text-white/75 outline-none bg-transparent text-sm !font-medium"
                   value={localSearch}
                   onFocus={() => setShowSuggestions(true)}
                   onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
@@ -325,7 +325,7 @@ export default function BlogHeroBanner({
                       url.searchParams.set("page", "1");
                       window.history.replaceState({}, "", url.toString());
                     }}
-                    className="text-white/50 hover:text-white px-1.5 text-base leading-none cursor-pointer transition-colors"
+                    className="text-white/75 hover:text-white px-1.5 text-base leading-none cursor-pointer transition-colors"
                   >
                     ×
                   </button>

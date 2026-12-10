@@ -369,7 +369,7 @@ export default function BlogListContent({}: Props) {
                       {category}
                     </span>
                     {formattedDate && (
-                      <span className="text-xs text-white/60 shrink-0">{formattedDate}</span>
+                      <span className="text-xs text-white/75 shrink-0">{formattedDate}</span>
                     )}
                   </div>
 
