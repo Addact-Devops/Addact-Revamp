@@ -242,6 +242,7 @@ const IntroSplash = ({
         }}
       >
         <video
+          preload="metadata"
           className="absolute inset-0 w-full h-full object-cover z-0"
           autoPlay
           muted
