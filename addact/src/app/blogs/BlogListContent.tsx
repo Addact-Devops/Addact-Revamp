@@ -184,12 +184,16 @@ export default function BlogListContent({}: Props) {
     });
 
     if (selectedCategory !== "All Blogs") {
+      const selectedCats = selectedCategory
+        .split(",")
+        .map((c) => c.trim().toLowerCase())
+        .filter(Boolean);
       filtered = filtered.filter((blog) => {
         const blogCategory =
           blog.BlogBanner?.[0]?.blogcategory?.Category?.CategoryTitle ||
           blog.blog_category?.Category?.CategoryTitle ||
           "";
-        return blogCategory.trim().toLowerCase() === selectedCategory.toLowerCase();
+        return selectedCats.includes(blogCategory.trim().toLowerCase());
       });
     }
 
@@ -215,6 +219,20 @@ export default function BlogListContent({}: Props) {
     return () => observer.disconnect();
   }, [loadingMore, hasMore, loadMoreBlogs]);
 
+  const categoryCounts = addactBlogs.reduce<Record<string, number>>(
+    (acc, blog) => {
+      acc["All Blogs"] = (acc["All Blogs"] || 0) + 1;
+      const cat = (
+        blog.BlogBanner?.[0]?.blogcategory?.Category?.CategoryTitle ||
+        blog.blog_category?.Category?.CategoryTitle ||
+        ""
+      ).trim();
+      if (cat) acc[cat] = (acc[cat] || 0) + 1;
+      return acc;
+    },
+    { "All Blogs": 0 },
+  );
+
   const queryString = searchParams.toString();
   const fullRelativeUrl = queryString ? `${route}?${queryString}` : route;
   if (loading) return <Loader />;
@@ -227,6 +245,7 @@ export default function BlogListContent({}: Props) {
         selectedCategory={selectedCategory}
         setSelectedCategory={setSelectedCategory}
         categories={categories}
+        categoryCounts={categoryCounts}
         bgImageUrl={bgImageUrl}
         title={title}
         description={description}
@@ -237,6 +256,39 @@ export default function BlogListContent({}: Props) {
       />
 
       <div className="container-main">
+        {(selectedCategory !== "All Blogs" || searchText.trim() !== "") && (
+          <div className="flex flex-wrap items-center justify-between gap-3 mt-10 -mb-10 px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white/80">
+            <span>
+              Filtered
+              {selectedCategory !== "All Blogs" && (
+                <>
+                  {" "}
+                  by{" "}
+                  <strong className="text-white break-words">
+                    &apos;{selectedCategory.split(",").join(", ")}&apos;
+                  </strong>
+                </>
+              )}
+              {searchText.trim() !== "" && (
+                <>
+                  {" "}
+                  for <strong className="text-white">&quot;{searchText.trim()}&quot;</strong>
+                </>
+              )}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory("All Blogs");
+                setSearchText("");
+                window.history.pushState({}, "", route);
+              }}
+              className="text-xs font-semibold text-[#3C4CFF] hover:text-white transition-colors cursor-pointer"
+            >
+              Clear filters
+            </button>
+          </div>
+        )}
         <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-y-[50px] gap-x-[15px] [@media(min-width:1400px)]:gap-x-[30px] my-[80px]">
           {filteredBlogs.length === 0 && !loadingMore && !hasMore && (
             <p className="text-white !text-[35px] font-semibold col-span-full text-center">
@@ -277,11 +329,11 @@ export default function BlogListContent({}: Props) {
                 key={blog.Slug || blog.documentId}
                 href={blogLink}
                 onClick={handleBlogClick}
-                className="group"
+                className="group min-w-0"
               >
-                <div className="bg-[#0E0D0D] rounded-xl group-hover:shadow-xl transition duration-300 cursor-pointer">
+                <div className="bg-[#141416] border border-white/10 rounded-2xl p-4 group-hover:border-[#3C4CFF]/60 group-hover:-translate-y-1 group-hover:shadow-xl group-hover:shadow-[#3C4CFF]/10 transition-all duration-300 cursor-pointer flex flex-col h-full overflow-hidden">
                   {imageUrl && (
-                    <div className="relative blogitem-h rounded-xl overflow-hidden mb-4">
+                    <div className="relative aspect-[16/9] w-full rounded-xl overflow-hidden mb-4 bg-[#141416]">
                       <Image
                         src={imageUrl}
                         alt={
@@ -292,19 +344,23 @@ export default function BlogListContent({}: Props) {
                         fill
                         className="object-cover transform transition-transform duration-300 ease-in-out group-hover:scale-105"
                       />
-                      <div className="absolute inset-0 bg-[rgb(60,76,255,0.4)] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
                     </div>
                   )}
 
-                  <div className="inline-block px-[10px] py-[2px] rounded-[10px] text-[15px] leading-[23px] text-[#fff] bg-[#3C4CFF] my-[15px] font-medium">
-                    {category}
+                  <div>
+                    <span className="inline-block px-3 py-1 rounded-full text-xs text-white bg-[#3C4CFF] font-medium mb-3">
+                      {category}
+                    </span>
                   </div>
 
-                  <h2 className="text-white font-semibold !text-[35px] !leading-[45px] mb-[30px] line-clamp-2 [@media(max-width:1299px)]:!text-[25px] [@media(max-width:1299px)]:!leading-[34px]">
+                  <h2 className="text-white font-semibold !text-[22px] xl:!text-[25px] !leading-[1.35] mb-4 line-clamp-2 flex-1 group-hover:text-[#7B86FF] transition-colors">
                     {title}
                   </h2>
 
-                  <p className="text-white !text-[14px] xl:!text-[18px]">{author}</p>
+                  <div className="pt-3 border-t border-white/10 text-xs xl:text-sm text-white/70">
+                    <span className="leading-relaxed">{author}</span>
+                  </div>
                 </div>
               </Link>
             );
