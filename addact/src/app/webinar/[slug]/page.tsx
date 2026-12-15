@@ -39,6 +39,7 @@
 import { Metadata } from "next";
 import { getWebinarDetailBySlug } from "@/graphql/queries/getWebinarDetail";
 import WebinarDetailClient from "./WebinarDetailClient";
+import StructuredDataScript from "@/components/atom/StructuredDataScript";
 
 type Params = Promise<{ slug: string }>;
 
@@ -71,5 +72,11 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function Page({ params }: { params: Params }) {
   const { slug } = await params;
   const data = await getWebinarDetailBySlug(slug);
-  return <WebinarDetailClient initialData={data} />;
+  const structuredData = data?.addactWebinars?.[0]?.SEO?.structuredData || null;
+  return (
+    <>
+      <StructuredDataScript data={structuredData} />
+      <WebinarDetailClient initialData={data} />
+    </>
+  );
 }

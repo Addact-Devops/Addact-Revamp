@@ -6,6 +6,8 @@ import HeroBanner from "@/components/organisms/HeroBanner";
 import { getSitemapBanner } from "@/graphql/queries/getSitemap";
 import { Globe2 } from "lucide-react";
 import { generatePageMetadata } from "@/utils/generatePageMetadata";
+import { fetchSinglePage } from "@/utils/fetchSinglePage";
+import StructuredDataScript from "@/components/atom/StructuredDataScript";
 import SitemapAccordion from "./SitemapAccordion";
 
 export async function generateMetadata() {
@@ -33,10 +35,16 @@ export default async function SitemapPage() {
   // Ensure "/" (Home) is always the very first leaf
   const sortedLeaves = [...(leaves.includes("/") ? ["/"] : []), ...leaves.filter((p) => p !== "/")];
 
-  const banner = await getSitemapBanner();
+  const [banner, seoData] = await Promise.all([
+    getSitemapBanner(),
+    fetchSinglePage("sitemap"),
+  ]);
+  const structuredData = seoData?.SEO?.structuredData || null;
 
   return (
-    <main>
+    <>
+      <StructuredDataScript data={structuredData} />
+      <main>
       <HeroBanner
         title={banner?.BannerTitle || "Sitemap"}
         description={banner?.BannerDescription || ""}
@@ -67,6 +75,7 @@ export default async function SitemapPage() {
         )}
       </div>
     </main>
+    </>
   );
 }
 

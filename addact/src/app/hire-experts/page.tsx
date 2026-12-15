@@ -9,6 +9,8 @@ import HowEngagementProcessWorks from "@/components/organisms/HowEngagementProce
 import { getHireExperts } from "@/graphql/queries/getHireExperts";
 import WhyWorkWithUs from "@/components/organisms/WhyWorkWithUs";
 import { generatePageMetadata } from "@/utils/generatePageMetadata";
+import { fetchSinglePage } from "@/utils/fetchSinglePage";
+import StructuredDataScript from "@/components/atom/StructuredDataScript";
 import OurTechStack from "@/components/organisms/OurTechStack";
 import DetailPageServices from "@/components/organisms/DetailPageServices";
 
@@ -16,12 +18,18 @@ export async function generateMetadata() {
   return generatePageMetadata("hireExpert");
 }
 export default async function umbracoPage() {
-  const data = await getHireExperts();
+  const [data, seoData] = await Promise.all([
+    getHireExperts(),
+    fetchSinglePage("hireExpert"),
+  ]);
   if (!data) return notFound();
   const bannerData = data.Banner?.Banner?.[0];
+  const structuredData = seoData?.SEO?.structuredData || null;
 
   return (
-    <main className="bg-dark">
+    <>
+      <StructuredDataScript data={structuredData} />
+      <main className="bg-dark">
 
 
 
@@ -52,5 +60,6 @@ export default async function umbracoPage() {
       <OurInsights titleData={data?.ourInshightsTitle?.CommonTitle?.[0]} />
       {data?.cta && <CtaBanner data={data?.cta} />}
     </main>
+    </>
   );
 }

@@ -7,6 +7,8 @@ import IndustryMarqueeCards from "@/components/organisms/IndustryMarqueeCards";
 import HowEngagementProcessWorks from "@/components/organisms/HowEngagementProcessWorks";
 import DetailPageServices from "@/components/organisms/DetailPageServices";
 import { generatePageMetadata } from "@/utils/generatePageMetadata";
+import { fetchSinglePage } from "@/utils/fetchSinglePage";
+import StructuredDataScript from "@/components/atom/StructuredDataScript";
 import { getQATestingSupport } from "@/graphql/queries/getQATestingSupport";
 import WhyWorkWithUs from "@/components/organisms/WhyWorkWithUs";
 import OurTechStack from "@/components/organisms/OurTechStack";
@@ -16,13 +18,19 @@ export async function generateMetadata() {
 }
 
 export default async function QATestingSupport() {
-  const data = await getQATestingSupport();
+  const [data, seoData] = await Promise.all([
+    getQATestingSupport(),
+    fetchSinglePage("qaTestingAndSupport"),
+  ]);
   if (!data) return notFound();
 
   const bannerData = data.Banner?.Banner?.[0];
+  const structuredData = seoData?.SEO?.structuredData || null;
 
   return (
-    <main className="bg-[#0F0F0F]">
+    <>
+      <StructuredDataScript data={structuredData} />
+      <main className="bg-[#0F0F0F]">
 
 
 
@@ -62,5 +70,6 @@ export default async function QATestingSupport() {
       {data?.faq && <FAQ data={data?.faq} />}
       {data?.cta && <CtaBanner data={data?.cta} />}
     </main>
+    </>
   );
 }
