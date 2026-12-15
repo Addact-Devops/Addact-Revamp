@@ -60,7 +60,7 @@ export async function generateMetadata({ params }: { params: Params }) {
     twitter: {
       title: twitterCardTitle || metaTitle,
     },
-    robots: metaRobots || undefined,
+    robots: metaRobots?.replace(/_/g, ", ") || undefined,
     metadataBase: new URL("https://www.addact.net"),
   };
 }

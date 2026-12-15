@@ -13,7 +13,7 @@
 //     return {
 //         title: seo?.metaTitle || "Webinar",
 //         description: seo?.metaDescription || "",
-//         robots: seo?.metaRobots || "index,follow",
+//         robots: seo?.metaRobots?.replace(/_/g, ", ") || "index,follow",
 //         alternates: {
 //             canonical: seo?.canonicalURL || undefined,
 //         },
@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return {
     title: seo?.metaTitle || "Webinar",
     description: seo?.metaDescription || "",
-    robots: seo?.metaRobots || "index,follow",
+    robots: seo?.metaRobots?.replace(/_/g, ", ") || "index,follow",
     alternates: {
       canonical: seo?.canonicalURL || undefined,
     },

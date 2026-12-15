@@ -70,7 +70,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!seo) return { title: "Industry" };
 
   // ✅ FIX: Properly derive robots from Strapi value(s) with correct priority.
-  const robots = seo.metaRobots || undefined;
+  const robots = seo.metaRobots?.replace(/_/g, ", ") || undefined;
 
   return {
     title: seo.metaTitle ?? "Industry",

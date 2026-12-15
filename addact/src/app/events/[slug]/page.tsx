@@ -158,7 +158,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     twitter: {
       title: seo.twitterCardTitle || seo.metaTitle || "",
     },
-    robots: seo?.metaRobots || undefined,
+    robots: seo?.metaRobots?.replace(/_/g, ", ") || undefined,
     metadataBase: new URL("https://www.addact.net"),
   };
 }

@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     alternates: {
       canonical: seo.canonicalURL || fallbackCanonical,
     },
-    robots: seo?.metaRobots || undefined,
+    robots: seo?.metaRobots?.replace(/_/g, ", ") || undefined,
   };
 }
 

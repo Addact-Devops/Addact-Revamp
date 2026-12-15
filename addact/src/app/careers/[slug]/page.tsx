@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       description: seo.ogDescription || seo.metaDescription || "",
       images: seo.ogImage?.url ? [{ url: seo.ogImage.url }] : [],
     },
-    robots: seo?.metaRobots || undefined,
+    robots: seo?.metaRobots?.replace(/_/g, ", ") || undefined,
     alternates: seo.canonicalURL ? { canonical: seo.canonicalURL } : undefined,
     other: {
       twitterCardTitle: seo.twitterCardTitle || "",

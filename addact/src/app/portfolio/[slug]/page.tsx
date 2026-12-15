@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       images: seo?.ogImage?.url ? [{ url: seo.ogImage.url }] : [],
     },
     alternates: seo?.canonicalURL ? { canonical: seo.canonicalURL } : undefined,
-    robots: seo?.metaRobots || undefined,
+    robots: seo?.metaRobots?.replace(/_/g, ", ") || undefined,
   };
 }
 
