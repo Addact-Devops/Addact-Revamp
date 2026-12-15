@@ -26,12 +26,7 @@ export async function generateMetadata() {
       description: seo.ogDescription || seo.metaDescription || "",
       images: seo.ogImage?.url ? [{ url: seo.ogImage.url }] : [],
     },
-    robots: seo.metaRobots
-      ? {
-          index: seo.metaRobots.includes("index"),
-          follow: seo.metaRobots.includes("follow"),
-        }
-      : undefined,
+    robots: seo?.metaRobots?.replace(/_/g, ", ") || undefined,
     alternates: seo.canonicalURL ? { canonical: seo.canonicalURL } : undefined,
     other: {
       twitterCardTitle: seo.twitterCardTitle || "",

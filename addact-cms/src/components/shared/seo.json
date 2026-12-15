@@ -33,7 +33,11 @@
         "index",
         "follow",
         "noindex",
-        "nofollow"
+        "nofollow",
+        "index_follow",
+        "index_nofollow",
+        "noindex_follow",
+        "noindex_nofollow"
       ]
     },
     "twitterCardTitle": {

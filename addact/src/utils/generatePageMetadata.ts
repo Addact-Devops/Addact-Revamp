@@ -32,7 +32,7 @@ export async function generatePageMetadata(
     return {
         title: seo?.metaTitle || fallbackTitle,
         description: seo?.metaDescription || fallbackDescription,
-        robots: seo?.metaRobots || "index,follow",
+        robots: seo?.metaRobots?.replace(/_/g, ", ") || "index, follow",
         openGraph: {
             title: seo?.ogTitle || seo?.metaTitle || fallbackTitle,
             description: seo?.ogDescription || seo?.metaDescription || fallbackDescription,

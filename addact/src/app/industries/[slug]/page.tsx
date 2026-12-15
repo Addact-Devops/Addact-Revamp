@@ -70,21 +70,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!seo) return { title: "Industry" };
 
   // ✅ FIX: Properly derive robots from Strapi value(s) with correct priority.
-  // Accepts values like "noindex", "index,follow", "noindex,nofollow", etc.
-  const robotsRaw = (seo.metaRobots || "").toString().toLowerCase();
-  const tokens = robotsRaw.split(/[,\s]+/).filter(Boolean); // normalize into tokens
-
-  const hasNoindex = tokens.includes("noindex");
-  const hasIndex = tokens.includes("index");
-  const hasNofollow = tokens.includes("nofollow");
-  const hasFollow = tokens.includes("follow");
-
-  const robots: Metadata["robots"] = {
-    // explicit "noindex" wins; otherwise "index" if present; default true
-    index: hasNoindex ? false : hasIndex ? true : true,
-    // explicit "nofollow" wins; otherwise "follow" if present; default true
-    follow: hasNofollow ? false : hasFollow ? true : true,
-  };
+  const robots = seo.metaRobots?.replace(/_/g, ", ") || undefined;
 
   return {
     title: seo.metaTitle ?? "Industry",
