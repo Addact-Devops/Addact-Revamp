@@ -3,19 +3,27 @@ import HeroBanner from "@/components/organisms/HeroBanner";
 import { getEventListPageData } from "@/graphql/queries/getEventList";
 import { notFound } from "next/navigation";
 import { generatePageMetadata } from "@/utils/generatePageMetadata";
+import { fetchSinglePage } from "@/utils/fetchSinglePage";
+import StructuredDataScript from "@/components/atom/StructuredDataScript";
 
 export async function generateMetadata() {
   return generatePageMetadata("event");
 }
 
 export default async function EventsPage() {
-  const data = await getEventListPageData();
+  const [data, seoData] = await Promise.all([
+    getEventListPageData(),
+    fetchSinglePage("event"),
+  ]);
   if (!data) return notFound();
 
   const banner = data.event.EventBanner.Banner[0];
+  const structuredData = seoData?.SEO?.structuredData || null;
 
   return (
-    <div>
+    <>
+      <StructuredDataScript data={structuredData} />
+      <div>
 
 
 
@@ -50,5 +58,6 @@ export default async function EventsPage() {
         })}
       </div>
     </div>
+    </>
   );
 }

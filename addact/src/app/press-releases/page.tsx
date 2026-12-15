@@ -3,19 +3,27 @@ import HeroBanner from "@/components/organisms/HeroBanner";
 import { getPressReleaseData } from "@/graphql/queries/getPressRelease";
 import EventCard from "@/components/molecules/EventCard";
 import { generatePageMetadata } from "@/utils/generatePageMetadata";
+import { fetchSinglePage } from "@/utils/fetchSinglePage";
+import StructuredDataScript from "@/components/atom/StructuredDataScript";
 
 export async function generateMetadata() {
   return generatePageMetadata("pressRelease");
 }
 
 export default async function PressRelease() {
-  const data = await getPressReleaseData();
+  const [data, seoData] = await Promise.all([
+    getPressReleaseData(),
+    fetchSinglePage("pressRelease"),
+  ]);
   if (!data) return notFound();
 
   const banner = data.pressRelease.HeroBanner.Banner[0];
+  const structuredData = seoData?.SEO?.structuredData || null;
 
   return (
-    <div>
+    <>
+      <StructuredDataScript data={structuredData} />
+      <div>
 
 
 
@@ -42,5 +50,6 @@ export default async function PressRelease() {
         })}
       </div>
     </div>
+    </>
   );
 }

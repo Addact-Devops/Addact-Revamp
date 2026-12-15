@@ -3,20 +3,28 @@
 import { getTermsConditions } from "@/graphql/queries/getTermsConditions";
 import parse from "html-react-parser";
 import { generatePageMetadata } from "@/utils/generatePageMetadata";
+import { fetchSinglePage } from "@/utils/fetchSinglePage";
+import StructuredDataScript from "@/components/atom/StructuredDataScript";
 
 export async function generateMetadata() {
   return generatePageMetadata("termsConditions");
 }
 
 export default async function TermsConditionsPage() {
-  const data = await getTermsConditions();
+  const [data, seoData] = await Promise.all([
+    getTermsConditions(),
+    fetchSinglePage("termsConditions"),
+  ]);
   const content = data?.termsConditions?.BodyContent?.CommonTitle?.[0];
 
   const title = content?.Title;
   const description = content?.Description;
+  const structuredData = seoData?.SEO?.structuredData || null;
 
   return (
-    <main className="bg-white company-policy">
+    <>
+      <StructuredDataScript data={structuredData} />
+      <main className="bg-white company-policy">
       <div className="container-main">
         {title && <h1>{title}</h1>}
         {description ? (
@@ -28,5 +36,6 @@ export default async function TermsConditionsPage() {
         )}
       </div>
     </main>
+    </>
   );
 }

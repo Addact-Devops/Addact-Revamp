@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 import { generatePageMetadata } from "@/utils/generatePageMetadata";
+import { fetchSinglePage } from "@/utils/fetchSinglePage";
+import StructuredDataScript from "@/components/atom/StructuredDataScript";
 import HeroAISection from "@/components/organisms/HeroAISection";
 import SolveProblemsWithAI from "@/components/organisms/SolveProblemsWithAI";
 import BenefitsSection from "@/components/organisms/BenfitsSections";
@@ -17,11 +19,17 @@ export async function generateMetadata() {
   return generatePageMetadata("aiService");
 }
 export default async function umbracoPage() {
-  const data = await getAIService();
+  const [data, seoData] = await Promise.all([
+    getAIService(),
+    fetchSinglePage("aiService"),
+  ]);
   if (!data) return notFound();
+  const structuredData = seoData?.SEO?.structuredData || null;
   //   const bannerData = data.Banner?.Banner?.[0];
   return (
-    <main className="bg-dark">
+    <>
+      <StructuredDataScript data={structuredData} />
+      <main className="bg-dark">
 
 
 
@@ -40,5 +48,6 @@ export default async function umbracoPage() {
       {data?.faq && <FAQ data={data?.faq} />}
       {data?.cta && <CtaBanner data={data?.cta} />}
     </main>
+    </>
   );
 }

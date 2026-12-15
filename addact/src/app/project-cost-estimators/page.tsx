@@ -2,19 +2,27 @@ import CostEstimatorForm from "@/components/organisms/CostEstimatorForm";
 import HeroBannerV2 from "@/components/organisms/HeroBannerV2";
 import { getProjectCostEstimatorData } from "@/graphql/queries/getProjectCostEstimator";
 import { generatePageMetadata } from "@/utils/generatePageMetadata";
+import { fetchSinglePage } from "@/utils/fetchSinglePage";
+import StructuredDataScript from "@/components/atom/StructuredDataScript";
 
 export async function generateMetadata() {
   return generatePageMetadata("projectCostEstimator");
 }
 
 export default async function ProjectCostEstimatorPage() {
-  const data = await getProjectCostEstimatorData();
+  const [data, seoData] = await Promise.all([
+    getProjectCostEstimatorData(),
+    fetchSinglePage("projectCostEstimator"),
+  ]);
 
   const banner = data.projectCostEstimator.banner.Banner?.[0];
   const content = data.projectCostEstimator.Content;
+  const structuredData = seoData?.SEO?.structuredData || null;
 
   return (
-    <main className="bg-[#f4f4f4]">
+    <>
+      <StructuredDataScript data={structuredData} />
+      <main className="bg-[#f4f4f4]">
       <HeroBannerV2
         title={banner?.BannerTitle || ""}
         description={banner?.BannerDescription || ""}
@@ -37,5 +45,6 @@ export default async function ProjectCostEstimatorPage() {
 
       <CostEstimatorForm />
     </main>
+    </>
   );
 }

@@ -3,19 +3,27 @@ import HeroBanner from "@/components/organisms/HeroBanner";
 import { getWebinarListData } from "@/graphql/queries/getWebinarList";
 import { notFound } from "next/navigation";
 import { generatePageMetadata } from "@/utils/generatePageMetadata";
+import { fetchSinglePage } from "@/utils/fetchSinglePage";
+import StructuredDataScript from "@/components/atom/StructuredDataScript";
 
 export async function generateMetadata() {
   return generatePageMetadata("webinar");
 }
 
 export default async function SitecorePage() {
-  const data = await getWebinarListData();
+  const [data, seoData] = await Promise.all([
+    getWebinarListData(),
+    fetchSinglePage("webinar"),
+  ]);
   if (!data) return notFound();
 
   const banner = data.webinar.HeroBanner.Banner[0];
+  const structuredData = seoData?.SEO?.structuredData || null;
 
   return (
-    <div>
+    <>
+      <StructuredDataScript data={structuredData} />
+      <div>
 
 
 
@@ -49,5 +57,6 @@ export default async function SitecorePage() {
         })}
       </div>
     </div>
+    </>
   );
 }
