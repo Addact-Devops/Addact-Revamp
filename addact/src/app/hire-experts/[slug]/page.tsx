@@ -36,15 +36,7 @@ export async function generateMetadata({ params }: { params: Params }) {
     twitter: {
       title: twitterCardTitle || metaTitle,
     },
-    robots: metaRobots
-      ? {
-          index: metaRobots.includes("index"),
-          follow: metaRobots.includes("follow"),
-        }
-      : {
-          index: true,
-          follow: true,
-        },
+    robots: metaRobots || undefined,
     metadataBase: new URL("https://www.addact.net"),
   };
 }

@@ -28,9 +28,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       description: seo.ogDescription || seo.metaDescription || "",
       images: seo.ogImage?.url ? [{ url: seo.ogImage.url }] : [],
     },
-    robots: seo.metaRobots
-      ? { index: seo.metaRobots.includes("index"), follow: seo.metaRobots.includes("follow") }
-      : undefined,
+    robots: seo?.metaRobots || undefined,
     alternates: seo.canonicalURL ? { canonical: seo.canonicalURL } : undefined,
     other: {
       twitterCardTitle: seo.twitterCardTitle || "",
@@ -49,7 +47,7 @@ export default async function CareerDetailPage({ params }: { params: Params }) {
 
   return (
     <>
-      <StructuredDataScript data={seo.structuredData} />
+      <StructuredDataScript data={seo?.structuredData} />
       <CareerDetailClient data={career} />
     </>
   );
