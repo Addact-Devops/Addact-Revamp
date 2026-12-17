@@ -19,6 +19,7 @@ async function indexBlog(result: any) {
           result.blog_category?.Category?.CategoryTitle ||
           result.blog_category?.ReferenceTitle ||
           "",
+        PublishDate: banner?.PublishDate || result.PublishDate || null,
         publishedAt: banner?.PublishDate || result.PublishDate || result.publishedAt || null,
       }),
     });

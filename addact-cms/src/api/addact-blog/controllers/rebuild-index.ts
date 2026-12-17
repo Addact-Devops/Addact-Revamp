@@ -37,6 +37,7 @@ export default {
                   blog.blog_category?.Category?.CategoryTitle ||
                   blog.blog_category?.ReferenceTitle ||
                   "",
+                PublishDate: banner?.PublishDate || blog.PublishDate || null,
                 publishedAt: banner?.PublishDate || blog.PublishDate || blog.publishedAt || null,
               }),
             ];

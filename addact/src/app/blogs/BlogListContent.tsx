@@ -131,6 +131,7 @@ export default function BlogListContent({}: Props) {
             },
           ],
           blogcategory: b.category ? { CategoryName: b.category } : undefined,
+          blog_category: b.category ? { Category: { CategoryTitle: b.category } } : undefined,
         }));
 
         const categoryList = Array.from(
