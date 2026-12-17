@@ -362,7 +362,7 @@ export default function SearchPageClient() {
         {/* Sidebar + Results Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-8 items-start">
           {/* Left Sidebar Filters */}
-          <aside className="bg-[#141414]/90 backdrop-blur-md border border-[#262626] rounded-2xl p-4 lg:sticky lg:top-[120px] shadow-xl shadow-black/30">
+          <aside className="bg-[#141414]/90 backdrop-blur-md border border-[#262626] rounded-2xl p-4 lg:sticky lg:top-6 shadow-xl shadow-black/30">
             <div className="flex items-center justify-between px-2 pb-3 mb-3 border-b border-[#222222]">
               <h2 className="!text-[11px] !leading-normal font-semibold uppercase tracking-[0.12em] text-gray-400">
                 Filter by Type
@@ -493,7 +493,7 @@ export default function SearchPageClient() {
 
           {/* Right Results Area */}
           <div>
-            <div className="sticky top-[72px] lg:top-[104px] z-20 bg-[#070709]/95 backdrop-blur-md flex flex-wrap items-center justify-between gap-3 mb-5 py-3 border-b border-[#1E1E24]">
+            <div className="sticky top-0 z-20 bg-[#070709]/95 backdrop-blur-md flex flex-wrap items-center justify-between gap-3 mb-5 py-3.5 border-b border-[#1E1E24]">
               <p className="text-sm text-gray-300">
                 Showing <span className="text-white font-semibold">{paginated.length}</span> of{" "}
                 <span className="text-white font-semibold">{totalCount}</span>{" "}

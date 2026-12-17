@@ -44,6 +44,7 @@ export async function GET(req: NextRequest) {
         multi_match: {
           query,
           fields: ["title^3", "summary^2", "category", "slug"],
+          operator: "and",
           fuzziness: "AUTO",
         },
       }
