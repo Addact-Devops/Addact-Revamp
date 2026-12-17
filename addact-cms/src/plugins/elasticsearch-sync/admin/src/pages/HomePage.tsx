@@ -191,11 +191,11 @@ export const HomePage = () => {
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "14px" }}>
             <thead>
               <tr style={{ borderBottom: "2px solid #dcdce4", textAlign: "left" }}>
+                <th style={{ padding: "8px", width: "32px" }}></th>
                 <th style={{ padding: "8px" }}>Title</th>
                 <th style={{ padding: "8px" }}>Slug</th>
                 <th style={{ padding: "8px" }}>Category</th>
                 <th style={{ padding: "8px" }}>Published</th>
-                <th style={{ padding: "8px", width: "90px" }}>Data</th>
               </tr>
             </thead>
             <tbody>
@@ -218,33 +218,60 @@ export const HomePage = () => {
                           background: isExpanded ? "#f6f6f9" : "transparent",
                         }}
                       >
+                        <td style={{ padding: "8px", color: "#4945ff", fontSize: "12px" }}>
+                          {isExpanded ? "▼" : "▶"}
+                        </td>
                         <td style={{ padding: "8px", fontWeight: 500 }}>{item.title || "-"}</td>
                         <td style={{ padding: "8px", color: "#555" }}>{item.slug || "-"}</td>
                         <td style={{ padding: "8px" }}>{item.category || "-"}</td>
                         <td style={{ padding: "8px", color: "#666" }}>
                           {item.publishedAt ? new Date(item.publishedAt).toLocaleDateString() : "-"}
                         </td>
-                        <td style={{ padding: "8px", color: "#4945ff", fontWeight: 600 }}>
-                          {isExpanded ? "Hide" : "View JSON"}
-                        </td>
                       </tr>
                       {isExpanded && (
                         <tr style={{ borderBottom: "1px solid #dcdce4", background: "#fafafa" }}>
-                          <td colSpan={5} style={{ padding: "12px" }}>
-                            <pre
+                          <td colSpan={5} style={{ padding: "12px 16px" }}>
+                            <table
                               style={{
-                                margin: 0,
-                                padding: "12px",
-                                background: "#1e1e2f",
-                                color: "#e6e6f0",
-                                borderRadius: "4px",
-                                fontSize: "12px",
-                                overflowX: "auto",
-                                whiteSpace: "pre-wrap",
+                                width: "100%",
+                                borderCollapse: "collapse",
+                                fontSize: "13px",
+                                background: "#fff",
+                                border: "1px solid #e5e5ef",
                               }}
                             >
-                              {JSON.stringify(item, null, 2)}
-                            </pre>
+                              <tbody>
+                                {Object.entries(item).map(([key, val]) => (
+                                  <tr key={key} style={{ borderBottom: "1px solid #eee" }}>
+                                    <td
+                                      style={{
+                                        padding: "8px 12px",
+                                        fontWeight: 600,
+                                        width: "160px",
+                                        color: "#32324d",
+                                        background: "#f6f6f9",
+                                        verticalAlign: "top",
+                                      }}
+                                    >
+                                      {key}
+                                    </td>
+                                    <td
+                                      style={{
+                                        padding: "8px 12px",
+                                        color: "#4a4a6a",
+                                        wordBreak: "break-word",
+                                      }}
+                                    >
+                                      {val === null || val === undefined || val === ""
+                                        ? "-"
+                                        : typeof val === "object"
+                                          ? JSON.stringify(val)
+                                          : String(val)}
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
                           </td>
                         </tr>
                       )}
