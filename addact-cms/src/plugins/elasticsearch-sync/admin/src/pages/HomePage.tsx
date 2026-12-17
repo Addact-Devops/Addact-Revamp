@@ -21,6 +21,9 @@ export const HomePage = () => {
   const [search, setSearch] = useState("");
   const [fetching, setFetching] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [ranking, setRanking] = useState({ title: 3, summary: 2, category: 1, authorName: 1 });
+  const [savingRanking, setSavingRanking] = useState(false);
+  const [rankingStatus, setRankingStatus] = useState<string | null>(null);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
@@ -46,7 +49,30 @@ export const HomePage = () => {
 
   useEffect(() => {
     loadIndexData("", 1);
+    fetch("/api/es-blogs-ranking")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d && typeof d.title === "number") setRanking(d);
+      })
+      .catch(() => {});
   }, []);
+
+  const handleSaveRanking = async () => {
+    setSavingRanking(true);
+    setRankingStatus(null);
+    try {
+      const res = await fetch("/api/es-blogs-ranking", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(ranking),
+      });
+      if (res.ok) {
+        setRankingStatus("Ranking priority saved!");
+      }
+    } finally {
+      setSavingRanking(false);
+    }
+  };
 
   const handleRebuild = async () => {
     setLoading(true);
@@ -145,6 +171,63 @@ export const HomePage = () => {
             }}
           >
             {error}
+          </div>
+        )}
+      </div>
+
+      <div
+        style={{
+          border: "1px solid #dcdce4",
+          borderRadius: "6px",
+          padding: "24px",
+          background: "#fff",
+          marginBottom: "24px",
+        }}
+      >
+        <h2 style={{ fontSize: "16px", fontWeight: 700, marginBottom: "12px" }}>
+          Search Ranking Priority (Boost)
+        </h2>
+        <div style={{ display: "flex", gap: "16px", flexWrap: "wrap", alignItems: "flex-end" }}>
+          {(["title", "summary", "category", "authorName"] as const).map((field) => (
+            <label key={field} style={{ display: "flex", flexDirection: "column", fontSize: "13px", gap: "4px" }}>
+              <span style={{ fontWeight: 600 }}>{field}</span>
+              <input
+                type="number"
+                min={1}
+                max={20}
+                value={ranking[field]}
+                onChange={(e) =>
+                  setRanking((prev) => ({ ...prev, [field]: Math.max(1, Number(e.target.value || 1)) }))
+                }
+                style={{
+                  width: "90px",
+                  padding: "6px 10px",
+                  border: "1px solid #dcdce4",
+                  borderRadius: "4px",
+                }}
+              />
+            </label>
+          ))}
+          <button
+            type="button"
+            onClick={handleSaveRanking}
+            disabled={savingRanking}
+            style={{
+              background: savingRanking ? "#8e8ea9" : "#32324d",
+              color: "#fff",
+              border: "none",
+              borderRadius: "4px",
+              padding: "8px 16px",
+              fontWeight: 600,
+              cursor: savingRanking ? "not-allowed" : "pointer",
+            }}
+          >
+            {savingRanking ? "Saving..." : "Save Ranking"}
+          </button>
+        </div>
+        {rankingStatus && (
+          <div style={{ marginTop: "10px", color: "#2f6846", fontSize: "13px", fontWeight: 500 }}>
+            {rankingStatus}
           </div>
         )}
       </div>

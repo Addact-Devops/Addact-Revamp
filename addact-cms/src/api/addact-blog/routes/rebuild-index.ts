@@ -16,5 +16,21 @@ export default {
         auth: false,
       },
     },
+    {
+      method: "GET",
+      path: "/es-blogs-ranking",
+      handler: "rebuild-index.getRanking",
+      config: {
+        auth: false,
+      },
+    },
+    {
+      method: "POST",
+      path: "/es-blogs-ranking",
+      handler: "rebuild-index.saveRanking",
+      config: {
+        auth: false,
+      },
+    },
   ],
 };

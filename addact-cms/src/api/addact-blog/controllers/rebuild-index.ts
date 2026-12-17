@@ -123,4 +123,44 @@ export default {
       });
     }
   },
+
+  async getRanking(ctx: any) {
+    const esUrl = process.env.ELASTICSEARCH_URL || "http://localhost:9200";
+    const defaults = { title: 3, summary: 2, category: 1, authorName: 1 };
+    try {
+      const res = await fetch(`${esUrl}/blogs_config/_doc/ranking`);
+      if (!res.ok) return ctx.send(defaults);
+      const data = (await res.json()) as { _source?: Record<string, number> };
+      return ctx.send({ ...defaults, ...(data._source || {}) });
+    } catch {
+      return ctx.send(defaults);
+    }
+  },
+
+  async saveRanking(ctx: any) {
+    const esUrl = process.env.ELASTICSEARCH_URL || "http://localhost:9200";
+    const body = ctx.request?.body || {};
+    const ranking = {
+      title: Math.max(1, Number(body.title ?? 3)),
+      summary: Math.max(1, Number(body.summary ?? 2)),
+      category: Math.max(1, Number(body.category ?? 1)),
+      authorName: Math.max(1, Number(body.authorName ?? 1)),
+    };
+
+    try {
+      const res = await fetch(`${esUrl}/blogs_config/_doc/ranking?refresh=true`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(ranking),
+      });
+      if (!res.ok) {
+        return ctx.internalServerError("Failed to save ranking", { details: await res.text() });
+      }
+      return ctx.send({ ok: true, ranking });
+    } catch (err) {
+      return ctx.internalServerError("Failed to save ranking", {
+        error: err instanceof Error ? err.message : String(err),
+      });
+    }
+  },
 };

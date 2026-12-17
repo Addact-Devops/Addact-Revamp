@@ -15,10 +15,26 @@ export async function GET(req: NextRequest) {
   const filter: Record<string, unknown>[] = [];
 
   if (query) {
+    let weights = { title: 3, summary: 2, category: 1, authorName: 1 };
+    try {
+      const cfgRes = await fetch(`${ES_URL}/blogs_config/_doc/ranking`, { cache: "no-store" });
+      if (cfgRes.ok) {
+        const cfg = await cfgRes.json();
+        if (cfg?._source) weights = { ...weights, ...cfg._source };
+      }
+    } catch {
+      // use defaults
+    }
+
     must.push({
       multi_match: {
         query,
-        fields: ["title^3", "summary^2", "content", "category"],
+        fields: [
+          `title^${weights.title}`,
+          `summary^${weights.summary}`,
+          `category^${weights.category}`,
+          `authorName^${weights.authorName}`,
+        ],
         fuzziness: "AUTO",
       },
     });
