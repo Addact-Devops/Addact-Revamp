@@ -90,16 +90,29 @@ export default function SearchPageClient({
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get("q") || "";
+  const initialTypes = (searchParams.get("types") || "")
+    .split(",")
+    .filter(Boolean) as LeafSearchType[];
+  const initialPage = Math.max(1, Number(searchParams.get("page") || "1"));
 
   const [query, setQuery] = useState(initialQuery);
-  const [selectedTypes, setSelectedTypes] = useState<LeafSearchType[]>([]);
+  const [selectedTypes, setSelectedTypes] = useState<LeafSearchType[]>(initialTypes);
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initialPage);
   const [esItems, setEsItems] = useState<StaticSearchItem[] | null>(null);
   const [esTotal, setEsTotal] = useState<number>(0);
   const [esCounts, setEsCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(false);
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (query.trim()) params.set("q", query.trim());
+    if (selectedTypes.length > 0) params.set("types", selectedTypes.join(","));
+    if (page > 1) params.set("page", String(page));
+    const qs = params.toString();
+    router.replace(qs ? `/search?${qs}` : "/search", { scroll: false });
+  }, [query, selectedTypes, page, router]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -266,7 +279,7 @@ export default function SearchPageClient({
         </div>
 
         {/* Sidebar + Results Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-[290px_1fr] gap-8 items-start">
           {/* Left Sidebar Filters (Desktop) */}
           <aside className="hidden lg:block bg-[#141414]/90 backdrop-blur-md border border-[#262626] rounded-2xl p-4 lg:sticky lg:top-6 shadow-xl shadow-black/30">
             <div className="flex items-center justify-between px-2 pb-3 mb-3 border-b border-[#222222]">
@@ -381,7 +394,7 @@ export default function SearchPageClient({
                                 >
                                   {isChildChecked && <Check className="w-2.5 h-2.5 stroke-[3]" />}
                                 </span>
-                                <span className="truncate">{child.label}</span>
+                                <span className="leading-snug">{child.label}</span>
                               </span>
                               <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-[#22222A] text-gray-300 shrink-0 ml-2">
                                 {childCount}
