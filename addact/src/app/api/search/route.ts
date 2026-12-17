@@ -12,44 +12,66 @@ export async function GET(req: NextRequest) {
   const pageSize = Math.min(100, Math.max(1, Number(searchParams.get("pageSize") || "12")));
   const from = (page - 1) * pageSize;
 
-  let weights = { title: 3, summary: 2, category: 1, slug: 1 };
+  let typeWeights: Record<string, number> = {
+    "ai-services": 5,
+    "development-services": 5,
+    "digital-marketing": 4,
+    "qa-testing": 4,
+    "hire-experts": 4,
+    industries: 3,
+    "case-studies": 3,
+    blogs: 2,
+    events: 1,
+    webinars: 1,
+    "press-releases": 1,
+    careers: 1,
+  };
+
   if (query) {
     try {
       const cfgRes = await fetch(`${ES_URL}/site_search_config/_doc/ranking`, { cache: "no-store" });
       if (cfgRes.ok) {
         const cfg = await cfgRes.json();
-        if (cfg?._source) weights = { ...weights, ...cfg._source };
+        if (cfg?._source) typeWeights = { ...typeWeights, ...cfg._source };
       }
     } catch {
       // use defaults
     }
   }
 
-  const must: Record<string, unknown>[] = query
-    ? [
-        {
-          multi_match: {
-            query,
-            fields: [
-              `title^${weights.title}`,
-              `summary^${weights.summary}`,
-              `category^${weights.category}`,
-              `slug^${weights.slug}`,
-            ],
-            fuzziness: "AUTO",
-          },
+  const baseQuery = query
+    ? {
+        multi_match: {
+          query,
+          fields: ["title^3", "summary^2", "category", "slug"],
+          fuzziness: "AUTO",
         },
-      ]
-    : [{ match_all: {} }];
+      }
+    : { match_all: {} };
 
   const filter: Record<string, unknown>[] =
     types.length > 0 ? [{ terms: { "type.keyword": types } }] : [];
+
+  const functions = Object.entries(typeWeights).map(([t, weight]) => ({
+    filter: { term: { "type.keyword": t } },
+    weight: Math.max(1, Number(weight) || 1),
+  }));
 
   const esBody = {
     from,
     size: pageSize,
     query: {
-      bool: { must, filter },
+      function_score: {
+        query: {
+          bool: {
+            must: [baseQuery],
+            filter,
+          },
+        },
+        functions,
+        score_mode: "sum",
+        boost_mode: "multiply",
+      },
     },
     aggs: {
       by_type: {
@@ -58,7 +80,7 @@ export async function GET(req: NextRequest) {
     },
     sort: query
       ? ["_score", { publishedAt: { order: "desc", unmapped_type: "date" } }]
-      : [{ publishedAt: { order: "desc", unmapped_type: "date" } }],
+      : ["_score", { publishedAt: { order: "desc", unmapped_type: "date" } }],
   };
 
   try {

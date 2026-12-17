@@ -706,9 +706,10 @@ const Header = ({
 
       {/* Header Search Overlay */}
       {isSearchOpen && (
-        <div className="fixed inset-x-0 top-[72px] lg:top-[104px] bottom-0 z-[130] bg-black/95 backdrop-blur-sm text-white flex flex-col items-center pt-16 px-4">
-          <div className="w-full max-w-2xl">
-            <h2 className="!text-[26px] md:!text-[34px] !leading-[1.2] font-normal text-center mb-8 text-white">
+        <div className="fixed inset-x-0 top-[72px] lg:top-[104px] bottom-0 z-[130] bg-[#0A0A0C]/95 backdrop-blur-md text-white flex flex-col items-center pt-14 px-4 overflow-y-auto">
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-[280px] bg-[radial-gradient(ellipse_at_top,rgba(60,76,255,0.18),transparent_65%)]" />
+          <div className="w-full max-w-2xl relative z-10">
+            <h2 className="!text-[26px] md:!text-[36px] !leading-[1.2] font-semibold text-center mb-8 bg-gradient-to-b from-white to-gray-400 bg-clip-text text-transparent">
               What can we help you find?
             </h2>
 
@@ -719,30 +720,53 @@ const Header = ({
                 setIsSearchOpen(false);
                 window.location.href = q ? `/search?q=${encodeURIComponent(q)}` : "/search";
               }}
-              className="relative border-b border-white/40 focus-within:border-white transition-colors"
+              className="relative flex items-center bg-[#141418] border border-[#2A2A32] focus-within:border-[#3C4CFF] focus-within:ring-2 focus-within:ring-[#3C4CFF]/25 rounded-2xl px-4 transition-all shadow-2xl shadow-black/50"
             >
+              <Search className="w-5 h-5 text-gray-400 shrink-0" />
               <input
                 type="text"
                 autoFocus
                 value={headerSearchQuery}
                 onChange={(e) => setHeaderSearchQuery(e.target.value)}
-                placeholder="Type to Search..."
-                className="w-full bg-transparent py-3 pr-10 text-center text-white placeholder-gray-400 text-[18px] outline-none"
+                placeholder="Search services, blogs, case studies, careers..."
+                className="w-full bg-transparent py-4 px-3 text-white placeholder-gray-500 text-[16px] outline-none"
               />
+              {headerSearchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setHeaderSearchQuery("")}
+                  className="text-xs text-gray-400 hover:text-white px-2 py-1 cursor-pointer"
+                >
+                  Clear
+                </button>
+              )}
               <button
                 type="submit"
                 aria-label="Submit search"
-                className="absolute right-0 top-1/2 -translate-y-1/2 p-2 text-gray-300 hover:text-white cursor-pointer"
+                className="ml-1 bg-[#3C4CFF] hover:bg-[#3440CB] text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors cursor-pointer shrink-0"
               >
-                <Search className="w-5 h-5" />
+                Search
               </button>
             </form>
 
-            <div className="flex justify-end mt-3">
+            <div className="flex items-center justify-between mt-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs text-gray-500">Popular:</span>
+                {["Sitecore", "AI Services", "Strapi", "Umbraco", "Careers"].map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => setHeaderSearchQuery(tag)}
+                    className="text-xs px-2.5 py-1 rounded-full bg-[#18181D] border border-[#2A2A32] text-gray-300 hover:border-[#3C4CFF] hover:text-white transition-colors cursor-pointer"
+                  >
+                    {tag}
+                  </button>
+                ))}
+              </div>
               <button
                 type="button"
                 onClick={() => setIsSearchOpen(false)}
-                className="text-sm text-gray-400 hover:text-white cursor-pointer"
+                className="text-xs text-gray-400 hover:text-white cursor-pointer shrink-0 ml-3"
               >
                 Close
               </button>

@@ -183,7 +183,20 @@ export default {
 
   async getRanking(ctx: any) {
     const esUrl = process.env.ELASTICSEARCH_URL || "http://localhost:9200";
-    const defaults = { title: 3, summary: 2, category: 1, slug: 1 };
+    const defaults: Record<string, number> = {
+      "ai-services": 5,
+      "development-services": 5,
+      "digital-marketing": 4,
+      "qa-testing": 4,
+      "hire-experts": 4,
+      industries: 3,
+      "case-studies": 3,
+      blogs: 2,
+      events: 1,
+      webinars: 1,
+      "press-releases": 1,
+      careers: 1,
+    };
     try {
       const res = await fetch(`${esUrl}/site_search_config/_doc/ranking`);
       if (!res.ok) return ctx.send(defaults);
@@ -197,12 +210,24 @@ export default {
   async saveRanking(ctx: any) {
     const esUrl = process.env.ELASTICSEARCH_URL || "http://localhost:9200";
     const body = ctx.request?.body || {};
-    const ranking = {
-      title: Math.max(1, Number(body.title ?? 3)),
-      summary: Math.max(1, Number(body.summary ?? 2)),
-      category: Math.max(1, Number(body.category ?? 1)),
-      slug: Math.max(1, Number(body.slug ?? 1)),
-    };
+    const keys = [
+      "ai-services",
+      "development-services",
+      "digital-marketing",
+      "qa-testing",
+      "hire-experts",
+      "industries",
+      "case-studies",
+      "blogs",
+      "events",
+      "webinars",
+      "press-releases",
+      "careers",
+    ];
+    const ranking: Record<string, number> = {};
+    for (const k of keys) {
+      ranking[k] = Math.max(1, Number(body[k] ?? 1));
+    }
     try {
       const res = await fetch(`${esUrl}/site_search_config/_doc/ranking?refresh=true`, {
         method: "PUT",

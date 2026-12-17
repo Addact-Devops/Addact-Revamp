@@ -309,9 +309,9 @@ export default function SearchPageClient() {
   };
 
   return (
-    <main className="min-h-screen bg-[#0A0A0C] text-white pt-[130px] pb-24 relative overflow-hidden">
+    <main className="min-h-screen bg-[#070709] text-white pt-[130px] pb-24 relative">
       {/* Subtle Ambient Hero Glow */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_at_top,rgba(60,76,255,0.18),transparent_65%)]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[380px] bg-[radial-gradient(ellipse_at_top,rgba(60,76,255,0.14),transparent_65%)]" />
 
       <div className="container-main px-4 relative z-10">
         <div className="max-w-3xl mx-auto text-center mb-12">
@@ -493,10 +493,11 @@ export default function SearchPageClient() {
 
           {/* Right Results Area */}
           <div>
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-[#222228]">
-              <p className="text-sm text-gray-400">
-                Showing <span className="text-white font-semibold">{filtered.length}</span>{" "}
-                {filtered.length === 1 ? "result" : "results"}
+            <div className="sticky top-[72px] lg:top-[104px] z-20 bg-[#070709]/95 backdrop-blur-md flex flex-wrap items-center justify-between gap-3 mb-5 py-3 border-b border-[#1E1E24]">
+              <p className="text-sm text-gray-300">
+                Showing <span className="text-white font-semibold">{paginated.length}</span> of{" "}
+                <span className="text-white font-semibold">{totalCount}</span>{" "}
+                {totalCount === 1 ? "result" : "results"}
                 {query.trim() ? (
                   <>
                     {" "}
@@ -532,7 +533,7 @@ export default function SearchPageClient() {
                   <Link
                     key={item.id}
                     href={item.url}
-                    className="group flex flex-col justify-between bg-[#161616] border border-[#2E2E2E] hover:border-[#3C4CFF] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#3C4CFF]/10 rounded-xl p-6 transition-all duration-200"
+                    className="group flex flex-col justify-between bg-[#111114] border border-[#232329] hover:border-[#3C4CFF] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#3C4CFF]/10 rounded-xl p-6 transition-all duration-200"
                   >
                     <div>
                       <div className="flex items-center justify-between mb-3">

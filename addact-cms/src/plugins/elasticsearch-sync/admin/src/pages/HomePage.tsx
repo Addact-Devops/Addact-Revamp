@@ -31,7 +31,20 @@ export const HomePage = () => {
 
   // Ranking state (separate per tab)
   const [blogRanking, setBlogRanking] = useState({ title: 3, summary: 2, category: 1, authorName: 1 });
-  const [siteRanking, setSiteRanking] = useState({ title: 3, summary: 2, category: 1, slug: 1 });
+  const [siteRanking, setSiteRanking] = useState<Record<string, number>>({
+    "ai-services": 5,
+    "development-services": 5,
+    "digital-marketing": 4,
+    "qa-testing": 4,
+    "hire-experts": 4,
+    industries: 3,
+    "case-studies": 3,
+    blogs: 2,
+    events: 1,
+    webinars: 1,
+    "press-releases": 1,
+    careers: 1,
+  });
   const [savingRanking, setSavingRanking] = useState(false);
   const [rankingStatus, setRankingStatus] = useState<string | null>(null);
 
@@ -73,9 +86,9 @@ export const HomePage = () => {
     fetch(rankEndpoint)
       .then((r) => r.json())
       .then((d) => {
-        if (d && typeof d.title === "number") {
-          if (activeTab === "blogs") setBlogRanking(d);
-          else setSiteRanking(d);
+        if (d && typeof d === "object") {
+          if (activeTab === "blogs" && typeof d.title === "number") setBlogRanking(d);
+          else if (activeTab === "site_search" && typeof d.blogs === "number") setSiteRanking(d);
         }
       })
       .catch(() => {});
@@ -145,7 +158,20 @@ export const HomePage = () => {
   const rankingFields =
     activeTab === "blogs"
       ? (["title", "summary", "category", "authorName"] as const)
-      : (["title", "summary", "category", "slug"] as const);
+      : ([
+          "ai-services",
+          "development-services",
+          "digital-marketing",
+          "qa-testing",
+          "hire-experts",
+          "industries",
+          "case-studies",
+          "blogs",
+          "events",
+          "webinars",
+          "press-releases",
+          "careers",
+        ] as const);
 
   return (
     <div style={{ padding: "32px", maxWidth: "1050px" }}>
