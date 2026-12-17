@@ -62,7 +62,7 @@ export default {
   async getIndexData(ctx: any) {
     const esUrl = process.env.ELASTICSEARCH_URL || "http://localhost:9200";
     const esIndex = process.env.ELASTICSEARCH_BLOG_INDEX || "blogs";
-    const q = (ctx.query?.q || "").trim();
+    const q = typeof ctx.query?.q === "string" ? ctx.query.q.trim() : "";
 
     try {
       const body = q
@@ -102,7 +102,9 @@ export default {
 
       return ctx.send({ total, items, index: esIndex });
     } catch (err) {
-      return ctx.internalServerError("Failed to fetch index data", {
+      return ctx.send({
+        total: 0,
+        items: [],
         error: err instanceof Error ? err.message : String(err),
       });
     }
