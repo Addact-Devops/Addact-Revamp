@@ -10,7 +10,7 @@ export default {
     },
     {
       method: "GET",
-      path: "/addact-blogs/index-data",
+      path: "/es-blogs-index-data",
       handler: "rebuild-index.getIndexData",
       config: {
         auth: false,

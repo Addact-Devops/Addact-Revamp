@@ -21,8 +21,8 @@ export const HomePage = () => {
     setFetching(true);
     try {
       const url = q
-        ? `/api/addact-blogs/index-data?q=${encodeURIComponent(q)}`
-        : "/api/addact-blogs/index-data";
+        ? `/api/es-blogs-index-data?q=${encodeURIComponent(q)}`
+        : "/api/es-blogs-index-data";
       const res = await fetch(url);
       const data = await res.json();
       setItems(data.items || []);
