@@ -154,10 +154,11 @@ export default function SearchPageClient({
         });
         if (res.ok) {
           const data = await res.json();
-          setEsItems(data.items || []);
+          const newItems = data.items || [];
+          setEsItems((prev) => (page === 1 ? newItems : [...prev, ...newItems]));
           setEsTotal(data.total || 0);
           setEsCounts(data.counts || {});
-        } else {
+        } else if (page === 1) {
           setEsItems([]);
           setEsTotal(0);
         }
@@ -203,9 +204,13 @@ export default function SearchPageClient({
     setPage(1);
   };
 
-  const totalPages = Math.max(1, Math.ceil(esTotal / PAGE_SIZE));
+  const remaining = Math.max(0, esTotal - esItems.length);
+  const activeCategoryLabel =
+    activeTopTab === "all"
+      ? "results"
+      : (TOP_TABS.find((t) => t.key === activeTopTab)?.label || "results").toLowerCase();
   const bestMatch = esItems[0];
-  const restItems = activeTopTab === "all" && page === 1 && bestMatch ? esItems.slice(1) : esItems;
+  const restItems = activeTopTab === "all" && bestMatch ? esItems.slice(1) : esItems;
 
   return (
     <main className="min-h-screen bg-[#090B10] text-[#F8FAFC] pt-[124px] pb-24">
@@ -334,7 +339,7 @@ export default function SearchPageClient({
           {/* Left Results Column */}
           <div className="lg:col-span-8 space-y-6">
             {/* Best Match Card */}
-            {bestMatch && activeTopTab === "all" && page === 1 && (
+            {bestMatch && activeTopTab === "all" && (
               <div>
                 <p className="text-[12px] font-bold uppercase tracking-wider text-[#94A3B8] mb-3">
                   Best Match
@@ -401,51 +406,18 @@ export default function SearchPageClient({
               </div>
             )}
 
-            {/* Numbered Pagination */}
-            {totalPages > 1 && (
-              <div className="flex flex-wrap items-center justify-center gap-2 pt-4">
+            {/* Load More Button */}
+            {remaining > 0 && (
+              <div className="flex justify-center pt-6">
                 <button
                   type="button"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="px-3.5 py-2 rounded-lg border border-[#242B3B] bg-[#12161F] text-sm text-[#CBD5E1] disabled:opacity-40 hover:border-[#3C4CFF] cursor-pointer"
+                  disabled={loading}
+                  onClick={() => setPage((p) => p + 1)}
+                  className="bg-[#12161F] border-[1.5px] border-[#2A344A] hover:border-[#3C4CFF] text-[#F1F5F9] font-bold text-[15px] px-7 py-3 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  Previous
-                </button>
-                {Array.from({ length: totalPages }, (_, i) => i + 1)
-                  .filter((p) => p === 1 || p === totalPages || (p >= page - 2 && p <= page + 2))
-                  .reduce<(number | "ellipsis")[]>((acc, p, idx, arr) => {
-                    if (idx > 0 && p - arr[idx - 1] > 1) acc.push("ellipsis");
-                    acc.push(p);
-                    return acc;
-                  }, [])
-                  .map((item, idx) =>
-                    item === "ellipsis" ? (
-                      <span key={`e-${idx}`} className="px-2 text-[#64748B] text-sm">
-                        ...
-                      </span>
-                    ) : (
-                      <button
-                        key={item}
-                        type="button"
-                        onClick={() => setPage(item)}
-                        className={`min-w-[38px] h-[38px] px-2.5 rounded-lg text-sm font-medium border transition-colors cursor-pointer ${
-                          page === item
-                            ? "bg-[#3C4CFF] border-[#3C4CFF] text-white font-bold"
-                            : "bg-[#12161F] border-[#242B3B] text-[#94A3B8] hover:border-[#3C4CFF] hover:text-white"
-                        }`}
-                      >
-                        {item}
-                      </button>
-                    ),
-                  )}
-                <button
-                  type="button"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="px-3.5 py-2 rounded-lg border border-[#242B3B] bg-[#12161F] text-sm text-[#CBD5E1] disabled:opacity-40 hover:border-[#3C4CFF] cursor-pointer"
-                >
-                  Next
+                  {loading
+                    ? "Loading..."
+                    : `Load ${Math.min(PAGE_SIZE, remaining)} more ${activeCategoryLabel}`}
                 </button>
               </div>
             )}
