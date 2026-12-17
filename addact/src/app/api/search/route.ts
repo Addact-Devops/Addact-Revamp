@@ -3,6 +3,9 @@ import { NextRequest, NextResponse } from "next/server";
 const ES_URL = process.env.ELASTICSEARCH_URL || "http://localhost:9200";
 const ES_SITE_INDEX = process.env.ELASTICSEARCH_SITE_INDEX || "site_search";
 
+let cachedSiteWeights: Record<string, number> | null = null;
+let cachedSiteWeightsAt = 0;
+
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const query = searchParams.get("q")?.trim() || "";
@@ -28,14 +31,22 @@ export async function GET(req: NextRequest) {
   };
 
   if (query) {
-    try {
-      const cfgRes = await fetch(`${ES_URL}/site_search_config/_doc/ranking`, { cache: "no-store" });
-      if (cfgRes.ok) {
-        const cfg = await cfgRes.json();
-        if (cfg?._source) typeWeights = { ...typeWeights, ...cfg._source };
+    if (cachedSiteWeights && Date.now() - cachedSiteWeightsAt < 60_000) {
+      typeWeights = cachedSiteWeights;
+    } else {
+      try {
+        const cfgRes = await fetch(`${ES_URL}/site_search_config/_doc/ranking`, { cache: "no-store" });
+        if (cfgRes.ok) {
+          const cfg = await cfgRes.json();
+          if (cfg?._source) {
+            typeWeights = { ...typeWeights, ...cfg._source };
+            cachedSiteWeights = typeWeights;
+            cachedSiteWeightsAt = Date.now();
+          }
+        }
+      } catch {
+        // use defaults
       }
-    } catch {
-      // use defaults
     }
   }
 

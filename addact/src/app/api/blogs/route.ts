@@ -3,6 +3,9 @@ import { NextRequest, NextResponse } from "next/server";
 const ES_URL = process.env.ELASTICSEARCH_URL || "http://localhost:9200";
 const ES_INDEX = process.env.ELASTICSEARCH_BLOG_INDEX || "blogs";
 
+let cachedBlogWeights = { title: 3, summary: 2, category: 1, authorName: 1 };
+let cachedBlogWeightsAt = 0;
+
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const query = searchParams.get("q")?.trim() || "";
@@ -15,15 +18,21 @@ export async function GET(req: NextRequest) {
   const filter: Record<string, unknown>[] = [];
 
   if (query) {
-    let weights = { title: 3, summary: 2, category: 1, authorName: 1 };
-    try {
-      const cfgRes = await fetch(`${ES_URL}/blogs_config/_doc/ranking`, { cache: "no-store" });
-      if (cfgRes.ok) {
-        const cfg = await cfgRes.json();
-        if (cfg?._source) weights = { ...weights, ...cfg._source };
+    let weights = cachedBlogWeights;
+    if (Date.now() - cachedBlogWeightsAt >= 60_000) {
+      try {
+        const cfgRes = await fetch(`${ES_URL}/blogs_config/_doc/ranking`, { cache: "no-store" });
+        if (cfgRes.ok) {
+          const cfg = await cfgRes.json();
+          if (cfg?._source) {
+            weights = { ...weights, ...cfg._source };
+            cachedBlogWeights = weights;
+            cachedBlogWeightsAt = Date.now();
+          }
+        }
+      } catch {
+        // use defaults
       }
-    } catch {
-      // use defaults
     }
 
     must.push({
