@@ -41,11 +41,35 @@ export async function GET(req: NextRequest) {
 
   const baseQuery = query
     ? {
-        multi_match: {
-          query,
-          fields: ["title^3", "summary^2", "category", "slug"],
-          operator: "and",
-          fuzziness: "AUTO",
+        bool: {
+          must: [
+            {
+              multi_match: {
+                query,
+                fields: ["title^3", "summary^2", "category", "slug"],
+                fuzziness: "AUTO",
+              },
+            },
+          ],
+          should: [
+            {
+              multi_match: {
+                query,
+                fields: ["title^3", "summary^2", "category", "slug"],
+                operator: "and",
+                boost: 4,
+              },
+            },
+            {
+              match_phrase: {
+                title: {
+                  query,
+                  slop: 2,
+                  boost: 5,
+                },
+              },
+            },
+          ],
         },
       }
     : { match_all: {} };

@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Search as SearchIcon, ArrowUpRight, Check, ChevronDown } from "lucide-react";
+import { Search as SearchIcon, ArrowUpRight, Check, ChevronDown, SlidersHorizontal, X } from "lucide-react";
 
 type SearchType =
   | "all"
@@ -179,7 +179,7 @@ const STATIC_ITEMS: StaticSearchItem[] = [
   },
 ];
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 10;
 
 export default function SearchPageClient() {
   const router = useRouter();
@@ -194,6 +194,8 @@ export default function SearchPageClient() {
   const [esTotal, setEsTotal] = useState<number>(0);
   const [esCounts, setEsCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(false);
+  const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
+  const [jumpPage, setJumpPage] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -361,8 +363,8 @@ export default function SearchPageClient() {
 
         {/* Sidebar + Results Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-8 items-start">
-          {/* Left Sidebar Filters */}
-          <aside className="bg-[#141414]/90 backdrop-blur-md border border-[#262626] rounded-2xl p-4 lg:sticky lg:top-6 shadow-xl shadow-black/30">
+          {/* Left Sidebar Filters (Desktop) */}
+          <aside className="hidden lg:block bg-[#141414]/90 backdrop-blur-md border border-[#262626] rounded-2xl p-4 lg:sticky lg:top-6 shadow-xl shadow-black/30">
             <div className="flex items-center justify-between px-2 pb-3 mb-3 border-b border-[#222222]">
               <h2 className="!text-[11px] !leading-normal font-semibold uppercase tracking-[0.12em] text-gray-400">
                 Filter by Type
@@ -494,7 +496,16 @@ export default function SearchPageClient() {
           {/* Right Results Area */}
           <div>
             <div className="sticky top-0 z-20 bg-[#070709]/95 backdrop-blur-md flex flex-wrap items-center justify-between gap-3 mb-5 py-3.5 border-b border-[#1E1E24]">
-              <p className="text-sm text-gray-300">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setIsMobileFiltersOpen(true)}
+                  className="lg:hidden inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#141418] border border-[#2A2A32] text-white hover:border-[#3C4CFF] cursor-pointer"
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-[#7B86FF]" />
+                  <span>Filters{selectedTypes.length > 0 ? ` (${selectedTypes.length})` : ""}</span>
+                </button>
+                <p className="text-sm text-gray-300">
                 Showing <span className="text-white font-semibold">{paginated.length}</span> of{" "}
                 <span className="text-white font-semibold">{totalCount}</span>{" "}
                 {totalCount === 1 ? "result" : "results"}
@@ -505,6 +516,7 @@ export default function SearchPageClient() {
                   </>
                 ) : null}
               </p>
+              </div>
 
               {selectedTypes.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -545,13 +557,7 @@ export default function SearchPageClient() {
                       <h2 className="!text-[18px] !leading-[1.4] font-semibold text-white group-hover:text-[#7B86FF] mb-2 transition-colors">
                         {item.title}
                       </h2>
-                      <p className="text-sm text-gray-400 line-clamp-2 mb-4">{item.summary}</p>
-                    </div>
-                    <div className="pt-3 border-t border-[#242424] flex items-center justify-between text-xs text-gray-500">
-                      <span className="truncate">{item.url}</span>
-                      <span className="text-[#7B86FF] font-medium shrink-0 ml-2 group-hover:translate-x-0.5 transition-transform">
-                        Explore →
-                      </span>
+                      <p className="text-sm text-gray-400 line-clamp-2">{item.summary}</p>
                     </div>
                   </Link>
                 ))}
@@ -560,12 +566,12 @@ export default function SearchPageClient() {
 
             {/* Pagination */}
             {totalPages > 1 && (
-              <div className="flex items-center justify-center gap-4 mt-10">
+              <div className="flex flex-wrap items-center justify-center gap-3 mt-10">
                 <button
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="px-4 py-2 rounded-lg border border-[#2E2E2E] bg-[#1A1A1A] text-sm disabled:opacity-40 hover:border-[#3C4CFF]"
+                  className="px-4 py-2 rounded-lg border border-[#2E2E2E] bg-[#1A1A1A] text-sm disabled:opacity-40 hover:border-[#3C4CFF] cursor-pointer"
                 >
                   Previous
                 </button>
@@ -576,15 +582,142 @@ export default function SearchPageClient() {
                   type="button"
                   disabled={page >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="px-4 py-2 rounded-lg border border-[#2E2E2E] bg-[#1A1A1A] text-sm disabled:opacity-40 hover:border-[#3C4CFF]"
+                  className="px-4 py-2 rounded-lg border border-[#2E2E2E] bg-[#1A1A1A] text-sm disabled:opacity-40 hover:border-[#3C4CFF] cursor-pointer"
                 >
                   Next
                 </button>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const num = Number(jumpPage);
+                    if (num >= 1 && num <= totalPages) {
+                      setPage(Math.floor(num));
+                      setJumpPage("");
+                    }
+                  }}
+                  className="flex items-center gap-1.5 ml-2"
+                >
+                  <input
+                    type="number"
+                    min={1}
+                    max={totalPages}
+                    value={jumpPage}
+                    onChange={(e) => setJumpPage(e.target.value)}
+                    placeholder="Page #"
+                    className="w-20 bg-[#1A1A1A] border border-[#2E2E2E] focus:border-[#3C4CFF] rounded-lg px-2.5 py-1.5 text-sm text-white outline-none"
+                  />
+                  <button
+                    type="submit"
+                    className="px-3 py-1.5 rounded-lg bg-[#3C4CFF] hover:bg-[#3440CB] text-white text-sm font-medium cursor-pointer"
+                  >
+                    Go
+                  </button>
+                </form>
               </div>
             )}
           </div>
         </div>
       </div>
+      {/* Mobile Filters Drawer */}
+      {isMobileFiltersOpen && (
+        <div className="lg:hidden fixed inset-0 z-[150] bg-black/80 backdrop-blur-sm flex justify-end">
+          <div className="w-full max-w-xs bg-[#111114] border-l border-[#262626] h-full flex flex-col p-4 overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#222228]">
+              <span className="text-xs font-semibold uppercase tracking-wider text-gray-300">
+                Filter by Type
+              </span>
+              <button
+                type="button"
+                onClick={() => setIsMobileFiltersOpen(false)}
+                aria-label="Close filters"
+                className="p-1 text-gray-400 hover:text-white cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="flex flex-col gap-1.5 flex-1">
+              {SIDEBAR_GROUPS.map((group) => {
+                const count = typeCounts[group.key] || 0;
+                const isGroupChecked =
+                  group.key === "all"
+                    ? selectedTypes.length === 0
+                    : group.children
+                      ? group.children.every((c) => selectedTypes.includes(c.key))
+                      : selectedTypes.includes(group.key as LeafSearchType);
+                return (
+                  <div key={group.key} className="flex flex-col">
+                    <button
+                      type="button"
+                      onClick={() => toggleGroup(group)}
+                      className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-sm font-medium ${
+                        isGroupChecked
+                          ? "bg-[#3C4CFF]/15 text-white border border-[#3C4CFF]/40"
+                          : "text-gray-200 hover:bg-[#1E1E1E] border border-transparent"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <span
+                          className={`w-4 h-4 rounded-[5px] flex items-center justify-center border ${
+                            isGroupChecked
+                              ? "bg-[#3C4CFF] border-[#3C4CFF] text-white"
+                              : "border-[#3A3A3A] bg-[#1A1A1A]"
+                          }`}
+                        >
+                          {isGroupChecked && <Check className="w-3 h-3 stroke-[3]" />}
+                        </span>
+                        <span>{group.label}</span>
+                      </span>
+                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#222222] text-gray-400">
+                        {count}
+                      </span>
+                    </button>
+                    {group.children && (
+                      <div className="flex flex-col gap-0.5 pl-3 border-l border-[#262626] ml-4 mt-1">
+                        {group.children.map((child) => {
+                          const isChildChecked = selectedTypes.includes(child.key);
+                          return (
+                            <button
+                              key={child.key}
+                              type="button"
+                              onClick={() => toggleLeaf(child.key)}
+                              className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[13px] ${
+                                isChildChecked ? "bg-[#3C4CFF]/15 text-white" : "text-gray-400"
+                              }`}
+                            >
+                              <span className="flex items-center gap-2.5">
+                                <span
+                                  className={`w-3.5 h-3.5 rounded-[4px] flex items-center justify-center border ${
+                                    isChildChecked
+                                      ? "bg-[#3C4CFF] border-[#3C4CFF] text-white"
+                                      : "border-[#3A3A3A] bg-[#1A1A1A]"
+                                  }`}
+                                >
+                                  {isChildChecked && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                                </span>
+                                <span>{child.label}</span>
+                              </span>
+                              <span className="text-[11px] text-gray-500">
+                                {typeCounts[child.key] || 0}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsMobileFiltersOpen(false)}
+              className="mt-4 w-full bg-[#3C4CFF] text-white font-semibold py-2.5 rounded-xl text-sm cursor-pointer"
+            >
+              Show Results ({totalCount})
+            </button>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

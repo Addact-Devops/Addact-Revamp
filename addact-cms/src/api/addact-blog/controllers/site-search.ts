@@ -35,10 +35,13 @@ function extractTitle(doc: any): string {
 
   return (
     banner?.BannerTitle ||
-    doc.SEO?.metaTitle ||
     doc.Title ||
     doc.title ||
+    doc.PageTitle ||
     doc.JobTitle ||
+    doc.ReferenceTitle ||
+    doc.Name ||
+    doc.SEO?.metaTitle ||
     doc.Slug ||
     doc.slug ||
     "Untitled"
