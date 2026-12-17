@@ -7,7 +7,6 @@ import type { ChangeDetail } from './api/audit-log/services/audit-log';
 import * as os from 'os';
 import * as http from 'http';
 import * as https from 'https';
-import { Client as ESClient } from '@elastic/elasticsearch';
 
 const IGNORED_KEYS = new Set([
   'id',
@@ -612,7 +611,6 @@ export default {
       try {
         const esUrl = process.env.ELASTICSEARCH_URL || 'http://localhost:9200';
         const esIndex = process.env.ELASTICSEARCH_BLOG_INDEX || 'blogs';
-        const esClient = new ESClient({ node: esUrl });
 
         const blogs = await (strapi.documents('api::addact-blog.addact-blog' as any) as any).findMany({
           status: 'published',
@@ -621,21 +619,28 @@ export default {
         });
 
         if (Array.isArray(blogs) && blogs.length > 0) {
-          const operations = blogs.flatMap((blog: any) => {
-            const banner = Array.isArray(blog.BlogBanner) ? blog.BlogBanner[0] : {};
-            return [
-              { index: { _index: esIndex, _id: blog.documentId || String(blog.id) } },
-              {
-                slug: blog.Slug || '',
-                title: banner?.BannerTitle || '',
-                summary: banner?.BannerDescription || '',
-                imageUrl: banner?.BannerImage?.url || '',
-                category: blog.blogcategory?.CategoryName || '',
-                publishedAt: blog.PublishDate || blog.publishedAt || null,
-              },
-            ];
+          const bulkBody = blogs
+            .flatMap((blog: any) => {
+              const banner = Array.isArray(blog.BlogBanner) ? blog.BlogBanner[0] : {};
+              return [
+                JSON.stringify({ index: { _index: esIndex, _id: blog.documentId || String(blog.id) } }),
+                JSON.stringify({
+                  slug: blog.Slug || '',
+                  title: banner?.BannerTitle || '',
+                  summary: banner?.BannerDescription || '',
+                  imageUrl: banner?.BannerImage?.url || '',
+                  category: blog.blogcategory?.CategoryName || '',
+                  publishedAt: blog.PublishDate || blog.publishedAt || null,
+                }),
+              ];
+            })
+            .join('\n') + '\n';
+
+          await fetch(`${esUrl}/_bulk`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-ndjson' },
+            body: bulkBody,
           });
-          await esClient.bulk({ operations });
           strapi.log.info(`[Elasticsearch] Synced ${blogs.length} published blogs to '${esIndex}'.`);
         }
       } catch (err) {

@@ -1,9 +1,5 @@
-import { Client } from "@elastic/elasticsearch";
-
 const ES_URL = process.env.ELASTICSEARCH_URL || "http://localhost:9200";
 const ES_INDEX = process.env.ELASTICSEARCH_BLOG_INDEX || "blogs";
-
-const esClient = new Client({ node: ES_URL });
 
 async function indexBlog(result: any) {
   if (!result) return;
@@ -11,17 +7,17 @@ async function indexBlog(result: any) {
   const banner = Array.isArray(result.BlogBanner) ? result.BlogBanner[0] : {};
 
   try {
-    await esClient.index({
-      index: ES_INDEX,
-      id,
-      document: {
+    await fetch(`${ES_URL}/${ES_INDEX}/_doc/${encodeURIComponent(id)}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
         slug: result.Slug || "",
         title: banner?.BannerTitle || "",
         summary: banner?.BannerDescription || "",
         imageUrl: banner?.BannerImage?.url || "",
         category: result.blogcategory?.CategoryName || "",
         publishedAt: result.PublishDate || result.publishedAt || null,
-      },
+      }),
     });
   } catch (err) {
     strapi.log.error("[Elasticsearch] Failed to index blog:", err);
@@ -33,9 +29,8 @@ async function deleteBlog(result: any) {
   const id = result.documentId || String(result.id);
 
   try {
-    await esClient.delete({
-      index: ES_INDEX,
-      id,
+    await fetch(`${ES_URL}/${ES_INDEX}/_doc/${encodeURIComponent(id)}`, {
+      method: "DELETE",
     });
   } catch (err) {
     strapi.log.error("[Elasticsearch] Failed to delete blog:", err);
