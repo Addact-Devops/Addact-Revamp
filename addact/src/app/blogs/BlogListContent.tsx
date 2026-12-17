@@ -252,7 +252,13 @@ export default function BlogListContent({}: Props) {
 
   const queryString = searchParams.toString();
   const fullRelativeUrl = queryString ? `${route}?${queryString}` : route;
-  if (loading) return <Loader />;
+  if (loading) {
+    return (
+      <div className="min-h-[900px] bg-[#0F0F0F]">
+        <Loader />
+      </div>
+    );
+  }
 
   return (
     <>
@@ -348,6 +354,8 @@ export default function BlogListContent({}: Props) {
                             "Blog Image"
                           }
                           fill
+                          priority={index < 3}
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 374px"
                           className="object-cover transform transition-transform duration-300 ease-in-out group-hover:scale-105"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
