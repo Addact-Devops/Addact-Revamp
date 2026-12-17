@@ -706,10 +706,9 @@ const Header = ({
 
       {/* Header Search Overlay */}
       {isSearchOpen && (
-        <div className="fixed inset-x-0 top-[72px] lg:top-[104px] z-[130] bg-[#0A0A0C]/98 backdrop-blur-md text-white flex flex-col items-center py-10 px-4 border-b border-[#232329] shadow-2xl shadow-black/80 max-h-[80vh] overflow-y-auto">
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-[280px] bg-[radial-gradient(ellipse_at_top,rgba(60,76,255,0.18),transparent_65%)]" />
-          <div className="w-full max-w-2xl relative z-10">
-            <h2 className="!text-[26px] md:!text-[36px] !leading-[1.2] font-semibold text-center mb-8 bg-gradient-to-b from-white to-gray-400 bg-clip-text text-transparent">
+        <div className="fixed inset-x-0 top-[72px] lg:top-[104px] z-[130] bg-[#090B10]/98 backdrop-blur-md text-[#F8FAFC] flex flex-col items-center py-8 px-4 border-b border-[#1E2534] shadow-2xl shadow-black/80 max-h-[80vh] overflow-y-auto">
+          <div className="w-full max-w-3xl relative z-10">
+            <h2 className="!text-[24px] md:!text-[30px] !leading-[1.2] font-bold text-center mb-6 text-[#F8FAFC]">
               What can we help you find?
             </h2>
 
@@ -720,22 +719,22 @@ const Header = ({
                 setIsSearchOpen(false);
                 window.location.href = q ? `/search?q=${encodeURIComponent(q)}` : "/search";
               }}
-              className="relative flex items-center bg-[#141418] border border-[#2A2A32] focus-within:border-[#3C4CFF] focus-within:ring-2 focus-within:ring-[#3C4CFF]/25 rounded-2xl px-4 transition-all shadow-2xl shadow-black/50"
+              className="relative flex items-center bg-[#12161F] border border-[#242B3B] focus-within:border-[#3C4CFF] rounded-xl px-4 transition-colors"
             >
-              <Search className="w-5 h-5 text-gray-400 shrink-0" />
+              <Search className="w-5 h-5 text-[#7A869A] shrink-0" />
               <input
                 type="text"
                 autoFocus
                 value={headerSearchQuery}
                 onChange={(e) => setHeaderSearchQuery(e.target.value)}
                 placeholder="Search services, blogs, case studies, careers..."
-                className="w-full bg-transparent py-4 px-3 text-white placeholder-gray-500 text-[16px] outline-none"
+                className="w-full bg-transparent py-3.5 px-3 text-[#F8FAFC] placeholder-[#64748B] text-[16px] outline-none"
               />
               {headerSearchQuery && (
                 <button
                   type="button"
                   onClick={() => setHeaderSearchQuery("")}
-                  className="text-xs text-gray-400 hover:text-white px-2 py-1 cursor-pointer"
+                  className="text-xs text-[#94A3B8] hover:text-white px-2 py-1 cursor-pointer"
                 >
                   Clear
                 </button>
@@ -743,7 +742,7 @@ const Header = ({
               <button
                 type="submit"
                 aria-label="Submit search"
-                className="ml-1 bg-[#3C4CFF] hover:bg-[#3440CB] text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors cursor-pointer shrink-0"
+                className="ml-1 bg-[#3C4CFF] hover:bg-[#3440CB] text-white text-sm font-bold px-5 py-2 rounded-lg transition-colors cursor-pointer shrink-0"
               >
                 Search
               </button>
@@ -751,13 +750,13 @@ const Header = ({
 
             <div className="flex items-center justify-between mt-4">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs text-gray-500">Popular:</span>
-                {["Sitecore", "AI Services", "Strapi", "Umbraco", "Careers"].map((tag) => (
+                <span className="text-xs text-[#64748B] font-medium">Related:</span>
+                {["Sitecore XM Cloud", "Umbraco Migration", "Headless CMS", "AI Search Setup"].map((tag) => (
                   <button
                     key={tag}
                     type="button"
                     onClick={() => setHeaderSearchQuery(tag)}
-                    className="text-xs px-2.5 py-1 rounded-full bg-[#18181D] border border-[#2A2A32] text-gray-300 hover:border-[#3C4CFF] hover:text-white transition-colors cursor-pointer"
+                    className="text-xs px-3 py-1 rounded-lg bg-[#171E2C] border border-[#242B3B] text-[#CBD5E1] hover:border-[#3C4CFF] hover:text-white transition-colors cursor-pointer"
                   >
                     {tag}
                   </button>
@@ -766,7 +765,7 @@ const Header = ({
               <button
                 type="button"
                 onClick={() => setIsSearchOpen(false)}
-                className="text-xs text-gray-400 hover:text-white cursor-pointer shrink-0 ml-3"
+                className="text-xs text-[#94A3B8] hover:text-white cursor-pointer shrink-0 ml-3"
               >
                 Close
               </button>
