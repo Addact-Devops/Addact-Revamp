@@ -40,7 +40,7 @@ export default {
           })
           .join("\n") + "\n";
 
-      const esRes = await fetch(`${esUrl}/_bulk`, {
+      const esRes = await fetch(`${esUrl}/_bulk?refresh=true`, {
         method: "POST",
         headers: { "Content-Type": "application/x-ndjson" },
         body: bulkBody,
