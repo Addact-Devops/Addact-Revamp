@@ -4,7 +4,7 @@ import { useEffect, useState, useRef, useCallback } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { getInitialBlogs, getNextBlogs } from "@/graphql/queries/getAllBlog";
+import { getNextBlogs } from "@/graphql/queries/getAllBlog";
 import BlogHeroBanner from "@/components/organisms/BlogHeroBanner";
 import Loader from "@/components/atom/loader";
 
@@ -108,7 +108,17 @@ export default function BlogListContent({}: Props) {
         if (!res.ok) throw new Error(`Failed to fetch blogs: ${res.status}`);
         const esData = await res.json();
 
-        const mappedBlogs: any[] = (esData.blogs || []).map((b: any) => ({
+        interface ESBlogItem {
+          id: string;
+          slug?: string;
+          title?: string;
+          summary?: string;
+          imageUrl?: string;
+          category?: string;
+          publishedAt?: string;
+        }
+
+        const mappedBlogs = ((esData.blogs || []) as ESBlogItem[]).map((b) => ({
           documentId: b.id,
           Slug: b.slug || "",
           PublishDate: b.publishedAt || "",
@@ -124,15 +134,15 @@ export default function BlogListContent({}: Props) {
         }));
 
         const categoryList = Array.from(
-          new Set<string>(
+          new Set(
             mappedBlogs
-              .map((b: any) => b.blogcategory?.CategoryName)
-              .filter((c: unknown): c is string => typeof c === "string" && c !== "" && c !== "All Blogs")
+              .map((b) => b.blogcategory?.CategoryName)
+              .filter((c): c is string => typeof c === "string" && c !== "" && c !== "All Blogs")
           )
         );
 
         setCategories(categoryList);
-        const sorted = mappedBlogs.slice().sort((a: any, b: any) => getBlogDate(b) - getBlogDate(a));
+        const sorted = mappedBlogs.slice().sort((a, b) => getBlogDate(b) - getBlogDate(a));
 
         setAddactBlogs(sorted);
         setFilteredBlogs(sorted);
@@ -270,104 +280,105 @@ export default function BlogListContent({}: Props) {
       />
 
       <div className="bg-[#0F0F0F] text-white">
-      <div className="container-main">
-        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-y-[50px] gap-x-[15px] [@media(min-width:1400px)]:gap-x-[30px] py-[80px]">
-          {filteredBlogs.length === 0 && !loadingMore && !hasMore && (
-            <p className="text-white !text-[35px] font-semibold col-span-full text-center">
-              {searchText.trim()
-                ? `No blogs found for "${searchText}"`
-                : selectedCategory !== "All Blogs"
-                  ? `No blogs found in "${selectedCategory}"`
-                  : "No blogs found"}
-            </p>
-          )}
+        <div className="container-main">
+          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-y-[50px] gap-x-[15px] [@media(min-width:1400px)]:gap-x-[30px] py-[80px]">
+            {filteredBlogs.length === 0 && !loadingMore && !hasMore && (
+              <p className="text-white !text-[35px] font-semibold col-span-full text-center">
+                {searchText.trim()
+                  ? `No blogs found for "${searchText}"`
+                  : selectedCategory !== "All Blogs"
+                    ? `No blogs found in "${selectedCategory}"`
+                    : "No blogs found"}
+              </p>
+            )}
 
-          {filteredBlogs.map((blog, index) => {
-            const banner = blog.BlogBanner?.[0];
-            if (!banner) return null;
+            {filteredBlogs.map((blog, index) => {
+              const banner = blog.BlogBanner?.[0];
+              if (!banner) return null;
 
-            const imageUrl = banner.BannerImage?.url
-              ? banner.BannerImage.url.startsWith("http")
-                ? banner.BannerImage.url
-                : `${process.env.NEXT_PUBLIC_STRAPI_URL || ""}${banner.BannerImage.url}`
-              : "";
-
-            const title = banner.BannerTitle?.trim() || "Untitled";
-            const rawSlug = blog.Slug || "";
-            const slug = rawSlug.startsWith("/") ? rawSlug.slice(1) : rawSlug;
-            const blogLink = `/blogs/${slug}`;
-            const rawAuthor = banner.author?.Author?.AuthorName;
-            const rawCategory =
-              banner.blogcategory?.Category?.CategoryTitle ||
-              blog.blog_category?.Category?.CategoryTitle;
-
-            const author = typeof rawAuthor === "string" ? rawAuthor.trim() : "Addact Technologies";
-            const category = typeof rawCategory === "string" ? rawCategory.trim() : "General";
-            const timestamp = getBlogDate(blog);
-            const formattedDate =
-              timestamp > 0
-                ? new Date(timestamp).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  })
+              const imageUrl = banner.BannerImage?.url
+                ? banner.BannerImage.url.startsWith("http")
+                  ? banner.BannerImage.url
+                  : `${process.env.NEXT_PUBLIC_STRAPI_URL || ""}${banner.BannerImage.url}`
                 : "";
-            const handleBlogClick = () => {
-              localStorage.setItem("blogListReturnUrl", fullRelativeUrl);
-            };
-            return (
-              <Link
-                key={`${blog.Slug || blog.documentId}-${index}`}
-                href={blogLink}
-                onClick={handleBlogClick}
-                className="group min-w-0"
-              >
-                <div className="bg-[#141416] border border-white/10 rounded-2xl p-4 group-hover:border-[#3C4CFF]/60 group-hover:shadow-xl group-hover:shadow-[#3C4CFF]/10 transition-all duration-300 cursor-pointer flex flex-col h-full overflow-hidden">
-                  {imageUrl && (
-                    <div className="relative aspect-[16/9] w-full rounded-xl overflow-hidden mb-4 bg-[#141416]">
-                      <Image
-                        src={imageUrl}
-                        alt={
-                          banner.BannerImage?.alternativeText ||
-                          banner.BannerImage?.name ||
-                          "Blog Image"
-                        }
-                        fill
-                        className="object-cover transform transition-transform duration-300 ease-in-out group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-                    </div>
-                  )}
 
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="inline-block px-3 py-1 rounded-full text-xs text-white bg-[#3C4CFF] font-medium">
-                      {category}
-                    </span>
-                    {formattedDate && (
-                      <span className="text-xs text-white/75 shrink-0">{formattedDate}</span>
+              const title = banner.BannerTitle?.trim() || "Untitled";
+              const rawSlug = blog.Slug || "";
+              const slug = rawSlug.startsWith("/") ? rawSlug.slice(1) : rawSlug;
+              const blogLink = `/blogs/${slug}`;
+              const rawAuthor = banner.author?.Author?.AuthorName;
+              const rawCategory =
+                banner.blogcategory?.Category?.CategoryTitle ||
+                blog.blog_category?.Category?.CategoryTitle;
+
+              const author =
+                typeof rawAuthor === "string" ? rawAuthor.trim() : "Addact Technologies";
+              const category = typeof rawCategory === "string" ? rawCategory.trim() : "General";
+              const timestamp = getBlogDate(blog);
+              const formattedDate =
+                timestamp > 0
+                  ? new Date(timestamp).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    })
+                  : "";
+              const handleBlogClick = () => {
+                localStorage.setItem("blogListReturnUrl", fullRelativeUrl);
+              };
+              return (
+                <Link
+                  key={`${blog.Slug || blog.documentId}-${index}`}
+                  href={blogLink}
+                  onClick={handleBlogClick}
+                  className="group min-w-0"
+                >
+                  <div className="bg-[#141416] border border-white/10 rounded-2xl p-4 group-hover:border-[#3C4CFF]/60 group-hover:shadow-xl group-hover:shadow-[#3C4CFF]/10 transition-all duration-300 cursor-pointer flex flex-col h-full overflow-hidden">
+                    {imageUrl && (
+                      <div className="relative aspect-[16/9] w-full rounded-xl overflow-hidden mb-4 bg-[#141416]">
+                        <Image
+                          src={imageUrl}
+                          alt={
+                            banner.BannerImage?.alternativeText ||
+                            banner.BannerImage?.name ||
+                            "Blog Image"
+                          }
+                          fill
+                          className="object-cover transform transition-transform duration-300 ease-in-out group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+                      </div>
                     )}
+
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <span className="inline-block px-3 py-1 rounded-full text-xs text-white bg-[#3C4CFF] font-medium">
+                        {category}
+                      </span>
+                      {formattedDate && (
+                        <span className="text-xs text-white/75 shrink-0">{formattedDate}</span>
+                      )}
+                    </div>
+
+                    <h2 className="text-white !font-semibold !text-[22px] xl:!text-[25px] !leading-[1.35] mb-4 line-clamp-2">
+                      {title}
+                    </h2>
+
+                    <div className="mt-auto pt-3 border-t border-white/10 text-xs xl:text-sm !font-medium text-white/70 min-h-[62px] flex items-start">
+                      <span className="leading-relaxed">{author}</span>
+                    </div>
                   </div>
-
-                  <h2 className="text-white !font-semibold !text-[22px] xl:!text-[25px] !leading-[1.35] mb-4 line-clamp-2">
-                    {title}
-                  </h2>
-
-                  <div className="mt-auto pt-3 border-t border-white/10 text-xs xl:text-sm !font-medium text-white/70 min-h-[62px] flex items-start">
-                    <span className="leading-relaxed">{author}</span>
-                  </div>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-
-        {/* Load more trigger */}
-        {hasMore && (
-          <div ref={loadMoreRef} className="h-10 flex justify-center items-center py-8">
-            {loadingMore && <Loader />}
+                </Link>
+              );
+            })}
           </div>
-        )}
-      </div>
+
+          {/* Load more trigger */}
+          {hasMore && (
+            <div ref={loadMoreRef} className="h-10 flex justify-center items-center py-8">
+              {loadingMore && <Loader />}
+            </div>
+          )}
+        </div>
       </div>
     </>
   );

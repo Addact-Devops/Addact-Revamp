@@ -12,7 +12,7 @@ export default {
         status: "published",
         populate: {
           BlogBanner: { populate: "*" },
-          blog_category: true,
+          blog_category: { populate: "*" },
         },
         limit: 500,
       });
@@ -33,8 +33,11 @@ export default {
                 title: banner?.BannerTitle || "",
                 summary: banner?.BannerDescription || "",
                 imageUrl: banner?.BannerImage?.url || "",
-                category: blog.blog_category?.CategoryName || "",
-                publishedAt: blog.PublishDate || blog.publishedAt || null,
+                category:
+                  blog.blog_category?.Category?.CategoryTitle ||
+                  blog.blog_category?.ReferenceTitle ||
+                  "",
+                publishedAt: banner?.PublishDate || blog.PublishDate || blog.publishedAt || null,
               }),
             ];
           })
@@ -63,11 +66,15 @@ export default {
     const esUrl = process.env.ELASTICSEARCH_URL || "http://localhost:9200";
     const esIndex = process.env.ELASTICSEARCH_BLOG_INDEX || "blogs";
     const q = typeof ctx.query?.q === "string" ? ctx.query.q.trim() : "";
+    const page = Math.max(1, Number(ctx.query?.page || 1));
+    const pageSize = Math.min(100, Math.max(1, Number(ctx.query?.pageSize || 20)));
+    const from = (page - 1) * pageSize;
 
     try {
       const body = q
         ? {
-            size: 100,
+            from,
+            size: pageSize,
             query: {
               multi_match: {
                 query: q,
@@ -77,7 +84,8 @@ export default {
             sort: [{ publishedAt: { order: "desc", unmapped_type: "date" } }],
           }
         : {
-            size: 100,
+            from,
+            size: pageSize,
             query: { match_all: {} },
             sort: [{ publishedAt: { order: "desc", unmapped_type: "date" } }],
           };
@@ -100,7 +108,7 @@ export default {
         typeof data.hits?.total === "number" ? data.hits.total : data.hits?.total?.value || 0;
       const items = (data.hits?.hits || []).map((h) => ({ id: h._id, ...h._source }));
 
-      return ctx.send({ total, items, index: esIndex });
+      return ctx.send({ total, page, pageSize, items, index: esIndex });
     } catch (err) {
       return ctx.send({
         total: 0,

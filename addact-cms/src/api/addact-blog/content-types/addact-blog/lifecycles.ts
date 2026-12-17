@@ -15,8 +15,11 @@ async function indexBlog(result: any) {
         title: banner?.BannerTitle || "",
         summary: banner?.BannerDescription || "",
         imageUrl: banner?.BannerImage?.url || "",
-        category: result.blog_category?.CategoryName || "",
-        publishedAt: result.PublishDate || result.publishedAt || null,
+        category:
+          result.blog_category?.Category?.CategoryTitle ||
+          result.blog_category?.ReferenceTitle ||
+          "",
+        publishedAt: banner?.PublishDate || result.PublishDate || result.publishedAt || null,
       }),
     });
   } catch (err) {

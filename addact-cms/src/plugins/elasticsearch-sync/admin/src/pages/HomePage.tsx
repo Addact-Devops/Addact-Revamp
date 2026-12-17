@@ -6,7 +6,10 @@ interface IndexedBlog {
   slug?: string;
   category?: string;
   publishedAt?: string | null;
+  [key: string]: unknown;
 }
+
+const PAGE_SIZE = 20;
 
 export const HomePage = () => {
   const [loading, setLoading] = useState(false);
@@ -14,19 +17,26 @@ export const HomePage = () => {
   const [error, setError] = useState<string | null>(null);
   const [items, setItems] = useState<IndexedBlog[]>([]);
   const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [fetching, setFetching] = useState(false);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
-  const loadIndexData = async (q = "") => {
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  const loadIndexData = async (q = "", targetPage = 1) => {
     setFetching(true);
     try {
-      const url = q
-        ? `/api/es-blogs-index-data?q=${encodeURIComponent(q)}`
-        : "/api/es-blogs-index-data";
-      const res = await fetch(url);
+      const params = new URLSearchParams({
+        page: String(targetPage),
+        pageSize: String(PAGE_SIZE),
+      });
+      if (q) params.set("q", q);
+      const res = await fetch(`/api/es-blogs-index-data?${params.toString()}`);
       const data = await res.json();
       setItems(data.items || []);
       setTotal(data.total || 0);
+      setPage(targetPage);
     } catch {
       // ignore initial fetch error
     } finally {
@@ -35,7 +45,7 @@ export const HomePage = () => {
   };
 
   useEffect(() => {
-    loadIndexData();
+    loadIndexData("", 1);
   }, []);
 
   const handleRebuild = async () => {
@@ -61,7 +71,7 @@ export const HomePage = () => {
         );
       } else {
         setStatus(`Successfully indexed ${data.indexed ?? 0} blogs into '${data.index || "blogs"}'.`);
-        loadIndexData(search);
+        loadIndexData(search, 1);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Network error");
@@ -152,7 +162,7 @@ export const HomePage = () => {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && loadIndexData(search)}
+            onKeyDown={(e) => e.key === "Enter" && loadIndexData(search, 1)}
             placeholder="Search indexed blogs by title, slug, category..."
             style={{
               flex: 1,
@@ -163,7 +173,7 @@ export const HomePage = () => {
           />
           <button
             type="button"
-            onClick={() => loadIndexData(search)}
+            onClick={() => loadIndexData(search, 1)}
             style={{
               background: "#32324d",
               color: "#fff",
@@ -185,29 +195,109 @@ export const HomePage = () => {
                 <th style={{ padding: "8px" }}>Slug</th>
                 <th style={{ padding: "8px" }}>Category</th>
                 <th style={{ padding: "8px" }}>Published</th>
+                <th style={{ padding: "8px", width: "90px" }}>Data</th>
               </tr>
             </thead>
             <tbody>
               {items.length === 0 ? (
                 <tr>
-                  <td colSpan={4} style={{ padding: "16px", textAlign: "center", color: "#888" }}>
+                  <td colSpan={5} style={{ padding: "16px", textAlign: "center", color: "#888" }}>
                     No indexed blogs found.
                   </td>
                 </tr>
               ) : (
-                items.map((item) => (
-                  <tr key={item.id} style={{ borderBottom: "1px solid #eee" }}>
-                    <td style={{ padding: "8px", fontWeight: 500 }}>{item.title || "-"}</td>
-                    <td style={{ padding: "8px", color: "#555" }}>{item.slug || "-"}</td>
-                    <td style={{ padding: "8px" }}>{item.category || "-"}</td>
-                    <td style={{ padding: "8px", color: "#666" }}>
-                      {item.publishedAt ? new Date(item.publishedAt).toLocaleDateString() : "-"}
-                    </td>
-                  </tr>
-                ))
+                items.map((item) => {
+                  const isExpanded = expandedId === item.id;
+                  return (
+                    <React.Fragment key={item.id}>
+                      <tr
+                        onClick={() => setExpandedId(isExpanded ? null : item.id)}
+                        style={{
+                          borderBottom: "1px solid #eee",
+                          cursor: "pointer",
+                          background: isExpanded ? "#f6f6f9" : "transparent",
+                        }}
+                      >
+                        <td style={{ padding: "8px", fontWeight: 500 }}>{item.title || "-"}</td>
+                        <td style={{ padding: "8px", color: "#555" }}>{item.slug || "-"}</td>
+                        <td style={{ padding: "8px" }}>{item.category || "-"}</td>
+                        <td style={{ padding: "8px", color: "#666" }}>
+                          {item.publishedAt ? new Date(item.publishedAt).toLocaleDateString() : "-"}
+                        </td>
+                        <td style={{ padding: "8px", color: "#4945ff", fontWeight: 600 }}>
+                          {isExpanded ? "Hide" : "View JSON"}
+                        </td>
+                      </tr>
+                      {isExpanded && (
+                        <tr style={{ borderBottom: "1px solid #dcdce4", background: "#fafafa" }}>
+                          <td colSpan={5} style={{ padding: "12px" }}>
+                            <pre
+                              style={{
+                                margin: 0,
+                                padding: "12px",
+                                background: "#1e1e2f",
+                                color: "#e6e6f0",
+                                borderRadius: "4px",
+                                fontSize: "12px",
+                                overflowX: "auto",
+                                whiteSpace: "pre-wrap",
+                              }}
+                            >
+                              {JSON.stringify(item, null, 2)}
+                            </pre>
+                          </td>
+                        </tr>
+                      )}
+                    </React.Fragment>
+                  );
+                })
               )}
             </tbody>
           </table>
+        </div>
+
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            marginTop: "16px",
+            fontSize: "14px",
+          }}
+        >
+          <span style={{ color: "#666" }}>
+            Page {page} of {totalPages} ({total} total)
+          </span>
+          <div style={{ display: "flex", gap: "8px" }}>
+            <button
+              type="button"
+              disabled={page <= 1 || fetching}
+              onClick={() => loadIndexData(search, page - 1)}
+              style={{
+                padding: "6px 12px",
+                border: "1px solid #dcdce4",
+                borderRadius: "4px",
+                background: page <= 1 ? "#f6f6f9" : "#fff",
+                cursor: page <= 1 ? "not-allowed" : "pointer",
+              }}
+            >
+              Previous
+            </button>
+            <button
+              type="button"
+              disabled={page >= totalPages || fetching}
+              onClick={() => loadIndexData(search, page + 1)}
+              style={{
+                padding: "6px 12px",
+                border: "1px solid #dcdce4",
+                borderRadius: "4px",
+                background: page >= totalPages ? "#f6f6f9" : "#fff",
+                cursor: page >= totalPages ? "not-allowed" : "pointer",
+              }}
+            >
+              Next
+            </button>
+          </div>
         </div>
       </div>
     </div>

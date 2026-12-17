@@ -616,7 +616,7 @@ export default {
           status: 'published',
           populate: {
             BlogBanner: { populate: '*' },
-            blog_category: true,
+            blog_category: { populate: '*' },
           },
           limit: 500,
         });
@@ -632,8 +632,11 @@ export default {
                   title: banner?.BannerTitle || '',
                   summary: banner?.BannerDescription || '',
                   imageUrl: banner?.BannerImage?.url || '',
-                  category: blog.blog_category?.CategoryName || '',
-                  publishedAt: blog.PublishDate || blog.publishedAt || null,
+                  category:
+                    blog.blog_category?.Category?.CategoryTitle ||
+                    blog.blog_category?.ReferenceTitle ||
+                    '',
+                  publishedAt: banner?.PublishDate || blog.PublishDate || blog.publishedAt || null,
                 }),
               ];
             })
