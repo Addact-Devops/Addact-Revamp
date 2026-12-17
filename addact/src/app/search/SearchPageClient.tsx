@@ -439,7 +439,7 @@ export default function SearchPageClient() {
                   <Link
                     key={item.id}
                     href={item.url}
-                    className="group flex flex-col justify-between bg-[#111114] border border-[#232329] hover:border-[#3C4CFF] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#3C4CFF]/10 rounded-xl p-6 transition-all duration-200"
+                    className="group cursor-pointer flex flex-col justify-between bg-[#111114] border border-[#2E2E38] hover:border-[#4C5BFF] hover:bg-[#15151B] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#3C4CFF]/15 rounded-xl p-6 transition-all duration-200"
                   >
                     <div>
                       <div className="flex items-center justify-between mb-3">
@@ -518,20 +518,34 @@ export default function SearchPageClient() {
       </div>
       {/* Mobile Filters Drawer */}
       {isMobileFiltersOpen && (
-        <div className="lg:hidden fixed inset-0 z-[150] bg-black/80 backdrop-blur-sm flex justify-end">
-          <div className="w-full max-w-xs bg-[#111114] border-l border-[#262626] h-full flex flex-col p-4 overflow-y-auto">
+        <div className="lg:hidden fixed inset-0 z-[9999] bg-black/80 backdrop-blur-sm flex justify-end">
+          <div className="w-full max-w-xs bg-[#111114] border-l border-[#262626] h-full flex flex-col p-4 pb-6 overflow-y-auto">
             <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#222228]">
               <span className="text-xs font-semibold uppercase tracking-wider text-gray-300">
                 Filter by Type
               </span>
-              <button
-                type="button"
-                onClick={() => setIsMobileFiltersOpen(false)}
-                aria-label="Close filters"
-                className="p-1 text-gray-400 hover:text-white cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <div className="flex items-center gap-3">
+                {selectedTypes.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedTypes([]);
+                      setPage(1);
+                    }}
+                    className="text-xs text-[#7B86FF] hover:text-white cursor-pointer"
+                  >
+                    Reset
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setIsMobileFiltersOpen(false)}
+                  aria-label="Close filters"
+                  className="p-1 text-gray-400 hover:text-white cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
             </div>
             <div className="flex flex-col gap-1.5 flex-1">
               {SIDEBAR_GROUPS.map((group) => {
