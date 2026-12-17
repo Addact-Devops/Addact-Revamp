@@ -315,7 +315,7 @@ export default function SearchPageClient() {
       {/* Subtle Ambient Hero Glow */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[380px] bg-[radial-gradient(ellipse_at_top,rgba(60,76,255,0.14),transparent_65%)]" />
 
-      <div className="container-main px-4 relative z-10">
+      <div className="w-full px-4 md:px-8 lg:px-12 relative z-10">
         <div className="max-w-3xl mx-auto text-center mb-12">
           <h1 className="!text-[34px] md:!text-[46px] !leading-[1.15] font-bold mb-3 bg-gradient-to-b from-white to-gray-400 bg-clip-text text-transparent">
             Search Addact
@@ -495,7 +495,7 @@ export default function SearchPageClient() {
 
           {/* Right Results Area */}
           <div>
-            <div className="sticky top-0 z-20 bg-[#070709] pt-4 pb-4 mb-6 border-b border-[#232329] flex flex-wrap items-center justify-between gap-3">
+            <div className="sticky top-0 z-20 bg-[#070709] pt-5 pb-5 mb-8 border-b border-[#232329] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <button
                   type="button"
@@ -566,53 +566,57 @@ export default function SearchPageClient() {
 
             {/* Pagination */}
             {totalPages > 1 && (
-              <div className="flex flex-wrap items-center justify-center gap-3 mt-10">
+              <div className="flex flex-wrap items-center justify-center gap-2 mt-10">
                 <button
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="px-4 py-2 rounded-lg border border-[#2E2E2E] bg-[#1A1A1A] text-sm disabled:opacity-40 hover:border-[#3C4CFF] cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg border border-[#2E2E2E] bg-[#141418] text-sm disabled:opacity-40 hover:border-[#3C4CFF] cursor-pointer"
                 >
                   Previous
                 </button>
-                <span className="text-sm text-gray-400">
-                  Page {page} of {totalPages}
-                </span>
+
+                {Array.from({ length: totalPages }, (_, i) => i + 1)
+                  .filter(
+                    (p) =>
+                      p === 1 ||
+                      p === totalPages ||
+                      (p >= page - 2 && p <= page + 2)
+                  )
+                  .reduce<(number | "ellipsis")[]>((acc, p, idx, arr) => {
+                    if (idx > 0 && p - arr[idx - 1] > 1) acc.push("ellipsis");
+                    acc.push(p);
+                    return acc;
+                  }, [])
+                  .map((item, idx) =>
+                    item === "ellipsis" ? (
+                      <span key={`e-${idx}`} className="px-2 text-gray-500 text-sm">
+                        ...
+                      </span>
+                    ) : (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => setPage(item)}
+                        className={`min-w-[38px] h-[38px] px-2.5 rounded-lg text-sm font-medium border transition-colors cursor-pointer ${
+                          page === item
+                            ? "bg-[#3C4CFF] border-[#3C4CFF] text-white"
+                            : "bg-[#141418] border-[#2E2E2E] text-gray-300 hover:border-[#3C4CFF] hover:text-white"
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    )
+                  )}
+
                 <button
                   type="button"
                   disabled={page >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="px-4 py-2 rounded-lg border border-[#2E2E2E] bg-[#1A1A1A] text-sm disabled:opacity-40 hover:border-[#3C4CFF] cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg border border-[#2E2E2E] bg-[#141418] text-sm disabled:opacity-40 hover:border-[#3C4CFF] cursor-pointer"
                 >
                   Next
                 </button>
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const num = Number(jumpPage);
-                    if (num >= 1 && num <= totalPages) {
-                      setPage(Math.floor(num));
-                      setJumpPage("");
-                    }
-                  }}
-                  className="flex items-center gap-1.5 ml-2"
-                >
-                  <input
-                    type="number"
-                    min={1}
-                    max={totalPages}
-                    value={jumpPage}
-                    onChange={(e) => setJumpPage(e.target.value)}
-                    placeholder="Page #"
-                    className="w-20 bg-[#1A1A1A] border border-[#2E2E2E] focus:border-[#3C4CFF] rounded-lg px-2.5 py-1.5 text-sm text-white outline-none"
-                  />
-                  <button
-                    type="submit"
-                    className="px-3 py-1.5 rounded-lg bg-[#3C4CFF] hover:bg-[#3440CB] text-white text-sm font-medium cursor-pointer"
-                  >
-                    Go
-                  </button>
-                </form>
               </div>
             )}
           </div>
