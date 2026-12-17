@@ -90,7 +90,6 @@ export default function SearchPageClient() {
   const [esCounts, setEsCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(false);
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
-  const [jumpPage, setJumpPage] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
