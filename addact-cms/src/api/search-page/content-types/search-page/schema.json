@@ -26,6 +26,11 @@
     "Slug": {
       "type": "string",
       "default": "/search"
+    },
+    "SEO": {
+      "type": "component",
+      "component": "shared.seo",
+      "repeatable": false
     }
   }
 }
