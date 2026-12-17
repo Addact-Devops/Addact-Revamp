@@ -614,7 +614,10 @@ export default {
 
         const blogs = await (strapi.documents('api::addact-blog.addact-blog' as any) as any).findMany({
           status: 'published',
-          populate: ['BlogBanner', 'BlogBanner.BannerImage', 'blogcategory'],
+          populate: {
+            BlogBanner: { populate: ['BannerImage'] },
+            blog_category: true,
+          },
           limit: 500,
         });
 
@@ -629,7 +632,7 @@ export default {
                   title: banner?.BannerTitle || '',
                   summary: banner?.BannerDescription || '',
                   imageUrl: banner?.BannerImage?.url || '',
-                  category: blog.blogcategory?.CategoryName || '',
+                  category: blog.blog_category?.CategoryName || '',
                   publishedAt: blog.PublishDate || blog.publishedAt || null,
                 }),
               ];

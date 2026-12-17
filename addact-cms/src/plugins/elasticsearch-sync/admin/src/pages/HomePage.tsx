@@ -18,7 +18,14 @@ export const HomePage = () => {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data?.error?.message || data?.message || "Failed to rebuild index");
+        const detail =
+          data?.error?.details?.error ||
+          (data?.error?.details ? JSON.stringify(data.error.details) : "");
+        setError(
+          [data?.error?.message || data?.message || "Failed to rebuild index", detail]
+            .filter(Boolean)
+            .join(" — ")
+        );
       } else {
         setStatus(`Successfully indexed ${data.indexed ?? 0} blogs into '${data.index || "blogs"}'.`);
       }

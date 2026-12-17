@@ -15,7 +15,7 @@ async function indexBlog(result: any) {
         title: banner?.BannerTitle || "",
         summary: banner?.BannerDescription || "",
         imageUrl: banner?.BannerImage?.url || "",
-        category: result.blogcategory?.CategoryName || "",
+        category: result.blog_category?.CategoryName || "",
         publishedAt: result.PublishDate || result.publishedAt || null,
       }),
     });
