@@ -7,6 +7,7 @@ import type { ChangeDetail } from './api/audit-log/services/audit-log';
 import * as os from 'os';
 import * as http from 'http';
 import * as https from 'https';
+import { Client as ESClient } from '@elastic/elasticsearch';
 
 const IGNORED_KEYS = new Set([
   'id',
@@ -606,6 +607,42 @@ export default {
   },
 
   async bootstrap({ strapi }: { strapi: Core.Strapi }) {
+    // Sync existing blogs to Elasticsearch on startup (non-blocking)
+    (async () => {
+      try {
+        const esUrl = process.env.ELASTICSEARCH_URL || 'http://localhost:9200';
+        const esIndex = process.env.ELASTICSEARCH_BLOG_INDEX || 'blogs';
+        const esClient = new ESClient({ node: esUrl });
+
+        const blogs = await (strapi.documents('api::addact-blog.addact-blog' as any) as any).findMany({
+          status: 'published',
+          populate: ['BlogBanner', 'BlogBanner.BannerImage', 'blogcategory'],
+          limit: 500,
+        });
+
+        if (Array.isArray(blogs) && blogs.length > 0) {
+          const operations = blogs.flatMap((blog: any) => {
+            const banner = Array.isArray(blog.BlogBanner) ? blog.BlogBanner[0] : {};
+            return [
+              { index: { _index: esIndex, _id: blog.documentId || String(blog.id) } },
+              {
+                slug: blog.Slug || '',
+                title: banner?.BannerTitle || '',
+                summary: banner?.BannerDescription || '',
+                imageUrl: banner?.BannerImage?.url || '',
+                category: blog.blogcategory?.CategoryName || '',
+                publishedAt: blog.PublishDate || blog.publishedAt || null,
+              },
+            ];
+          });
+          await esClient.bulk({ operations });
+          strapi.log.info(`[Elasticsearch] Synced ${blogs.length} published blogs to '${esIndex}'.`);
+        }
+      } catch (err) {
+        strapi.log.warn('[Elasticsearch] Startup blog sync skipped:', err instanceof Error ? err.message : String(err));
+      }
+    })();
+
     const auditService = strapi.service('api::audit-log.audit-log' as any) as any;
 
     // Ensure test admin user exists for local testing (fail-safe)
