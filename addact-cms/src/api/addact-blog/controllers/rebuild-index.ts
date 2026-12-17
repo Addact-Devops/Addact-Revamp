@@ -11,7 +11,7 @@ export default {
       const blogs = await (strapi.documents("api::addact-blog.addact-blog" as any) as any).findMany({
         status: "published",
         populate: {
-          BlogBanner: { populate: ["BannerImage"] },
+          BlogBanner: { populate: "*" },
           blog_category: true,
         },
         limit: 500,
