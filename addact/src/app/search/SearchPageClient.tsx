@@ -495,7 +495,7 @@ export default function SearchPageClient() {
 
           {/* Right Results Area */}
           <div>
-            <div className="sticky top-0 z-20 bg-[#070709]/95 backdrop-blur-md flex flex-wrap items-center justify-between gap-3 mb-5 py-3.5 border-b border-[#1E1E24]">
+            <div className="sticky top-0 z-20 bg-[#070709] pt-4 pb-4 mb-6 border-b border-[#232329] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <button
                   type="button"
