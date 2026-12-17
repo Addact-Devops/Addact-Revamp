@@ -104,66 +104,41 @@ export default function BlogListContent({}: Props) {
   useEffect(() => {
     const fetchInitialBlogs = async () => {
       try {
-        const data = await getInitialBlogs();
-        const banner = data.blogs?.blogBanner?.Banner?.[0];
+        const res = await fetch("/api/blogs?pageSize=500", { cache: "no-store" });
+        if (!res.ok) throw new Error(`Failed to fetch blogs: ${res.status}`);
+        const esData = await res.json();
 
-        if (banner?.BannerImage?.url) {
-          const rawUrl = banner.BannerImage.url;
-          const fullUrl = rawUrl.startsWith("http")
-            ? rawUrl
-            : `${process.env.NEXT_PUBLIC_STRAPI_URL || ""}${rawUrl}`;
-          setBgImageUrl(fullUrl);
-        }
+        const mappedBlogs: any[] = (esData.blogs || []).map((b: any) => ({
+          documentId: b.id,
+          Slug: b.slug || "",
+          PublishDate: b.publishedAt || "",
+          BlogBanner: [
+            {
+              BannerTitle: b.title || "",
+              BannerDescription: b.summary || "",
+              PublishDate: b.publishedAt || "",
+              BannerImage: b.imageUrl ? { url: b.imageUrl } : undefined,
+            },
+          ],
+          blogcategory: b.category ? { CategoryName: b.category } : undefined,
+        }));
 
-        if (banner?.BannerTitle) setTitle(banner.BannerTitle);
-
-        if (banner?.BannerDescription) {
-          const parser = new DOMParser();
-          const parsed = parser.parseFromString(banner.BannerDescription, "text/html");
-          setDescription(parsed.body.textContent || "");
-        }
-
-        const categoryList =
-          data.blogCategories
-            ?.map((cat) => cat?.Category?.CategoryTitle)
-            .filter((title) => title && title !== "All Blogs") || [];
+        const categoryList = Array.from(
+          new Set<string>(
+            mappedBlogs
+              .map((b: any) => b.blogcategory?.CategoryName)
+              .filter((c: unknown): c is string => typeof c === "string" && c !== "" && c !== "All Blogs")
+          )
+        );
 
         setCategories(categoryList);
-        const blogs = data.addactBlogs || [];
-        const sorted = blogs.slice().sort((a, b) => getBlogDate(b) - getBlogDate(a));
+        const sorted = mappedBlogs.slice().sort((a: any, b: any) => getBlogDate(b) - getBlogDate(a));
 
         setAddactBlogs(sorted);
         setFilteredBlogs(sorted);
-        setHasMore(data.hasMore);
-        setCurrentPage(2);
+        setHasMore(false);
+        setCurrentPage(1);
         setLoading(false);
-
-        // Silently load remaining pages in background so search & auto-suggest cover all blogs
-        if (data.hasMore) {
-          (async () => {
-            let nextPage = 2;
-            let more = true;
-            while (more) {
-              try {
-                const res = await getNextBlogs(nextPage);
-                const nextBlogs = res.blogs || [];
-                if (nextBlogs.length > 0) {
-                  setAddactBlogs((prev) => {
-                    const seen = new Set(prev.map((b) => b.Slug || b.documentId));
-                    const unique = nextBlogs.filter((b) => !seen.has(b.Slug || b.documentId));
-                    return [...prev, ...unique];
-                  });
-                }
-                more = Boolean(res.hasMore && nextBlogs.length > 0);
-                nextPage += 1;
-                setCurrentPage(nextPage);
-                setHasMore(more);
-              } catch {
-                more = false;
-              }
-            }
-          })();
-        }
       } catch (error) {
         console.error("Error fetching initial blogs:", error);
         setAddactBlogs([]);

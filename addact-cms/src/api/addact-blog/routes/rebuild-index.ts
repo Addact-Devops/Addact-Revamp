@@ -8,5 +8,13 @@ export default {
         auth: false,
       },
     },
+    {
+      method: "GET",
+      path: "/addact-blogs/index-data",
+      handler: "rebuild-index.getIndexData",
+      config: {
+        auth: false,
+      },
+    },
   ],
 };

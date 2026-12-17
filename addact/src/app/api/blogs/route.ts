@@ -8,7 +8,7 @@ export async function GET(req: NextRequest) {
   const query = searchParams.get("q")?.trim() || "";
   const category = searchParams.get("category")?.trim() || "";
   const page = Math.max(1, Number(searchParams.get("page") || "1"));
-  const pageSize = Math.min(50, Math.max(1, Number(searchParams.get("pageSize") || "10")));
+  const pageSize = Math.min(500, Math.max(1, Number(searchParams.get("pageSize") || "10")));
   const from = (page - 1) * pageSize;
 
   const must: Record<string, unknown>[] = [];

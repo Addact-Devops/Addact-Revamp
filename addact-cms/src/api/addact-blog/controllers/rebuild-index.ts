@@ -58,4 +58,53 @@ export default {
       });
     }
   },
+
+  async getIndexData(ctx: any) {
+    const esUrl = process.env.ELASTICSEARCH_URL || "http://localhost:9200";
+    const esIndex = process.env.ELASTICSEARCH_BLOG_INDEX || "blogs";
+    const q = (ctx.query?.q || "").trim();
+
+    try {
+      const body = q
+        ? {
+            size: 100,
+            query: {
+              multi_match: {
+                query: q,
+                fields: ["title^3", "slug^2", "category", "summary"],
+              },
+            },
+            sort: [{ publishedAt: { order: "desc", unmapped_type: "date" } }],
+          }
+        : {
+            size: 100,
+            query: { match_all: {} },
+            sort: [{ publishedAt: { order: "desc", unmapped_type: "date" } }],
+          };
+
+      const res = await fetch(`${esUrl}/${esIndex}/_search`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+      if (!res.ok) {
+        const text = await res.text();
+        return ctx.send({ total: 0, items: [], error: text });
+      }
+
+      const data = (await res.json()) as {
+        hits?: { total?: { value?: number } | number; hits?: Array<{ _id: string; _source: any }> };
+      };
+      const total =
+        typeof data.hits?.total === "number" ? data.hits.total : data.hits?.total?.value || 0;
+      const items = (data.hits?.hits || []).map((h) => ({ id: h._id, ...h._source }));
+
+      return ctx.send({ total, items, index: esIndex });
+    } catch (err) {
+      return ctx.internalServerError("Failed to fetch index data", {
+        error: err instanceof Error ? err.message : String(err),
+      });
+    }
+  },
 };
