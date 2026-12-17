@@ -365,10 +365,10 @@ export default function SearchPageClient({
                               key={child.key}
                               type="button"
                               onClick={() => toggleLeaf(child.key)}
-                              className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[13px] cursor-pointer transition-colors border ${
+                              className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[13px] cursor-pointer transition-colors ${
                                 isChildChecked
-                                  ? "bg-[#3C4CFF]/20 border-[#3C4CFF]/50 text-white font-medium"
-                                  : "border-[#22222A] text-gray-200 hover:bg-[#1C1C22] hover:border-[#343440] hover:text-white"
+                                  ? "bg-[#3C4CFF]/20 text-white font-medium"
+                                  : "text-gray-200 hover:bg-[#1C1C22] hover:text-white"
                               }`}
                             >
                               <span className="flex items-center gap-2.5 text-left min-w-0">
