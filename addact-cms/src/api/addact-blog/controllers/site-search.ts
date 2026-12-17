@@ -70,8 +70,9 @@ function extractSummary(doc: any): string {
 
 function buildUrl(basePath: string, slug: string): string {
   if (!slug) return basePath;
-  const clean = slug.startsWith("/") ? slug.slice(1) : slug;
-  return `${basePath}/${clean}`;
+  const normalized = slug.startsWith("/") ? slug : `/${slug}`;
+  if (normalized.startsWith(basePath)) return normalized;
+  return `${basePath}${normalized}`;
 }
 
 export default {
