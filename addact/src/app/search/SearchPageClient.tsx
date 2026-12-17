@@ -76,7 +76,17 @@ const STATIC_ITEMS: StaticSearchItem[] = [];
 
 const PAGE_SIZE = 10;
 
-export default function SearchPageClient() {
+interface SearchPageClientProps {
+  pageTitle?: string;
+  pageSubtitle?: string;
+  searchPlaceholder?: string;
+}
+
+export default function SearchPageClient({
+  pageTitle = "Search Addact",
+  pageSubtitle = "Explore services, sub-services, hire experts, careers, blogs, case studies, and more.",
+  searchPlaceholder = "Search services, blogs, careers, case studies...",
+}: SearchPageClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get("q") || "";
@@ -212,10 +222,10 @@ export default function SearchPageClient() {
       <div className="w-full px-4 md:px-8 lg:px-12 relative z-10">
         <div className="max-w-3xl mx-auto text-center mb-12">
           <h1 className="!text-[34px] md:!text-[46px] !leading-[1.15] font-bold mb-3 bg-gradient-to-b from-white to-gray-400 bg-clip-text text-transparent">
-            Search Addact
+            {pageTitle}
           </h1>
           <p className="text-gray-400 text-[15px] mb-7">
-            Explore services, sub-services, hire experts, careers, blogs, case studies, and more.
+            {pageSubtitle}
           </p>
 
           <form
@@ -230,7 +240,7 @@ export default function SearchPageClient() {
                 setQuery(e.target.value);
                 setPage(1);
               }}
-              placeholder="Search services, blogs, careers, case studies..."
+              placeholder={searchPlaceholder}
               className="w-full bg-transparent pl-12 pr-32 py-4 text-white placeholder-gray-500 outline-none text-[15px]"
             />
             {query && (
@@ -355,10 +365,10 @@ export default function SearchPageClient() {
                               key={child.key}
                               type="button"
                               onClick={() => toggleLeaf(child.key)}
-                              className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[13px] cursor-pointer transition-colors ${
+                              className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[13px] cursor-pointer transition-colors border ${
                                 isChildChecked
-                                  ? "bg-[#3C4CFF]/15 text-white font-medium"
-                                  : "text-gray-400 hover:bg-[#1C1C1C] hover:text-gray-200"
+                                  ? "bg-[#3C4CFF]/20 border-[#3C4CFF]/50 text-white font-medium"
+                                  : "border-[#22222A] text-gray-200 hover:bg-[#1C1C22] hover:border-[#343440] hover:text-white"
                               }`}
                             >
                               <span className="flex items-center gap-2.5 text-left min-w-0">
@@ -373,7 +383,7 @@ export default function SearchPageClient() {
                                 </span>
                                 <span className="truncate">{child.label}</span>
                               </span>
-                              <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-[#202020] text-gray-500 shrink-0 ml-2">
+                              <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-[#22222A] text-gray-300 shrink-0 ml-2">
                                 {childCount}
                               </span>
                             </button>
@@ -412,19 +422,34 @@ export default function SearchPageClient() {
               </p>
               </div>
 
-              {selectedTypes.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1.5">
+              {(selectedTypes.length > 0 || query.trim()) && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {selectedTypes.length > 0 && (
+                    <span className="text-xs text-gray-300 font-medium">Categories:</span>
+                  )}
                   {selectedTypes.map((t) => (
                     <button
                       key={t}
                       type="button"
                       onClick={() => toggleLeaf(t)}
-                      className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-[#3C4CFF]/15 border border-[#3C4CFF]/40 text-[#9BA4FF] hover:text-white cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1 rounded-full bg-[#3C4CFF] hover:bg-[#3440CB] text-white cursor-pointer transition-colors"
                     >
                       <span>{t}</span>
                       <span>×</span>
                     </button>
                   ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery("");
+                      setSelectedTypes([]);
+                      setPage(1);
+                      router.replace("/search");
+                    }}
+                    className="text-xs font-medium text-gray-300 hover:text-white underline underline-offset-2 ml-1 cursor-pointer"
+                  >
+                    Reset All
+                  </button>
                 </div>
               )}
             </div>
@@ -519,7 +544,7 @@ export default function SearchPageClient() {
       {/* Mobile Filters Drawer */}
       {isMobileFiltersOpen && (
         <div className="lg:hidden fixed inset-0 z-[9999] bg-black/80 backdrop-blur-sm flex justify-end">
-          <div className="w-full max-w-xs bg-[#111114] border-l border-[#262626] h-full flex flex-col p-4 pb-6 overflow-y-auto">
+          <div className="w-full bg-[#111114] h-full flex flex-col p-5 pb-6 overflow-y-auto">
             <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#222228]">
               <span className="text-xs font-semibold uppercase tracking-wider text-gray-300">
                 Filter by Type

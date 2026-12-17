@@ -706,7 +706,7 @@ const Header = ({
 
       {/* Header Search Overlay */}
       {isSearchOpen && (
-        <div className="fixed inset-x-0 top-[72px] lg:top-[104px] bottom-0 z-[130] bg-[#0A0A0C]/95 backdrop-blur-md text-white flex flex-col items-center pt-14 px-4 overflow-y-auto">
+        <div className="fixed inset-x-0 top-[72px] lg:top-[104px] z-[130] bg-[#0A0A0C]/98 backdrop-blur-md text-white flex flex-col items-center py-10 px-4 border-b border-[#232329] shadow-2xl shadow-black/80 max-h-[80vh] overflow-y-auto">
           <div className="pointer-events-none absolute inset-x-0 top-0 h-[280px] bg-[radial-gradient(ellipse_at_top,rgba(60,76,255,0.18),transparent_65%)]" />
           <div className="w-full max-w-2xl relative z-10">
             <h2 className="!text-[26px] md:!text-[36px] !leading-[1.2] font-semibold text-center mb-8 bg-gradient-to-b from-white to-gray-400 bg-clip-text text-transparent">
