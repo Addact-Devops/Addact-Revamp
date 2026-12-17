@@ -1,0 +1,10 @@
+{
+  "name": "elasticsearch-sync",
+  "version": "1.0.0",
+  "description": "Strapi Admin UI plugin to manage and rebuild Elasticsearch blog index",
+  "strapi": {
+    "kind": "plugin",
+    "name": "elasticsearch-sync",
+    "displayName": "Elasticsearch"
+  }
+}
