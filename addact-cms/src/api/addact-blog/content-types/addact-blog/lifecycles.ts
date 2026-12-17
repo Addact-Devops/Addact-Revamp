@@ -19,8 +19,12 @@ async function indexBlog(result: any) {
           result.blog_category?.Category?.CategoryTitle ||
           result.blog_category?.ReferenceTitle ||
           "",
+        authorName:
+          result.author?.Author?.AuthorName ||
+          banner?.author?.Author?.AuthorName ||
+          "",
         PublishDate: banner?.PublishDate || result.PublishDate || null,
-        publishedAt: banner?.PublishDate || result.PublishDate || result.publishedAt || null,
+        publishedAt: result.publishedAt || null,
       }),
     });
   } catch (err) {

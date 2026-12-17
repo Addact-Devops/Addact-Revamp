@@ -115,6 +115,7 @@ export default function BlogListContent({}: Props) {
           summary?: string;
           imageUrl?: string;
           category?: string;
+          authorName?: string;
           publishedAt?: string;
         }
 
@@ -128,6 +129,7 @@ export default function BlogListContent({}: Props) {
               BannerDescription: b.summary || "",
               PublishDate: b.publishedAt || "",
               BannerImage: b.imageUrl ? { url: b.imageUrl } : undefined,
+              author: b.authorName ? { Author: { AuthorName: b.authorName } } : undefined,
             },
           ],
           blogcategory: b.category ? { CategoryName: b.category } : undefined,

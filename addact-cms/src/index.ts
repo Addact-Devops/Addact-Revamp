@@ -617,6 +617,7 @@ export default {
           populate: {
             BlogBanner: { populate: '*' },
             blog_category: { populate: '*' },
+            author: { populate: '*' },
           },
           limit: 500,
         });
@@ -636,8 +637,12 @@ export default {
                     blog.blog_category?.Category?.CategoryTitle ||
                     blog.blog_category?.ReferenceTitle ||
                     '',
+                  authorName:
+                    blog.author?.Author?.AuthorName ||
+                    banner?.author?.Author?.AuthorName ||
+                    '',
                   PublishDate: banner?.PublishDate || blog.PublishDate || null,
-                  publishedAt: banner?.PublishDate || blog.PublishDate || blog.publishedAt || null,
+                  publishedAt: blog.publishedAt || null,
                 }),
               ];
             })
