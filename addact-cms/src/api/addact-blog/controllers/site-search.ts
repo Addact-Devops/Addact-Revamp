@@ -9,7 +9,6 @@ const SOURCES: {
   { uid: "api::development-and-design-detail.development-and-design-detail", type: "development-services", category: "Development Services", basePath: "/development-services" },
   { uid: "api::cms-detail.cms-detail", type: "development-services", category: "Development Services", basePath: "/development-services/cms-development" },
   { uid: "api::sitecore-detail.sitecore-detail", type: "development-services", category: "Development Services", basePath: "/development-services/cms-development/sitecore-cms-development" },
-  { uid: "api::sub-service-page.sub-service-page", type: "development-services", category: "Development Services", basePath: "/development-services" },
   { uid: "api::services-detail.services-detail", type: "development-services", category: "Services", basePath: "/services" },
   { uid: "api::qa-testing-detail.qa-testing-detail", type: "qa-testing", category: "QA Testing & Support", basePath: "/qa-testing-support" },
   { uid: "api::hire-expert-detail.hire-expert-detail", type: "hire-experts", category: "Hire Experts", basePath: "/hire-experts" },

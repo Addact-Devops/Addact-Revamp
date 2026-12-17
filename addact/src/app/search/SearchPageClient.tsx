@@ -464,7 +464,7 @@ export default function SearchPageClient({
                   <Link
                     key={item.id}
                     href={item.url}
-                    className="group cursor-pointer flex flex-col justify-between bg-[#111114] border border-[#2E2E38] hover:border-[#4C5BFF] hover:bg-[#15151B] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#3C4CFF]/15 rounded-xl p-6 transition-all duration-200"
+                    className="group cursor-pointer flex flex-col justify-between bg-[#111114] border border-[#2E2E38] hover:border-[#4C5BFF] hover:bg-[#15151B] hover:shadow-xl hover:shadow-[#3C4CFF]/15 rounded-xl p-6 transition-colors duration-200"
                   >
                     <div>
                       <div className="flex items-center justify-between mb-3">
