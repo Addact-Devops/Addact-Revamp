@@ -12,12 +12,30 @@ export async function GET(req: NextRequest) {
   const pageSize = Math.min(100, Math.max(1, Number(searchParams.get("pageSize") || "12")));
   const from = (page - 1) * pageSize;
 
+  let weights = { title: 3, summary: 2, category: 1, slug: 1 };
+  if (query) {
+    try {
+      const cfgRes = await fetch(`${ES_URL}/site_search_config/_doc/ranking`, { cache: "no-store" });
+      if (cfgRes.ok) {
+        const cfg = await cfgRes.json();
+        if (cfg?._source) weights = { ...weights, ...cfg._source };
+      }
+    } catch {
+      // use defaults
+    }
+  }
+
   const must: Record<string, unknown>[] = query
     ? [
         {
           multi_match: {
             query,
-            fields: ["title^3", "summary^2", "category", "slug"],
+            fields: [
+              `title^${weights.title}`,
+              `summary^${weights.summary}`,
+              `category^${weights.category}`,
+              `slug^${weights.slug}`,
+            ],
             fuzziness: "AUTO",
           },
         },

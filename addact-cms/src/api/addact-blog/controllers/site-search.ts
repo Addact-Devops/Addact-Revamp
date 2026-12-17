@@ -7,6 +7,10 @@ const SOURCES: {
   { uid: "api::ai-services-detail.ai-services-detail", type: "ai-services", category: "AI Services", basePath: "/ai-services" },
   { uid: "api::digital-marketing-detail.digital-marketing-detail", type: "digital-marketing", category: "Digital Marketing", basePath: "/digital-marketing" },
   { uid: "api::development-and-design-detail.development-and-design-detail", type: "development-services", category: "Development Services", basePath: "/development-services" },
+  { uid: "api::cms-detail.cms-detail", type: "development-services", category: "Development Services", basePath: "/development-services" },
+  { uid: "api::sitecore-detail.sitecore-detail", type: "development-services", category: "Development Services", basePath: "/development-services" },
+  { uid: "api::sub-service-page.sub-service-page", type: "development-services", category: "Development Services", basePath: "/development-services" },
+  { uid: "api::services-detail.services-detail", type: "development-services", category: "Services", basePath: "/services" },
   { uid: "api::qa-testing-detail.qa-testing-detail", type: "qa-testing", category: "QA Testing & Support", basePath: "/qa-testing-support" },
   { uid: "api::hire-expert-detail.hire-expert-detail", type: "hire-experts", category: "Hire Experts", basePath: "/hire-experts" },
   { uid: "api::industry-detail-page.industry-detail-page", type: "industries", category: "Industries", basePath: "/industries" },
@@ -137,11 +141,33 @@ export default {
   async getData(ctx: any) {
     const esUrl = process.env.ELASTICSEARCH_URL || "http://localhost:9200";
     const esIndex = process.env.ELASTICSEARCH_SITE_INDEX || "site_search";
+    const q = typeof ctx.query?.q === "string" ? ctx.query.q.trim() : "";
+    const page = Math.max(1, Number(ctx.query?.page || 1));
+    const pageSize = Math.min(100, Math.max(1, Number(ctx.query?.pageSize || 20)));
+    const from = (page - 1) * pageSize;
+
     try {
+      const body = q
+        ? {
+            from,
+            size: pageSize,
+            query: {
+              multi_match: {
+                query: q,
+                fields: ["title^3", "summary^2", "category", "slug"],
+              },
+            },
+          }
+        : {
+            from,
+            size: pageSize,
+            query: { match_all: {} },
+          };
+
       const res = await fetch(`${esUrl}/${esIndex}/_search`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ size: 20, query: { match_all: {} } }),
+        body: JSON.stringify(body),
       });
       if (!res.ok) return ctx.send({ total: 0, items: [] });
       const data = (await res.json()) as {
@@ -149,9 +175,46 @@ export default {
       };
       const total = typeof data.hits?.total === "number" ? data.hits.total : data.hits?.total?.value || 0;
       const items = (data.hits?.hits || []).map((h) => ({ id: h._id, ...h._source }));
-      return ctx.send({ total, items, index: esIndex });
+      return ctx.send({ total, page, pageSize, items, index: esIndex });
     } catch {
       return ctx.send({ total: 0, items: [] });
+    }
+  },
+
+  async getRanking(ctx: any) {
+    const esUrl = process.env.ELASTICSEARCH_URL || "http://localhost:9200";
+    const defaults = { title: 3, summary: 2, category: 1, slug: 1 };
+    try {
+      const res = await fetch(`${esUrl}/site_search_config/_doc/ranking`);
+      if (!res.ok) return ctx.send(defaults);
+      const data = (await res.json()) as { _source?: Record<string, number> };
+      return ctx.send({ ...defaults, ...(data._source || {}) });
+    } catch {
+      return ctx.send(defaults);
+    }
+  },
+
+  async saveRanking(ctx: any) {
+    const esUrl = process.env.ELASTICSEARCH_URL || "http://localhost:9200";
+    const body = ctx.request?.body || {};
+    const ranking = {
+      title: Math.max(1, Number(body.title ?? 3)),
+      summary: Math.max(1, Number(body.summary ?? 2)),
+      category: Math.max(1, Number(body.category ?? 1)),
+      slug: Math.max(1, Number(body.slug ?? 1)),
+    };
+    try {
+      const res = await fetch(`${esUrl}/site_search_config/_doc/ranking?refresh=true`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(ranking),
+      });
+      if (!res.ok) return ctx.internalServerError("Failed to save site_search ranking");
+      return ctx.send({ ok: true, ranking });
+    } catch (err) {
+      return ctx.internalServerError("Failed to save site_search ranking", {
+        error: err instanceof Error ? err.message : String(err),
+      });
     }
   },
 };
