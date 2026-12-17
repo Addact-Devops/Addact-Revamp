@@ -24,6 +24,8 @@ export const HomePage = () => {
   const [ranking, setRanking] = useState({ title: 3, summary: 2, category: 1, authorName: 1 });
   const [savingRanking, setSavingRanking] = useState(false);
   const [rankingStatus, setRankingStatus] = useState<string | null>(null);
+  const [siteRebuilding, setSiteRebuilding] = useState(false);
+  const [siteStatus, setSiteStatus] = useState<string | null>(null);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
@@ -106,6 +108,24 @@ export const HomePage = () => {
     }
   };
 
+  const handleRebuildSiteSearch = async () => {
+    setSiteRebuilding(true);
+    setSiteStatus(null);
+    try {
+      const res = await fetch("/api/site-search/rebuild-index", { method: "POST" });
+      const data = await res.json();
+      if (res.ok) {
+        setSiteStatus(`Indexed ${data.indexed ?? 0} total items into 'site_search'.`);
+      } else {
+        setSiteStatus(data?.error?.message || "Failed to rebuild site_search");
+      }
+    } catch (err) {
+      setSiteStatus(err instanceof Error ? err.message : "Network error");
+    } finally {
+      setSiteRebuilding(false);
+    }
+  };
+
   return (
     <div style={{ padding: "32px", maxWidth: "1000px" }}>
       <h1 style={{ fontSize: "24px", fontWeight: 700, marginBottom: "8px" }}>
@@ -129,22 +149,56 @@ export const HomePage = () => {
           <strong>Total Indexed:</strong> {total}
         </div>
 
-        <button
-          type="button"
-          onClick={handleRebuild}
-          disabled={loading}
-          style={{
-            background: loading ? "#8e8ea9" : "#4945ff",
-            color: "#fff",
-            border: "none",
-            borderRadius: "4px",
-            padding: "10px 18px",
-            fontWeight: 600,
-            cursor: loading ? "not-allowed" : "pointer",
-          }}
-        >
-          {loading ? "Rebuilding..." : "Rebuild Index"}
-        </button>
+        <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
+          <button
+            type="button"
+            onClick={handleRebuild}
+            disabled={loading}
+            style={{
+              background: loading ? "#8e8ea9" : "#4945ff",
+              color: "#fff",
+              border: "none",
+              borderRadius: "4px",
+              padding: "10px 18px",
+              fontWeight: 600,
+              cursor: loading ? "not-allowed" : "pointer",
+            }}
+          >
+            {loading ? "Rebuilding..." : "Rebuild Index"}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleRebuildSiteSearch}
+            disabled={siteRebuilding}
+            style={{
+              background: siteRebuilding ? "#8e8ea9" : "#272742",
+              color: "#fff",
+              border: "none",
+              borderRadius: "4px",
+              padding: "10px 18px",
+              fontWeight: 600,
+              cursor: siteRebuilding ? "not-allowed" : "pointer",
+            }}
+          >
+            {siteRebuilding ? "Rebuilding site_search..." : "Rebuild Global Search (site_search)"}
+          </button>
+        </div>
+
+        {siteStatus && (
+          <div
+            style={{
+              marginTop: "12px",
+              padding: "10px 12px",
+              borderRadius: "4px",
+              background: "#eef0ff",
+              color: "#32324d",
+              fontSize: "13px",
+            }}
+          >
+            {siteStatus}
+          </div>
+        )}
 
         {status && (
           <div
@@ -291,7 +345,25 @@ export const HomePage = () => {
               ) : (
                 items.map((item) => {
                   const isExpanded = expandedId === item.id;
-                  return (
+                  const handleRebuildSiteSearch = async () => {
+    setSiteRebuilding(true);
+    setSiteStatus(null);
+    try {
+      const res = await fetch("/api/site-search/rebuild-index", { method: "POST" });
+      const data = await res.json();
+      if (res.ok) {
+        setSiteStatus(`Indexed ${data.indexed ?? 0} total items into 'site_search'.`);
+      } else {
+        setSiteStatus(data?.error?.message || "Failed to rebuild site_search");
+      }
+    } catch (err) {
+      setSiteStatus(err instanceof Error ? err.message : "Network error");
+    } finally {
+      setSiteRebuilding(false);
+    }
+  };
+
+  return (
                     <React.Fragment key={item.id}>
                       <tr
                         onClick={() => setExpandedId(isExpanded ? null : item.id)}

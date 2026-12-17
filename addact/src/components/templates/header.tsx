@@ -6,7 +6,7 @@ import type {
   HeaderMenuItem,
   HeaderSubLayer,
 } from "@/graphql/queries/addact-header";
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Menu, X } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Menu, Search, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -364,6 +364,8 @@ const Header = ({
 }: HeaderProps) => {
   const pathname = usePathname();
   const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [headerSearchQuery, setHeaderSearchQuery] = useState("");
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
 
   const [activeMobileItem, setActiveMobileItem] = useState<HeaderMenuItem | null>(null); // Level 1 active
@@ -460,7 +462,7 @@ const Header = ({
 
   const hasTitle = Boolean(headerData?.announcementText?.Title?.trim());
   const hasLink = Boolean(
-    headerData?.announcementLink?.href?.trim() && headerData?.announcementLink?.label?.trim()
+    headerData?.announcementLink?.href?.trim() && headerData?.announcementLink?.label?.trim(),
   );
   const isBannerActuallyVisible = showBanner && (hasTitle || hasLink);
 
@@ -517,22 +519,26 @@ const Header = ({
             <span className="text-[14px] 2xl:text-[18px]">
               {headerData?.announcementText?.Title}
             </span>
-            {headerData?.announcementLink?.href && headerData?.announcementLink?.label && (() => {
-              const annLink = headerData.announcementLink;
-              const linkTarget = annLink.isExternal ? "_blank" : (annLink.target?.replace(/^_?/, "_") || "_self");
+            {headerData?.announcementLink?.href &&
+              headerData?.announcementLink?.label &&
+              (() => {
+                const annLink = headerData.announcementLink;
+                const linkTarget = annLink.isExternal
+                  ? "_blank"
+                  : annLink.target?.replace(/^_?/, "_") || "_self";
 
-              return (
-                <Link
-                  href={annLink.href ?? "#"}
-                  target={linkTarget}
-                  rel={linkTarget === "_blank" ? "noopener noreferrer" : undefined}
-                  aria-label={annLink.label}
-                  className="ml-6 hover:bg-white text-white px-3 rounded-[8px] border border-white font-semibold hover:text-[#3c4cff] text-[14px] h-10 flex items-center shrink-0"
-                >
-                  {annLink.label}
-                </Link>
-              );
-            })()}
+                return (
+                  <Link
+                    href={annLink.href ?? "#"}
+                    target={linkTarget}
+                    rel={linkTarget === "_blank" ? "noopener noreferrer" : undefined}
+                    aria-label={annLink.label}
+                    className="ml-6 hover:bg-white text-white px-3 rounded-[8px] border border-white font-semibold hover:text-[#3c4cff] text-[14px] h-10 flex items-center shrink-0"
+                  >
+                    {annLink.label}
+                  </Link>
+                );
+              })()}
           </div>
         </div>
       )}
@@ -628,6 +634,15 @@ const Header = ({
             );
           })}
 
+          <button
+            type="button"
+            onClick={() => setIsSearchOpen((prev) => !prev)}
+            aria-label="Search site"
+            className="ml-4 p-2.5 rounded-[8px] border border-[#2E2E2E] text-white hover:text-[#3C4CFF] hover:border-[#3C4CFF] transition-colors flex items-center justify-center cursor-pointer"
+          >
+            {isSearchOpen ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
+          </button>
+
           <Link
             href={contactHref}
             target={contactIsExternal ? "_blank" : "_self"}
@@ -650,6 +665,14 @@ const Header = ({
 
         {/* Mobile buttons */}
         <div className="lg:hidden flex items-center space-x-3">
+          <button
+            type="button"
+            onClick={() => setIsSearchOpen((prev) => !prev)}
+            aria-label="Search site"
+            className="p-2 rounded-[6px] border border-[#2E2E2E] text-white hover:text-[#3C4CFF] flex items-center justify-center"
+          >
+            {isSearchOpen ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
+          </button>
           <Link
             href={contactHref}
             target={contactIsExternal ? "_blank" : "_self"}
@@ -680,6 +703,125 @@ const Header = ({
           </button>
         </div>
       </div>
+
+      {/* Header Search Overlay */}
+      {isSearchOpen && (
+        <div className="fixed inset-x-0 top-[72px] lg:top-[104px] bottom-0 z-[130] bg-black/95 backdrop-blur-sm text-white flex flex-col items-center pt-16 px-4">
+          <div className="w-full max-w-2xl">
+            <h2 className="!text-[26px] md:!text-[34px] !leading-[1.2] font-normal text-center mb-8 text-white">
+              What can we help you find?
+            </h2>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const q = headerSearchQuery.trim();
+                setIsSearchOpen(false);
+                window.location.href = q ? `/search?q=${encodeURIComponent(q)}` : "/search";
+              }}
+              className="relative border-b border-white/40 focus-within:border-white transition-colors"
+            >
+              <input
+                type="text"
+                autoFocus
+                value={headerSearchQuery}
+                onChange={(e) => setHeaderSearchQuery(e.target.value)}
+                placeholder="Type to Search..."
+                className="w-full bg-transparent py-3 pr-10 text-center text-white placeholder-gray-400 text-[18px] outline-none"
+              />
+              <button
+                type="submit"
+                aria-label="Submit search"
+                className="absolute right-0 top-1/2 -translate-y-1/2 p-2 text-gray-300 hover:text-white cursor-pointer"
+              >
+                <Search className="w-5 h-5" />
+              </button>
+            </form>
+
+            <div className="flex justify-end mt-3">
+              <button
+                type="button"
+                onClick={() => setIsSearchOpen(false)}
+                className="text-sm text-gray-400 hover:text-white cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+
+            {headerSearchQuery.trim().length > 0 && (
+              <div className="mt-6 bg-[#141414] border border-[#2E2E2E] rounded-xl overflow-hidden max-h-[340px] overflow-y-auto">
+                {[
+                  { title: "AI Development", category: "AI Services", url: "/ai-services" },
+                  {
+                    title: "Generative AI Solutions",
+                    category: "AI Services",
+                    url: "/ai-services",
+                  },
+                  {
+                    title: "Digital Marketing & Design Services",
+                    category: "Digital Marketing",
+                    url: "/digital-marketing",
+                  },
+                  {
+                    title: "Sitecore XM Cloud Migration",
+                    category: "Development Services",
+                    url: "/development-services",
+                  },
+                  {
+                    title: "QA Testing & Support",
+                    category: "QA Testing",
+                    url: "/qa-testing-support",
+                  },
+                  {
+                    title: "Hire Dedicated Sitecore Developers",
+                    category: "Hire Experts",
+                    url: "/hire-experts",
+                  },
+                  {
+                    title: "Healthcare & Life Sciences",
+                    category: "Industries",
+                    url: "/industries/healthcare",
+                  },
+                  {
+                    title: "Strapi: Know the Pros, Cons, Features & Functionalities",
+                    category: "Blogs",
+                    url: "/blogs/strapi-know-the-pros-cons-features-and-functionalities",
+                  },
+                  {
+                    title: "Enterprise DXP Modernization",
+                    category: "Case Studies",
+                    url: "/portfolio",
+                  },
+                  {
+                    title: "Senior Next.js / React Developer",
+                    category: "Careers",
+                    url: "/careers",
+                  },
+                ]
+                  .filter(
+                    (s) =>
+                      s.title.toLowerCase().includes(headerSearchQuery.trim().toLowerCase()) ||
+                      s.category.toLowerCase().includes(headerSearchQuery.trim().toLowerCase()),
+                  )
+                  .slice(0, 6)
+                  .map((s) => (
+                    <Link
+                      key={s.title}
+                      href={s.url}
+                      onClick={() => setIsSearchOpen(false)}
+                      className="flex items-center justify-between px-4 py-3 border-b border-[#242424] last:border-b-0 hover:bg-[#1E1E1E] transition-colors"
+                    >
+                      <span className="text-sm text-white">{s.title}</span>
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-[#3C4CFF]/20 text-[#7B86FF]">
+                        {s.category}
+                      </span>
+                    </Link>
+                  ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Mobile overlay */}
       {isMobileMenuOpen && (

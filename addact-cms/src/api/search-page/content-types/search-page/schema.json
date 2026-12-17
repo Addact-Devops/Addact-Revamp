@@ -1,0 +1,31 @@
+{
+  "kind": "singleType",
+  "collectionName": "search_pages",
+  "info": {
+    "singularName": "search-page",
+    "pluralName": "search-pages",
+    "displayName": "SearchPage"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "Title": {
+      "type": "string",
+      "default": "Search Addact"
+    },
+    "Subtitle": {
+      "type": "string",
+      "default": "Explore services, sub-services, hire experts, careers, blogs, case studies, and more."
+    },
+    "SearchPlaceholder": {
+      "type": "string",
+      "default": "Search services, blogs, careers, case studies..."
+    },
+    "Slug": {
+      "type": "string",
+      "default": "/search"
+    }
+  }
+}

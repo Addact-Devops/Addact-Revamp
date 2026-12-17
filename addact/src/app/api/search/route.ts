@@ -1,0 +1,92 @@
+import { NextRequest, NextResponse } from "next/server";
+
+const ES_URL = process.env.ELASTICSEARCH_URL || "http://localhost:9200";
+const ES_SITE_INDEX = process.env.ELASTICSEARCH_SITE_INDEX || "site_search";
+
+export async function GET(req: NextRequest) {
+  const { searchParams } = new URL(req.url);
+  const query = searchParams.get("q")?.trim() || "";
+  const typesParam = searchParams.get("types")?.trim() || "";
+  const types = typesParam ? typesParam.split(",").filter(Boolean) : [];
+  const page = Math.max(1, Number(searchParams.get("page") || "1"));
+  const pageSize = Math.min(100, Math.max(1, Number(searchParams.get("pageSize") || "12")));
+  const from = (page - 1) * pageSize;
+
+  const must: Record<string, unknown>[] = query
+    ? [
+        {
+          multi_match: {
+            query,
+            fields: ["title^3", "summary^2", "category", "slug"],
+            fuzziness: "AUTO",
+          },
+        },
+      ]
+    : [{ match_all: {} }];
+
+  const filter: Record<string, unknown>[] =
+    types.length > 0 ? [{ terms: { "type.keyword": types } }] : [];
+
+  const esBody = {
+    from,
+    size: pageSize,
+    query: {
+      bool: { must, filter },
+    },
+    aggs: {
+      by_type: {
+        terms: { field: "type.keyword", size: 30 },
+      },
+    },
+    sort: query
+      ? ["_score", { publishedAt: { order: "desc", unmapped_type: "date" } }]
+      : [{ publishedAt: { order: "desc", unmapped_type: "date" } }],
+  };
+
+  try {
+    const res = await fetch(`${ES_URL}/${ES_SITE_INDEX}/_search`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(esBody),
+      cache: "no-store",
+    });
+
+    if (!res.ok) {
+      return NextResponse.json(
+        { items: [], total: 0, counts: {}, error: await res.text() },
+        { status: res.status }
+      );
+    }
+
+    const data = await res.json();
+    const hits = data.hits?.hits || [];
+    const total =
+      typeof data.hits?.total === "number" ? data.hits.total : data.hits?.total?.value || 0;
+
+    const counts: Record<string, number> = {};
+    for (const bucket of data.aggregations?.by_type?.buckets || []) {
+      counts[bucket.key] = bucket.doc_count;
+    }
+
+    return NextResponse.json({
+      items: hits.map((h: { _id: string; _source: Record<string, unknown> }) => ({
+        id: h._id,
+        ...h._source,
+      })),
+      total,
+      counts,
+      page,
+      pageSize,
+    });
+  } catch (error) {
+    return NextResponse.json(
+      {
+        items: [],
+        total: 0,
+        counts: {},
+        error: error instanceof Error ? error.message : String(error),
+      },
+      { status: 500 }
+    );
+  }
+}

@@ -116,18 +116,19 @@ export default function BlogListContent({}: Props) {
           imageUrl?: string;
           category?: string;
           authorName?: string;
+          PublishDate?: string;
           publishedAt?: string;
         }
 
         const mappedBlogs = ((esData.blogs || []) as ESBlogItem[]).map((b) => ({
           documentId: b.id,
           Slug: b.slug || "",
-          PublishDate: b.publishedAt || "",
+          PublishDate: b.PublishDate || b.publishedAt || "",
           BlogBanner: [
             {
               BannerTitle: b.title || "",
               BannerDescription: b.summary || "",
-              PublishDate: b.publishedAt || "",
+              PublishDate: b.PublishDate || b.publishedAt || "",
               BannerImage: b.imageUrl ? { url: b.imageUrl } : undefined,
               author: b.authorName ? { Author: { AuthorName: b.authorName } } : undefined,
             },
