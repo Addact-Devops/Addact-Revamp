@@ -138,7 +138,7 @@ export default function SearchPageClient({
       try {
         const params = new URLSearchParams({
           page: String(page),
-          pageSize: String(PAGE_SIZE),
+          pageSize: String(activeTopTab === "all" ? 40 : PAGE_SIZE),
         });
         if (query.trim()) params.set("q", query.trim());
         if (selectedTypes.length > 0) params.set("types", selectedTypes.join(","));
@@ -369,14 +369,25 @@ export default function SearchPageClient({
                 {[
                   {
                     key: "services" as SearchType,
-                    title: `Matching Services (${esCounts.services || 0})`,
+                    title: `Matching Services (${
+                      (esCounts["ai-services"] || 0) +
+                      (esCounts["digital-marketing-design"] || 0) +
+                      (esCounts["development-services"] || 0) +
+                      (esCounts["qa-testing-support"] || 0)
+                    })`,
                     viewAllLabel: "View all services →",
                     types: ["services", "ai-services", "digital-marketing-design", "development-services", "qa-testing-support"],
                     cols: "grid-cols-1 md:grid-cols-2",
                   },
                   {
                     key: "resources" as SearchType,
-                    title: `Resources & Case Studies (${esCounts.resources || 0})`,
+                    title: `Resources & Case Studies (${
+                      (esCounts.blogs || 0) +
+                      (esCounts["case-studies"] || 0) +
+                      (esCounts.webinars || 0) +
+                      (esCounts["press-releases"] || 0) +
+                      (esCounts.events || 0)
+                    })`,
                     viewAllLabel: "View all resources →",
                     types: ["resources", "blogs", "case-studies", "webinars", "press-releases", "events"],
                     cols: "grid-cols-1",
