@@ -369,7 +369,7 @@ export default function SearchPageClient({
                       : "bg-[#12161F] border border-[#242B3B] text-[#94A3B8] hover:text-white hover:border-[#3C4CFF]/60"
                   }`}
                 >
-                  {tab.label} · {count}
+                  {tab.label} ({count})
                 </button>
               );
             })}
