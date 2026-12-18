@@ -157,10 +157,11 @@ export default function SearchPageClient({
             const servicesCount = SERVICE_TYPES.reduce((s, k) => s + (data.counts[k] || 0), 0);
             const resourcesCount = RESOURCE_TYPES.reduce((s, k) => s + (data.counts[k] || 0), 0);
             if (servicesCount > 0 && !newItems.some((i) => SERVICE_TYPES.includes(i.type))) {
-              extraTypes.push(SERVICE_TYPES.join(","));
+              extraTypes.push("development-services");
             }
             if (resourcesCount > 0 && !newItems.some((i) => RESOURCE_TYPES.includes(i.type))) {
-              extraTypes.push(RESOURCE_TYPES.join(","));
+              extraTypes.push("blogs");
+              extraTypes.push("case-studies");
             }
             if ((data.counts["hire-experts"] || 0) > 0 && !newItems.some((i) => i.type === "hire-experts")) {
               extraTypes.push("hire-experts");
@@ -427,9 +428,9 @@ export default function SearchPageClient({
                     key: "services" as SearchType,
                     title: `Matching Services (${
                       (esCounts["ai-services"] || 0) +
-                      (esCounts["digital-marketing-design"] || 0) +
+                      (esCounts["digital-marketing"] || 0) +
                       (esCounts["development-services"] || 0) +
-                      (esCounts["qa-testing-support"] || 0)
+                      (esCounts["qa-testing"] || 0)
                     })`,
                     viewAllLabel: "View all services →",
                     types: ["services", "ai-services", "digital-marketing-design", "development-services", "qa-testing-support"],
