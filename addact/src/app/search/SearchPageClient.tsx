@@ -119,6 +119,7 @@ export default function SearchPageClient({
   const [page, setPage] = useState(initialPage);
   const [esItems, setEsItems] = useState<SearchResultItem[]>([]);
   const [esTotal, setEsTotal] = useState<number>(0);
+  const [allTotal, setAllTotal] = useState<number>(0);
   const [esCounts, setEsCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(false);
 
@@ -152,7 +153,12 @@ export default function SearchPageClient({
           const newItems = data.items || [];
           setEsItems((prev) => (page === 1 ? newItems : [...prev, ...newItems]));
           setEsTotal(data.total || 0);
-          setEsCounts(data.counts || {});
+          if (activeTopTab === "all") {
+            setEsCounts(data.counts || {});
+            setAllTotal(data.total || 0);
+          } else {
+            setEsCounts((prev) => (Object.keys(prev).length === 0 ? data.counts || {} : prev));
+          }
         } else if (page === 1) {
           setEsItems([]);
           setEsTotal(0);
@@ -209,7 +215,7 @@ export default function SearchPageClient({
 
   return (
     <main className="min-h-screen bg-[#090B10] text-[#F8FAFC] pt-[124px] pb-24">
-      <div className="w-full max-w-[1600px] mx-auto">
+      <div className="w-full px-4 md:px-0 max-w-[1600px] mx-auto">
         {/* Sticky Search Bar + Filter Pills + Refine Bar */}
         <div className="md:sticky md:top-0 z-30 bg-[#090B10] pt-2 md:pt-4 pb-2 mb-6">
           <div className="mb-5">
@@ -416,7 +422,7 @@ export default function SearchPageClient({
                 ].map((group) => {
                   const groupItems = restItems.filter((item) => group.types.includes(item.type));
                   if (groupItems.length === 0) return null;
-                  const visibleGroupItems = groupItems.slice(0, Math.max(2, Math.min(groupItems.length, 4)));
+                  const visibleGroupItems = groupItems.slice(0, 2 * page);
                   return (
                     <div key={group.key}>
                       <div className="flex items-center justify-between mb-3">
