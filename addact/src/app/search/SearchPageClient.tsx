@@ -150,7 +150,7 @@ export default function SearchPageClient({
         if (res.ok) {
           const data = await res.json();
           const newItems: SearchResultItem[] = data.items || [];
-          let combinedItems = newItems;
+          const combinedItems = [...newItems];
 
           if (activeTopTab === "all" && page === 1 && data.counts) {
             const extraTypes: SearchType[] = [];
