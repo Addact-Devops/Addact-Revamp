@@ -483,8 +483,11 @@ export default function SearchPageClient({
                         <button
                           type="button"
                           onClick={() => {
-                            setActiveTopTab(group.key);
-                            setPage(1);
+                            const targetTab = TOP_TABS.find((t) => t.key === group.key);
+                            if (targetTab) {
+                              handleTopTabClick(targetTab);
+                              window.scrollTo({ top: 0, behavior: "smooth" });
+                            }
                           }}
                           className="text-[13px] text-[#60A5FA] hover:underline cursor-pointer"
                         >
