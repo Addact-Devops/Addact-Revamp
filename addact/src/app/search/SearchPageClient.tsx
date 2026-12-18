@@ -119,7 +119,6 @@ export default function SearchPageClient({
   const [page, setPage] = useState(initialPage);
   const [esItems, setEsItems] = useState<SearchResultItem[]>([]);
   const [esTotal, setEsTotal] = useState<number>(0);
-  const [allTotal, setAllTotal] = useState<number>(0);
   const [esCounts, setEsCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(false);
 
@@ -155,7 +154,6 @@ export default function SearchPageClient({
           setEsTotal(data.total || 0);
           if (activeTopTab === "all") {
             setEsCounts(data.counts || {});
-            setAllTotal(data.total || 0);
           } else {
             setEsCounts((prev) => (Object.keys(prev).length === 0 ? data.counts || {} : prev));
           }
@@ -174,7 +172,7 @@ export default function SearchPageClient({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query, selectedTypes, page]);
+  }, [query, selectedTypes, page, activeTopTab]);
 
   const tabCounts = useMemo(() => {
     const totalAll = Object.values(esCounts).reduce((a, b) => a + b, 0);
