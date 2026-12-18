@@ -605,8 +605,12 @@ export default function SearchPageClient({
                 {(() => {
                   const normalizedQ = query.trim().toLowerCase();
                   const matchedRule = normalizedQ
-                    ? quickJumpRules.find(
-                        (r) => r.keyword && normalizedQ.includes(r.keyword.trim().toLowerCase())
+                    ? quickJumpRules.find((r) =>
+                        (r.keyword || "")
+                          .split(",")
+                          .map((k) => k.trim().toLowerCase())
+                          .filter(Boolean)
+                          .some((k) => normalizedQ.includes(k))
                       )
                     : undefined;
                   const qj = matchedRule || quickJumpDefault;
