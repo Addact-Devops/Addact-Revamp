@@ -348,7 +348,7 @@ export default function SearchPageClient({
                 type="submit"
                 className="bg-[#3C4CFF] hover:bg-[#3440CB] text-white font-bold text-[13px] md:text-[14px] px-4 md:px-6 py-2 md:py-2.5 rounded-lg transition-colors cursor-pointer shrink-0"
               >
-                {loading ? "Searching..." : "Search"}
+                {loading ? "Searching..." : searchButtonText}
               </button>
             </form>
           </div>
