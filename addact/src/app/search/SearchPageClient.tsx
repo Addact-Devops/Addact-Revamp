@@ -154,6 +154,14 @@ export default function SearchPageClient({
 
           if (activeTopTab === "all" && page === 1 && data.counts) {
             const extraTypes: SearchType[] = [];
+            const servicesCount = SERVICE_TYPES.reduce((s, k) => s + (data.counts[k] || 0), 0);
+            const resourcesCount = RESOURCE_TYPES.reduce((s, k) => s + (data.counts[k] || 0), 0);
+            if (servicesCount > 0 && !newItems.some((i) => SERVICE_TYPES.includes(i.type))) {
+              extraTypes.push("services");
+            }
+            if (resourcesCount > 0 && !newItems.some((i) => RESOURCE_TYPES.includes(i.type))) {
+              extraTypes.push("resources");
+            }
             if ((data.counts["hire-experts"] || 0) > 0 && !newItems.some((i) => i.type === "hire-experts")) {
               extraTypes.push("hire-experts");
             }
@@ -429,7 +437,7 @@ export default function SearchPageClient({
                   },
                   {
                     key: "resources" as SearchType,
-                    title: `Resources & Case Studies (${
+                    title: `Resources (${
                       (esCounts.blogs || 0) +
                       (esCounts["case-studies"] || 0) +
                       (esCounts.webinars || 0) +
