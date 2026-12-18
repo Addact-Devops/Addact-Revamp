@@ -103,6 +103,16 @@ interface SearchPageClientProps {
   pageTitle?: string;
   pageSubtitle?: string;
   searchPlaceholder?: string;
+  searchButtonText?: string;
+  bestMatchLabel?: string;
+  quickJumpLabel?: string;
+  relatedSearchesLabel?: string;
+  noResultsText?: string;
+  matchingServicesLabel?: string;
+  resourcesLabel?: string;
+  hireExpertsLabel?: string;
+  industriesLabel?: string;
+  careersLabel?: string;
   quickJumpDefault?: QuickJumpRule;
   quickJumpRules?: QuickJumpRule[];
 }
@@ -111,6 +121,16 @@ export default function SearchPageClient({
   pageTitle = "Search Results",
   pageSubtitle,
   searchPlaceholder = "Search services, blogs, careers, case studies...",
+  searchButtonText = "Search",
+  bestMatchLabel = "Best Match",
+  quickJumpLabel = "Quick Jump",
+  relatedSearchesLabel = "Related Searches",
+  noResultsText = "No results found",
+  matchingServicesLabel = "Matching Services",
+  resourcesLabel = "Resources",
+  hireExpertsLabel = "Hire Experts",
+  industriesLabel = "Industries",
+  careersLabel = "Careers",
   quickJumpDefault,
   quickJumpRules = [],
 }: SearchPageClientProps) {
@@ -408,7 +428,7 @@ export default function SearchPageClient({
             {bestMatch && activeTopTab === "all" && (
               <div>
                 <p className="text-[12px] font-bold uppercase tracking-wider text-[#94A3B8] mb-3">
-                  Best Match
+                  {bestMatchLabel}
                 </p>
                 <Link
                   href={bestMatch.url}
@@ -433,14 +453,15 @@ export default function SearchPageClient({
             {/* Results Grid */}
             {restItems.length === 0 && !bestMatch ? (
               <div className="text-center py-16 text-[#94A3B8] bg-[#11151E] border border-[#1E2534] rounded-2xl">
-                No results found{query.trim() ? ` for "${query.trim()}"` : ""}.
+                {noResultsText}
+                {query.trim() ? ` for "${query.trim()}"` : ""}.
               </div>
             ) : activeTopTab === "all" ? (
               <div className="space-y-8">
                 {[
                   {
                     key: "services" as SearchType,
-                    title: `Matching Services (${
+                    title: `${matchingServicesLabel} (${
                       (esCounts["ai-services"] || 0) +
                       (esCounts["digital-marketing"] || 0) +
                       (esCounts["development-services"] || 0) +
@@ -452,7 +473,7 @@ export default function SearchPageClient({
                   },
                   {
                     key: "resources" as SearchType,
-                    title: `Resources (${
+                    title: `${resourcesLabel} (${
                       (esCounts.blogs || 0) +
                       (esCounts["case-studies"] || 0) +
                       (esCounts.webinars || 0) +
@@ -465,21 +486,21 @@ export default function SearchPageClient({
                   },
                   {
                     key: "hire-experts" as SearchType,
-                    title: `Hire Experts (${esCounts["hire-experts"] || 0})`,
+                    title: `${hireExpertsLabel} (${esCounts["hire-experts"] || 0})`,
                     viewAllLabel: "View all hire experts →",
                     types: ["hire-experts"],
                     cols: "grid-cols-1",
                   },
                   {
                     key: "industries" as SearchType,
-                    title: `Industries (${esCounts.industries || 0})`,
+                    title: `${industriesLabel} (${esCounts.industries || 0})`,
                     viewAllLabel: "View all industries →",
                     types: ["industries"],
                     cols: "grid-cols-1",
                   },
                   {
                     key: "careers" as SearchType,
-                    title: `Careers (${esCounts.careers || 0})`,
+                    title: `${careersLabel} (${esCounts.careers || 0})`,
                     viewAllLabel: "View all careers →",
                     types: ["careers"],
                     cols: "grid-cols-1",
@@ -599,7 +620,7 @@ export default function SearchPageClient({
           <aside className="lg:col-span-4 space-y-6 lg:self-start lg:sticky lg:top-[265px]">
             <div>
               <p className="text-[12px] font-bold uppercase tracking-wider text-[#94A3B8] mb-3">
-                Quick Jump
+                {quickJumpLabel}
               </p>
               <div className="bg-[#0F131B] border border-[#1E2534] rounded-2xl p-6 space-y-4">
                 {(() => {
@@ -648,7 +669,7 @@ export default function SearchPageClient({
             </div>
 
             <div className="bg-[#0F131B] border border-[#1E2534] rounded-2xl p-6">
-              <h3 className="!text-[15px] font-bold text-[#F1F5F9] mb-3.5">Related Searches</h3>
+              <h3 className="!text-[15px] font-bold text-[#F1F5F9] mb-3.5">{relatedSearchesLabel}</h3>
               <div className="flex flex-wrap gap-2">
                 {useMemo(() => {
                   const seen = new Set<string>();

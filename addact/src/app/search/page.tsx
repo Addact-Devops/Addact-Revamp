@@ -71,6 +71,16 @@ export default async function SearchPage() {
           pageTitle={content?.Title}
           pageSubtitle={content?.Subtitle}
           searchPlaceholder={content?.SearchPlaceholder}
+          searchButtonText={content?.SearchButtonText}
+          bestMatchLabel={content?.BestMatchLabel}
+          quickJumpLabel={content?.QuickJumpLabel}
+          relatedSearchesLabel={content?.RelatedSearchesLabel}
+          noResultsText={content?.NoResultsText}
+          matchingServicesLabel={content?.MatchingServicesLabel}
+          resourcesLabel={content?.ResourcesLabel}
+          hireExpertsLabel={content?.HireExpertsLabel}
+          industriesLabel={content?.IndustriesLabel}
+          careersLabel={content?.CareersLabel}
           quickJumpDefault={content?.quickJumpDefault}
           quickJumpRules={content?.quickJumpRules}
         />

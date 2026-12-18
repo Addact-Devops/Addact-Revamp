@@ -23,6 +23,46 @@
       "type": "string",
       "default": "Search services, blogs, careers, case studies..."
     },
+    "SearchButtonText": {
+      "type": "string",
+      "default": "Search"
+    },
+    "BestMatchLabel": {
+      "type": "string",
+      "default": "Best Match"
+    },
+    "QuickJumpLabel": {
+      "type": "string",
+      "default": "Quick Jump"
+    },
+    "RelatedSearchesLabel": {
+      "type": "string",
+      "default": "Related Searches"
+    },
+    "NoResultsText": {
+      "type": "string",
+      "default": "No results found"
+    },
+    "MatchingServicesLabel": {
+      "type": "string",
+      "default": "Matching Services"
+    },
+    "ResourcesLabel": {
+      "type": "string",
+      "default": "Resources"
+    },
+    "HireExpertsLabel": {
+      "type": "string",
+      "default": "Hire Experts"
+    },
+    "IndustriesLabel": {
+      "type": "string",
+      "default": "Industries"
+    },
+    "CareersLabel": {
+      "type": "string",
+      "default": "Careers"
+    },
     "Slug": {
       "type": "string",
       "default": "/search"
