@@ -266,7 +266,7 @@ export default function SearchPageClient({
 
   return (
     <main className="min-h-screen bg-[#090B10] text-[#F8FAFC] pt-[124px] pb-24">
-      <div className="w-full px-4 md:px-0 max-w-[1600px] mx-auto">
+      <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 max-w-[1600px] mx-auto">
         {/* Sticky Search Bar + Filter Pills + Refine Bar */}
         <div className="md:sticky md:top-0 z-30 bg-[#090B10] pt-2 md:pt-4 pb-2 mb-6">
           <div className="mb-5">
@@ -582,7 +582,7 @@ export default function SearchPageClient({
           </div>
 
           {/* Right Quick Jump Sidebar */}
-          <aside className="lg:col-span-4 space-y-6 lg:self-start lg:sticky lg:top-[235px]">
+          <aside className="lg:col-span-4 space-y-6 lg:self-start lg:sticky lg:top-[265px]">
             <div>
               <p className="text-[12px] font-bold uppercase tracking-wider text-[#94A3B8] mb-3">
                 Quick Jump
