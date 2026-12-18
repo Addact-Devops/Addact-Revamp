@@ -178,7 +178,7 @@ export default function SearchPageClient({
                   try {
                     const ep = new URLSearchParams({
                       q: query.trim(),
-                      type: t,
+                      types: t,
                       page: "1",
                       pageSize: "2",
                     });
