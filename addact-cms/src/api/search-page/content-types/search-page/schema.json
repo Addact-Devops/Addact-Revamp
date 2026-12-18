@@ -63,6 +63,10 @@
       "type": "string",
       "default": "Careers"
     },
+    "HeaderRelatedKeywords": {
+      "type": "string",
+      "default": "Sitecore XM Cloud, Umbraco Migration, Headless CMS, AI Search Setup"
+    },
     "Slug": {
       "type": "string",
       "default": "/search"

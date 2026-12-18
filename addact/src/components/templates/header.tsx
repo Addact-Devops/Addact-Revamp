@@ -366,6 +366,63 @@ const Header = ({
   const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [headerSearchQuery, setHeaderSearchQuery] = useState("");
+  const [headerRelatedTags, setHeaderRelatedTags] = useState<string[]>([
+    "Sitecore XM Cloud",
+    "Umbraco Migration",
+    "Headless CMS",
+    "AI Search Setup",
+  ]);
+  const [headerSuggestions, setHeaderSuggestions] = useState<
+    Array<{ id: string; title: string; category?: string; type: string; url: string }>
+  >([]);
+
+  useEffect(() => {
+    if (!isSearchOpen) return;
+    const strapiUrl =
+      process.env.NEXT_PUBLIC_STRAPI_URL ||
+      process.env.STRAPI_URL ||
+      "http://localhost:1337";
+    fetch(`${strapiUrl}/api/search-page`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        const kw = json?.data?.HeaderRelatedKeywords;
+        if (typeof kw === "string" && kw.trim()) {
+          const parsed = kw
+            .split(",")
+            .map((s: string) => s.trim())
+            .filter(Boolean);
+          if (parsed.length > 0) setHeaderRelatedTags(parsed);
+        }
+      })
+      .catch(() => {});
+  }, [isSearchOpen]);
+
+  useEffect(() => {
+    const q = headerSearchQuery.trim();
+    if (!q) {
+      setHeaderSuggestions([]);
+      return;
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `/api/search?q=${encodeURIComponent(q)}&page=1&pageSize=6`,
+          { signal: controller.signal }
+        );
+        if (res.ok) {
+          const data = await res.json();
+          setHeaderSuggestions(data.items || []);
+        }
+      } catch {
+        // ignore abort
+      }
+    }, 180);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [headerSearchQuery]);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
 
   const [activeMobileItem, setActiveMobileItem] = useState<HeaderMenuItem | null>(null); // Level 1 active
@@ -752,7 +809,7 @@ const Header = ({
             <div className="flex items-center justify-between mt-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs text-[#64748B] font-medium">Related:</span>
-                {["Sitecore XM Cloud", "Umbraco Migration", "Headless CMS", "AI Search Setup"].map((tag) => (
+                {headerRelatedTags.map((tag) => (
                   <button
                     key={tag}
                     type="button"
@@ -763,84 +820,23 @@ const Header = ({
                   </button>
                 ))}
               </div>
-              <button
-                type="button"
-                onClick={() => setIsSearchOpen(false)}
-                className="text-xs text-[#94A3B8] hover:text-white cursor-pointer shrink-0 ml-3"
-              >
-                Close
-              </button>
             </div>
 
-            {headerSearchQuery.trim().length > 0 && (
+            {headerSearchQuery.trim().length > 0 && headerSuggestions.length > 0 && (
               <div className="mt-6 bg-[#141414] border border-[#2E2E2E] rounded-xl overflow-hidden max-h-[340px] overflow-y-auto">
-                {[
-                  { title: "AI Development", category: "AI Services", url: "/ai-services" },
-                  {
-                    title: "Generative AI Solutions",
-                    category: "AI Services",
-                    url: "/ai-services",
-                  },
-                  {
-                    title: "Digital Marketing & Design Services",
-                    category: "Digital Marketing",
-                    url: "/digital-marketing",
-                  },
-                  {
-                    title: "Sitecore XM Cloud Migration",
-                    category: "Development Services",
-                    url: "/development-services",
-                  },
-                  {
-                    title: "QA Testing & Support",
-                    category: "QA Testing",
-                    url: "/qa-testing-support",
-                  },
-                  {
-                    title: "Hire Dedicated Sitecore Developers",
-                    category: "Hire Experts",
-                    url: "/hire-experts",
-                  },
-                  {
-                    title: "Healthcare & Life Sciences",
-                    category: "Industries",
-                    url: "/industries/healthcare",
-                  },
-                  {
-                    title: "Strapi: Know the Pros, Cons, Features & Functionalities",
-                    category: "Blogs",
-                    url: "/blogs/strapi-know-the-pros-cons-features-and-functionalities",
-                  },
-                  {
-                    title: "Enterprise DXP Modernization",
-                    category: "Case Studies",
-                    url: "/portfolio",
-                  },
-                  {
-                    title: "Senior Next.js / React Developer",
-                    category: "Careers",
-                    url: "/careers",
-                  },
-                ]
-                  .filter(
-                    (s) =>
-                      s.title.toLowerCase().includes(headerSearchQuery.trim().toLowerCase()) ||
-                      s.category.toLowerCase().includes(headerSearchQuery.trim().toLowerCase()),
-                  )
-                  .slice(0, 6)
-                  .map((s) => (
-                    <Link
-                      key={s.title}
-                      href={s.url}
-                      onClick={() => setIsSearchOpen(false)}
-                      className="flex items-center justify-between px-4 py-3 border-b border-[#242424] last:border-b-0 hover:bg-[#1E1E1E] transition-colors"
-                    >
-                      <span className="text-sm text-white">{s.title}</span>
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-[#3C4CFF]/20 text-[#7B86FF]">
-                        {s.category}
-                      </span>
-                    </Link>
-                  ))}
+                {headerSuggestions.map((s) => (
+                  <Link
+                    key={s.id}
+                    href={s.url}
+                    onClick={() => setIsSearchOpen(false)}
+                    className="flex items-center justify-between px-4 py-3 border-b border-[#242424] last:border-b-0 hover:bg-[#1E1E1E] transition-colors"
+                  >
+                    <span className="text-sm text-white line-clamp-1 pr-3">{s.title}</span>
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-[#3C4CFF]/20 text-[#7B86FF] shrink-0">
+                      {s.category || s.type}
+                    </span>
+                  </Link>
+                ))}
               </div>
             )}
           </div>
