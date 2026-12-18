@@ -582,7 +582,7 @@ export default function SearchPageClient({
           </div>
 
           {/* Right Quick Jump Sidebar */}
-          <aside className="lg:col-span-4 space-y-6 lg:self-start lg:sticky lg:top-[340px]">
+          <aside className="lg:col-span-4 space-y-6 lg:self-start lg:sticky lg:top-[235px]">
             <div>
               <p className="text-[12px] font-bold uppercase tracking-wider text-[#94A3B8] mb-3">
                 Quick Jump
