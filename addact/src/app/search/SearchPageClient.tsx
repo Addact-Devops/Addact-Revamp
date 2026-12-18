@@ -149,8 +149,52 @@ export default function SearchPageClient({
         });
         if (res.ok) {
           const data = await res.json();
-          const newItems = data.items || [];
-          setEsItems((prev) => (page === 1 ? newItems : [...prev, ...newItems]));
+          const newItems: SearchResultItem[] = data.items || [];
+          let combinedItems = newItems;
+
+          if (activeTopTab === "all" && page === 1 && data.counts) {
+            const extraTypes: SearchType[] = [];
+            if ((data.counts["hire-experts"] || 0) > 0 && !newItems.some((i) => i.type === "hire-experts")) {
+              extraTypes.push("hire-experts");
+            }
+            if ((data.counts.industries || 0) > 0 && !newItems.some((i) => i.type === "industries")) {
+              extraTypes.push("industries");
+            }
+            if ((data.counts.careers || 0) > 0 && !newItems.some((i) => i.type === "careers")) {
+              extraTypes.push("careers");
+            }
+            if (extraTypes.length > 0) {
+              const extraResults = await Promise.all(
+                extraTypes.map(async (t) => {
+                  try {
+                    const ep = new URLSearchParams({
+                      q: query.trim(),
+                      type: t,
+                      page: "1",
+                      pageSize: "2",
+                    });
+                    const r = await fetch(`/api/search?${ep.toString()}`, { signal: controller.signal });
+                    if (!r.ok) return [];
+                    const d = await r.json();
+                    return (d.items || []) as SearchResultItem[];
+                  } catch {
+                    return [];
+                  }
+                })
+              );
+              const existingIds = new Set(newItems.map((i) => i.id));
+              for (const arr of extraResults) {
+                for (const item of arr) {
+                  if (!existingIds.has(item.id)) {
+                    existingIds.add(item.id);
+                    combinedItems.push(item);
+                  }
+                }
+              }
+            }
+          }
+
+          setEsItems((prev) => (page === 1 ? combinedItems : [...prev, ...combinedItems]));
           setEsTotal(data.total || 0);
           if (activeTopTab === "all") {
             setEsCounts(data.counts || {});
@@ -401,21 +445,21 @@ export default function SearchPageClient({
                     title: `Hire Experts (${esCounts["hire-experts"] || 0})`,
                     viewAllLabel: "View all hire experts →",
                     types: ["hire-experts"],
-                    cols: "grid-cols-1 md:grid-cols-2",
+                    cols: "grid-cols-1",
                   },
                   {
                     key: "industries" as SearchType,
                     title: `Industries (${esCounts.industries || 0})`,
                     viewAllLabel: "View all industries →",
                     types: ["industries"],
-                    cols: "grid-cols-1 md:grid-cols-2",
+                    cols: "grid-cols-1",
                   },
                   {
                     key: "careers" as SearchType,
                     title: `Careers (${esCounts.careers || 0})`,
                     viewAllLabel: "View all careers →",
                     types: ["careers"],
-                    cols: "grid-cols-1 md:grid-cols-2",
+                    cols: "grid-cols-1",
                   },
                 ].map((group) => {
                   const groupItems = restItems.filter((item) => group.types.includes(item.type));
@@ -509,7 +553,7 @@ export default function SearchPageClient({
             )}
 
             {/* Load More Button */}
-            {remaining > 0 && (
+            {activeTopTab !== "all" && remaining > 0 && (
               <div className="flex justify-center pt-6">
                 <button
                   type="button"
@@ -568,12 +612,10 @@ export default function SearchPageClient({
                       .replace(/\s*-\s*Addact.*$/i, "")
                       .trim();
                     if (!cleanTitle) continue;
-                    const shortTerm =
-                      cleanTitle.length > 32 ? cleanTitle.split(/\s+/).slice(0, 3).join(" ") : cleanTitle;
-                    const key = shortTerm.toLowerCase();
+                    const key = cleanTitle.toLowerCase();
                     if (key && key !== normalizedQuery && !seen.has(key)) {
                       seen.add(key);
-                      dynamicTerms.push(shortTerm);
+                      dynamicTerms.push(cleanTitle);
                     }
                     if (dynamicTerms.length >= 6) break;
                   }
@@ -587,7 +629,7 @@ export default function SearchPageClient({
                       setQuery(term);
                       setPage(1);
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-[#171E2C] hover:bg-[#1E2738] text-[#CBD5E1] text-[13px] transition-colors cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-[#171E2C] hover:bg-[#1E2738] text-[#CBD5E1] text-[13px] text-left transition-colors cursor-pointer"
                   >
                     {term}
                   </button>
