@@ -1,0 +1,32 @@
+{
+  "collectionName": "components_shared_quick_jump_rules",
+  "info": {
+    "displayName": "QuickJumpRule",
+    "icon": "link"
+  },
+  "options": {},
+  "attributes": {
+    "keyword": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "description": {
+      "type": "text"
+    },
+    "primaryCtaText": {
+      "type": "string"
+    },
+    "primaryCtaLink": {
+      "type": "string"
+    },
+    "secondaryCtaText": {
+      "type": "string"
+    },
+    "secondaryCtaLink": {
+      "type": "string"
+    }
+  }
+}

@@ -31,6 +31,16 @@
       "type": "component",
       "component": "shared.seo",
       "repeatable": false
+    },
+    "quickJumpDefault": {
+      "type": "component",
+      "component": "shared.quick-jump-rule",
+      "repeatable": false
+    },
+    "quickJumpRules": {
+      "type": "component",
+      "component": "shared.quick-jump-rule",
+      "repeatable": true
     }
   }
 }

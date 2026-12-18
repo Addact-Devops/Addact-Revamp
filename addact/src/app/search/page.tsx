@@ -9,9 +9,12 @@ async function getSearchPageContent() {
     process.env.STRAPI_URL ||
     "http://localhost:1337";
   try {
-    const res = await fetch(`${strapiUrl}/api/search-page?populate[SEO][populate]=ogImage`, {
-      next: { revalidate: 60 },
-    });
+    const res = await fetch(
+      `${strapiUrl}/api/search-page?populate[SEO][populate]=ogImage&populate[quickJumpDefault]=*&populate[quickJumpRules]=*`,
+      {
+        next: { revalidate: 60 },
+      }
+    );
     if (!res.ok) return {};
     const json = await res.json();
     return json?.data || {};
@@ -68,6 +71,8 @@ export default async function SearchPage() {
           pageTitle={content?.Title}
           pageSubtitle={content?.Subtitle}
           searchPlaceholder={content?.SearchPlaceholder}
+          quickJumpDefault={content?.quickJumpDefault}
+          quickJumpRules={content?.quickJumpRules}
         />
       </Suspense>
     </>

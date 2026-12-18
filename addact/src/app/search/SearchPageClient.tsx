@@ -89,16 +89,30 @@ const BADGE_STYLES: Record<string, { bg: string; text: string }> = {
 
 const PAGE_SIZE = 10;
 
+interface QuickJumpRule {
+  keyword?: string;
+  title?: string;
+  description?: string;
+  primaryCtaText?: string;
+  primaryCtaLink?: string;
+  secondaryCtaText?: string;
+  secondaryCtaLink?: string;
+}
+
 interface SearchPageClientProps {
   pageTitle?: string;
   pageSubtitle?: string;
   searchPlaceholder?: string;
+  quickJumpDefault?: QuickJumpRule;
+  quickJumpRules?: QuickJumpRule[];
 }
 
 export default function SearchPageClient({
   pageTitle = "Search Results",
   pageSubtitle,
   searchPlaceholder = "Search services, blogs, careers, case studies...",
+  quickJumpDefault,
+  quickJumpRules = [],
 }: SearchPageClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -266,7 +280,7 @@ export default function SearchPageClient({
 
   return (
     <main className="min-h-screen bg-[#090B10] text-[#F8FAFC] pt-[124px] pb-24">
-      <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 max-w-[1600px] mx-auto">
+      <div className="container-main">
         {/* Sticky Search Bar + Filter Pills + Refine Bar */}
         <div className="md:sticky md:top-0 z-30 bg-[#090B10] pt-2 md:pt-4 pb-2 mb-6">
           <div className="mb-5">
@@ -588,25 +602,44 @@ export default function SearchPageClient({
                 Quick Jump
               </p>
               <div className="bg-[#0F131B] border border-[#1E2534] rounded-2xl p-6 space-y-4">
-                <h3 className="!text-[16px] font-bold text-[#F1F5F9]">Need a Digital Partner?</h3>
-                <p className="text-[14px] text-[#94A3B8] leading-relaxed">
-                  Talk directly with our certified architects for audits, migrations, or dedicated
-                  hiring.
-                </p>
-                <div className="flex flex-col gap-2.5 pt-1">
-                  <Link
-                    href="/contact-us"
-                    className="w-full text-center bg-[#3C4CFF] hover:bg-[#3440CB] text-white font-bold text-[14px] py-3 rounded-xl transition-colors"
-                  >
-                    Book a Free Consultation
-                  </Link>
-                  <Link
-                    href="/hire-experts"
-                    className="w-full text-center bg-[#171E2C] border border-[#283349] hover:border-[#3C4CFF] text-[#CBD5E1] font-medium text-[14px] py-3 rounded-xl transition-colors"
-                  >
-                    Hire Dedicated Developers
-                  </Link>
-                </div>
+                {(() => {
+                  const normalizedQ = query.trim().toLowerCase();
+                  const matchedRule = normalizedQ
+                    ? quickJumpRules.find(
+                        (r) => r.keyword && normalizedQ.includes(r.keyword.trim().toLowerCase())
+                      )
+                    : undefined;
+                  const qj = matchedRule || quickJumpDefault;
+                  const qjTitle = qj?.title || "Need a Digital Partner?";
+                  const qjDesc =
+                    qj?.description ||
+                    "Talk directly with our certified architects for audits, migrations, or dedicated hiring.";
+                  const primaryText = qj?.primaryCtaText || "Book a Free Consultation";
+                  const primaryLink = qj?.primaryCtaLink || "/contact-us";
+                  const secondaryText = qj?.secondaryCtaText || "Hire Dedicated Developers";
+                  const secondaryLink = qj?.secondaryCtaLink || "/hire-experts";
+
+                  return (
+                    <>
+                      <h3 className="!text-[16px] font-bold text-[#F1F5F9]">{qjTitle}</h3>
+                      <p className="text-[14px] text-[#94A3B8] leading-relaxed">{qjDesc}</p>
+                      <div className="flex flex-col gap-2.5 pt-1">
+                        <Link
+                          href={primaryLink}
+                          className="w-full text-center bg-[#3C4CFF] hover:bg-[#3440CB] text-white font-bold text-[14px] py-3 rounded-xl transition-colors"
+                        >
+                          {primaryText}
+                        </Link>
+                        <Link
+                          href={secondaryLink}
+                          className="w-full text-center bg-[#171E2C] border border-[#283349] hover:border-[#3C4CFF] text-[#CBD5E1] font-medium text-[14px] py-3 rounded-xl transition-colors"
+                        >
+                          {secondaryText}
+                        </Link>
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
             </div>
 
