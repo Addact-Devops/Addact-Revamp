@@ -716,8 +716,9 @@ const Header = ({
               onSubmit={(e) => {
                 e.preventDefault();
                 const q = headerSearchQuery.trim();
+                if (!q) return;
                 setIsSearchOpen(false);
-                window.location.href = q ? `/search?q=${encodeURIComponent(q)}` : "/search";
+                window.location.href = `/search?q=${encodeURIComponent(q)}`;
               }}
               className="relative flex items-center bg-[#12161F] border border-[#242B3B] focus-within:border-[#3C4CFF] rounded-xl px-4 transition-colors"
             >

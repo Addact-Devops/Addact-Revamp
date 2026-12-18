@@ -74,12 +74,7 @@ const REFINE_SERVICES: { key: LeafSearchType; label: string }[] = [
   { key: "qa-testing", label: "QA Testing & Support" },
 ];
 
-const RELATED_SEARCHES = [
-  "Sitecore XM Cloud",
-  "Umbraco Migration",
-  "Headless CMS",
-  "AI Search Setup",
-];
+
 
 const BADGE_STYLES: Record<string, { bg: string; text: string }> = {
   "case-studies": { bg: "bg-[#2E200B]", text: "text-[#FCD34D]" },
@@ -214,7 +209,7 @@ export default function SearchPageClient({
 
   return (
     <main className="min-h-screen bg-[#090B10] text-[#F8FAFC] pt-[124px] pb-24">
-      <div className="w-full px-4 md:px-10 lg:px-16 max-w-[1600px] mx-auto">
+      <div className="w-full max-w-[1600px] mx-auto">
         {/* Sticky Search Bar + Filter Pills + Refine Bar */}
         <div className="md:sticky md:top-0 z-30 bg-[#090B10] pt-2 md:pt-4 pb-2 mb-6">
           <div className="mb-5">
@@ -369,10 +364,102 @@ export default function SearchPageClient({
               <div className="text-center py-16 text-[#94A3B8] bg-[#11151E] border border-[#1E2534] rounded-2xl">
                 No results found{query.trim() ? ` for "${query.trim()}"` : ""}.
               </div>
+            ) : activeTopTab === "all" ? (
+              <div className="space-y-8">
+                {[
+                  {
+                    key: "services" as SearchType,
+                    title: `Matching Services (${esCounts.services || 0})`,
+                    viewAllLabel: "View all services →",
+                    types: ["services", "ai-services", "digital-marketing-design", "development-services", "qa-testing-support"],
+                    cols: "grid-cols-1 md:grid-cols-2",
+                  },
+                  {
+                    key: "resources" as SearchType,
+                    title: `Resources & Case Studies (${esCounts.resources || 0})`,
+                    viewAllLabel: "View all resources →",
+                    types: ["resources", "blogs", "case-studies", "webinars", "press-releases", "events"],
+                    cols: "grid-cols-1",
+                  },
+                  {
+                    key: "hire-experts" as SearchType,
+                    title: `Hire Experts (${esCounts["hire-experts"] || 0})`,
+                    viewAllLabel: "View all hire experts →",
+                    types: ["hire-experts"],
+                    cols: "grid-cols-1 md:grid-cols-2",
+                  },
+                  {
+                    key: "industries" as SearchType,
+                    title: `Industries (${esCounts.industries || 0})`,
+                    viewAllLabel: "View all industries →",
+                    types: ["industries"],
+                    cols: "grid-cols-1 md:grid-cols-2",
+                  },
+                  {
+                    key: "careers" as SearchType,
+                    title: `Careers (${esCounts.careers || 0})`,
+                    viewAllLabel: "View all careers →",
+                    types: ["careers"],
+                    cols: "grid-cols-1 md:grid-cols-2",
+                  },
+                ].map((group) => {
+                  const groupItems = restItems.filter((item) => group.types.includes(item.type));
+                  if (groupItems.length === 0) return null;
+                  const visibleGroupItems = groupItems.slice(0, Math.max(2, Math.min(groupItems.length, 4)));
+                  return (
+                    <div key={group.key}>
+                      <div className="flex items-center justify-between mb-3">
+                        <p className="text-[12px] font-bold uppercase tracking-wider text-[#94A3B8]">
+                          {group.title}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveTopTab(group.key);
+                            setPage(1);
+                          }}
+                          className="text-[13px] text-[#60A5FA] hover:underline cursor-pointer"
+                        >
+                          {group.viewAllLabel}
+                        </button>
+                      </div>
+                      <div className={`grid ${group.cols} gap-4`}>
+                        {visibleGroupItems.map((item) => {
+                          const badge = BADGE_STYLES[item.type] || {
+                            bg: "bg-[#1E2534]",
+                            text: "text-[#A5B4FC]",
+                          };
+                          return (
+                            <Link
+                              key={item.id}
+                              href={item.url}
+                              className="flex flex-col justify-between bg-[#11151E] border border-[#1E2534] hover:border-[#3C4CFF] rounded-2xl p-5 transition-colors cursor-pointer"
+                            >
+                              <div>
+                                <span
+                                  className={`inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded ${badge.bg} ${badge.text} mb-3`}
+                                >
+                                  {item.category || item.type}
+                                </span>
+                                <h3 className="!text-[17px] !leading-[1.35] font-bold text-[#F8FAFC] mb-2">
+                                  {item.title}
+                                </h3>
+                                <p className="text-[14px] text-[#94A3B8] line-clamp-2 leading-relaxed">
+                                  {item.summary}
+                                </p>
+                              </div>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             ) : (
               <div>
                 <p className="text-[12px] font-bold uppercase tracking-wider text-[#94A3B8] mb-3">
-                  {activeTopTab === "all" ? `More Results (${esTotal})` : `Results (${esTotal})`}
+                  Results ({esTotal})
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {restItems.map((item) => {
@@ -424,7 +511,7 @@ export default function SearchPageClient({
           </div>
 
           {/* Right Quick Jump Sidebar */}
-          <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-6">
+          <aside className="lg:col-span-4 space-y-6 lg:self-start lg:sticky lg:top-[340px]">
             <div>
               <p className="text-[12px] font-bold uppercase tracking-wider text-[#94A3B8] mb-3">
                 Quick Jump
@@ -455,7 +542,29 @@ export default function SearchPageClient({
             <div className="bg-[#0F131B] border border-[#1E2534] rounded-2xl p-6">
               <h3 className="!text-[15px] font-bold text-[#F1F5F9] mb-3.5">Related Searches</h3>
               <div className="flex flex-wrap gap-2">
-                {RELATED_SEARCHES.map((term) => (
+                {useMemo(() => {
+                  const seen = new Set<string>();
+                  const normalizedQuery = query.trim().toLowerCase();
+                  const dynamicTerms: string[] = [];
+
+                  for (const item of restItems) {
+                    const cleanTitle = (item.title || "")
+                      .replace(/\s*\|\s*Addact.*$/i, "")
+                      .replace(/\s*-\s*Addact.*$/i, "")
+                      .trim();
+                    if (!cleanTitle) continue;
+                    const shortTerm =
+                      cleanTitle.length > 32 ? cleanTitle.split(/\s+/).slice(0, 3).join(" ") : cleanTitle;
+                    const key = shortTerm.toLowerCase();
+                    if (key && key !== normalizedQuery && !seen.has(key)) {
+                      seen.add(key);
+                      dynamicTerms.push(shortTerm);
+                    }
+                    if (dynamicTerms.length >= 6) break;
+                  }
+
+                  return dynamicTerms;
+                }, [restItems, query]).map((term) => (
                   <button
                     key={term}
                     type="button"
