@@ -153,14 +153,14 @@ export default function SearchPageClient({
           const combinedItems = [...newItems];
 
           if (activeTopTab === "all" && page === 1 && data.counts) {
-            const extraTypes: SearchType[] = [];
+            const extraTypes: string[] = [];
             const servicesCount = SERVICE_TYPES.reduce((s, k) => s + (data.counts[k] || 0), 0);
             const resourcesCount = RESOURCE_TYPES.reduce((s, k) => s + (data.counts[k] || 0), 0);
             if (servicesCount > 0 && !newItems.some((i) => SERVICE_TYPES.includes(i.type))) {
-              extraTypes.push("services");
+              extraTypes.push(SERVICE_TYPES.join(","));
             }
             if (resourcesCount > 0 && !newItems.some((i) => RESOURCE_TYPES.includes(i.type))) {
-              extraTypes.push("resources");
+              extraTypes.push(RESOURCE_TYPES.join(","));
             }
             if ((data.counts["hire-experts"] || 0) > 0 && !newItems.some((i) => i.type === "hire-experts")) {
               extraTypes.push("hire-experts");
