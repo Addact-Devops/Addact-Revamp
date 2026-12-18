@@ -166,6 +166,11 @@ export default function SearchPageClient({
   }, [query, selectedTypes, page, router]);
 
   useEffect(() => {
+    const trimmedQ = query.trim();
+    if (trimmedQ.length > 0 && trimmedQ.length < 3) {
+      return;
+    }
+
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       setLoading(true);

@@ -372,6 +372,11 @@ const Header = ({
     "Headless CMS",
     "AI Search Setup",
   ]);
+  const [headerSearchTitle, setHeaderSearchTitle] = useState("What can we help you find?");
+  const [headerSearchPlaceholder, setHeaderSearchPlaceholder] = useState(
+    "Search services, blogs, case studies, careers..."
+  );
+  const [headerSearchButtonText, setHeaderSearchButtonText] = useState("Search");
   const [headerSuggestions, setHeaderSuggestions] = useState<
     Array<{ id: string; title: string; category?: string; type: string; url: string }>
   >([]);
@@ -381,7 +386,18 @@ const Header = ({
     fetch("/api/search-page", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((json) => {
-        const kw = json?.data?.HeaderRelatedKeywords;
+        const d = json?.data;
+        if (!d) return;
+        if (typeof d.Title === "string" && d.Title.trim()) {
+          setHeaderSearchTitle(d.Title.trim());
+        }
+        if (typeof d.SearchPlaceholder === "string" && d.SearchPlaceholder.trim()) {
+          setHeaderSearchPlaceholder(d.SearchPlaceholder.trim());
+        }
+        if (typeof d.SearchButtonText === "string" && d.SearchButtonText.trim()) {
+          setHeaderSearchButtonText(d.SearchButtonText.trim());
+        }
+        const kw = d.HeaderRelatedKeywords;
         if (typeof kw === "string" && kw.trim()) {
           const parsed = kw
             .split(",")
@@ -395,7 +411,7 @@ const Header = ({
 
   useEffect(() => {
     const q = headerSearchQuery.trim();
-    if (!q) {
+    if (q.length < 3) {
       setHeaderSuggestions([]);
       return;
     }
@@ -762,7 +778,7 @@ const Header = ({
         <div className="fixed inset-x-0 top-[72px] lg:top-[104px] z-[130] bg-[#090B10]/98 backdrop-blur-md text-[#F8FAFC] flex flex-col items-center py-8 px-4 border-b border-[#1E2534] shadow-2xl shadow-black/80 max-h-[80vh] overflow-y-auto">
           <div className="w-full max-w-3xl relative z-10">
             <h2 className="!text-[24px] md:!text-[30px] !leading-[1.2] font-bold text-center mb-6 text-[#F8FAFC]">
-              What can we help you find?
+              {headerSearchTitle}
             </h2>
 
             <form
@@ -781,7 +797,7 @@ const Header = ({
                 autoFocus
                 value={headerSearchQuery}
                 onChange={(e) => setHeaderSearchQuery(e.target.value)}
-                placeholder="Search services, blogs, case studies, careers..."
+                placeholder={headerSearchPlaceholder}
                 className="w-full bg-transparent py-3.5 px-3 text-[#F8FAFC] placeholder-[#64748B] text-[16px] outline-none"
               />
               {headerSearchQuery && (
@@ -798,7 +814,7 @@ const Header = ({
                 aria-label="Submit search"
                 className="ml-1 bg-[#3C4CFF] hover:bg-[#3440CB] text-white text-sm font-bold px-5 py-2 rounded-lg transition-colors cursor-pointer shrink-0"
               >
-                Search
+                {headerSearchButtonText}
               </button>
             </form>
 
@@ -818,7 +834,7 @@ const Header = ({
               </div>
             </div>
 
-            {headerSearchQuery.trim().length > 0 && headerSuggestions.length > 0 && (
+            {headerSearchQuery.trim().length >= 3 && headerSuggestions.length > 0 && (
               <div className="mt-6 bg-[#141414] border border-[#2E2E2E] rounded-xl overflow-hidden max-h-[340px] overflow-y-auto">
                 {headerSuggestions.map((s) => (
                   <Link
