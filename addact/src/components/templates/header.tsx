@@ -378,11 +378,7 @@ const Header = ({
 
   useEffect(() => {
     if (!isSearchOpen) return;
-    const strapiUrl =
-      process.env.NEXT_PUBLIC_STRAPI_URL ||
-      process.env.STRAPI_URL ||
-      "http://localhost:1337";
-    fetch(`${strapiUrl}/api/search-page`)
+    fetch("/api/search-page", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((json) => {
         const kw = json?.data?.HeaderRelatedKeywords;
