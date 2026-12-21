@@ -4,6 +4,8 @@ import { fetchSinglePage } from "@/utils/fetchSinglePage";
 import BlogListContent from "./BlogListContent";
 import { Suspense } from "react";
 import StructuredDataScript from "@/components/atom/StructuredDataScript";
+import { gql } from "graphql-request";
+import client from "@/graphql/client";
 
 export async function generateMetadata(): Promise<Metadata> {
   return generatePageMetadata("blogs");
@@ -12,6 +14,40 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function BlogListPage() {
   const seoData = await fetchSinglePage("blogs");
   const structuredData = seoData?.SEO?.structuredData || null;
+
+  let bannerData: Record<string, unknown> = {};
+  try {
+    const gqlRes = await client.request<{
+      blogs?: {
+        blogBanner?: {
+          Banner?: Array<{
+            BannerTitle?: string;
+            BannerDescription?: string;
+            BannerImage?: { url?: string };
+          }>;
+        };
+      };
+    }>(gql`
+      query {
+        blogs {
+          blogBanner {
+            Banner {
+              ... on ComponentBannerBanner {
+                BannerImage {
+                  url
+                }
+              }
+            }
+          }
+        }
+      }
+    `);
+    bannerData = gqlRes?.blogs || {};
+  } catch {
+    bannerData = {};
+  }
+
+  const mergedData = { ...bannerData, ...seoData };
 
   return (
     <>
@@ -29,7 +65,7 @@ export default async function BlogListPage() {
           </div>
         }
       >
-        <BlogListContent data={seoData} />
+        <BlogListContent data={mergedData} />
       </Suspense>
     </>
   );
