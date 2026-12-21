@@ -606,6 +606,60 @@ export default {
   },
 
   async bootstrap({ strapi }: { strapi: Core.Strapi }) {
+    // Sync existing blogs to Elasticsearch on startup (non-blocking)
+    (async () => {
+      try {
+        const esUrl = process.env.ELASTICSEARCH_URL || 'http://localhost:9200';
+        const esIndex = process.env.ELASTICSEARCH_BLOG_INDEX || 'blogs';
+
+        const blogs = await (strapi.documents('api::addact-blog.addact-blog' as any) as any).findMany({
+          status: 'published',
+          populate: {
+            BlogBanner: { populate: '*' },
+            blog_category: { populate: '*' },
+            author: { populate: '*' },
+          },
+          limit: 500,
+        });
+
+        if (Array.isArray(blogs) && blogs.length > 0) {
+          const bulkBody = blogs
+            .flatMap((blog: any) => {
+              const banner = Array.isArray(blog.BlogBanner) ? blog.BlogBanner[0] : {};
+              return [
+                JSON.stringify({ index: { _index: esIndex, _id: blog.documentId || String(blog.id) } }),
+                JSON.stringify({
+                  slug: blog.Slug || '',
+                  title: banner?.BannerTitle || '',
+                  summary: banner?.BannerDescription || '',
+                  imageUrl: banner?.BannerImage?.url || '',
+                  category:
+                    blog.blog_category?.Category?.CategoryTitle ||
+                    blog.blog_category?.ReferenceTitle ||
+                    '',
+                  authorName:
+                    blog.author?.Author?.AuthorName ||
+                    banner?.author?.Author?.AuthorName ||
+                    '',
+                  PublishDate: banner?.PublishDate || blog.PublishDate || null,
+                  publishedAt: blog.publishedAt || null,
+                }),
+              ];
+            })
+            .join('\n') + '\n';
+
+          await fetch(`${esUrl}/_bulk`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-ndjson' },
+            body: bulkBody,
+          });
+          strapi.log.info(`[Elasticsearch] Synced ${blogs.length} published blogs to '${esIndex}'.`);
+        }
+      } catch (err) {
+        strapi.log.warn('[Elasticsearch] Startup blog sync skipped:', err instanceof Error ? err.message : String(err));
+      }
+    })();
+
     const auditService = strapi.service('api::audit-log.audit-log' as any) as any;
 
     // Ensure test admin user exists for local testing (fail-safe)

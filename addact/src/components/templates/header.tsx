@@ -6,7 +6,7 @@ import type {
   HeaderMenuItem,
   HeaderSubLayer,
 } from "@/graphql/queries/addact-header";
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Menu, X } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Menu, Search, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -364,6 +364,81 @@ const Header = ({
 }: HeaderProps) => {
   const pathname = usePathname();
   const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [headerSearchQuery, setHeaderSearchQuery] = useState("");
+  const [headerRelatedTags, setHeaderRelatedTags] = useState<string[]>([
+    "Sitecore XM Cloud",
+    "Umbraco Migration",
+    "Headless CMS",
+    "AI Search Setup",
+  ]);
+  const [headerSearchTitle, setHeaderSearchTitle] = useState("What can we help you find?");
+  const [headerSearchPlaceholder, setHeaderSearchPlaceholder] = useState(
+    "Search services, blogs, case studies, careers..."
+  );
+  const [headerSearchButtonText, setHeaderSearchButtonText] = useState("Search");
+  const [headerRelatedLabel, setHeaderRelatedLabel] = useState("Related");
+  const [headerSuggestions, setHeaderSuggestions] = useState<
+    Array<{ id: string; title: string; category?: string; type: string; url: string }>
+  >([]);
+
+  useEffect(() => {
+    if (!isSearchOpen) return;
+    fetch("/api/search-page", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        const d = json?.data;
+        if (!d) return;
+        if (typeof d.Title === "string" && d.Title.trim()) {
+          setHeaderSearchTitle(d.Title.trim());
+        }
+        if (typeof d.SearchPlaceholder === "string" && d.SearchPlaceholder.trim()) {
+          setHeaderSearchPlaceholder(d.SearchPlaceholder.trim());
+        }
+        if (typeof d.SearchButtonText === "string" && d.SearchButtonText.trim()) {
+          setHeaderSearchButtonText(d.SearchButtonText.trim());
+        }
+        if (typeof d.RelatedSearchesLabel === "string" && d.RelatedSearchesLabel.trim()) {
+          setHeaderRelatedLabel(d.RelatedSearchesLabel.trim());
+        }
+        const kw = d.HeaderRelatedKeywords;
+        if (typeof kw === "string" && kw.trim()) {
+          const parsed = kw
+            .split(",")
+            .map((s: string) => s.trim())
+            .filter(Boolean);
+          if (parsed.length > 0) setHeaderRelatedTags(parsed);
+        }
+      })
+      .catch(() => {});
+  }, [isSearchOpen]);
+
+  useEffect(() => {
+    const q = headerSearchQuery.trim();
+    if (q.length < 3) {
+      setHeaderSuggestions([]);
+      return;
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `/api/search?q=${encodeURIComponent(q)}&page=1&pageSize=6`,
+          { signal: controller.signal }
+        );
+        if (res.ok) {
+          const data = await res.json();
+          setHeaderSuggestions(data.items || []);
+        }
+      } catch {
+        // ignore abort
+      }
+    }, 180);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [headerSearchQuery]);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
 
   const [activeMobileItem, setActiveMobileItem] = useState<HeaderMenuItem | null>(null); // Level 1 active
@@ -460,7 +535,7 @@ const Header = ({
 
   const hasTitle = Boolean(headerData?.announcementText?.Title?.trim());
   const hasLink = Boolean(
-    headerData?.announcementLink?.href?.trim() && headerData?.announcementLink?.label?.trim()
+    headerData?.announcementLink?.href?.trim() && headerData?.announcementLink?.label?.trim(),
   );
   const isBannerActuallyVisible = showBanner && (hasTitle || hasLink);
 
@@ -508,6 +583,30 @@ const Header = ({
   ${transparentHeader && scrolled ? "bg-transparent border-transparent" : "bg-[#0F0F0F] border-b border-b-[#2e2e2e]"}
   ${headerHidden && !isMobileMenuOpen ? "-translate-y-full" : ""}`}
     >
+      {/* Festival Topbar */}
+      {(headerData as { festivalBanner?: { bannerText?: string; bannerLink?: string; primaryColor?: string } })?.festivalBanner?.bannerText && (
+        <div
+          className="w-full text-center py-2 px-4 text-xs md:text-sm font-semibold tracking-wide text-white border-b border-white/15 shadow-sm"
+          style={{
+            background: `linear-gradient(90deg, ${(headerData as { festivalBanner?: { primaryColor?: string } })?.festivalBanner?.primaryColor || "#3C4CFF"} 0%, #0F172A 50%, ${(headerData as { festivalBanner?: { primaryColor?: string } })?.festivalBanner?.primaryColor || "#3C4CFF"} 100%)`,
+          }}
+        >
+          {(headerData as { festivalBanner?: { bannerLink?: string; bannerText?: string } })?.festivalBanner?.bannerLink ? (
+            <Link
+              href={(headerData as { festivalBanner?: { bannerLink?: string } })!.festivalBanner!.bannerLink!}
+              className="hover:underline inline-flex items-center gap-2"
+            >
+              <span>{(headerData as { festivalBanner?: { bannerText?: string } })!.festivalBanner!.bannerText}</span>
+              <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/15 border border-white/25">
+                Explore →
+              </span>
+            </Link>
+          ) : (
+            <span>{(headerData as { festivalBanner?: { bannerText?: string } })!.festivalBanner!.bannerText}</span>
+          )}
+        </div>
+      )}
+
       {/* Banner */}
       {isBannerActuallyVisible && (
         <div
@@ -517,22 +616,26 @@ const Header = ({
             <span className="text-[14px] 2xl:text-[18px]">
               {headerData?.announcementText?.Title}
             </span>
-            {headerData?.announcementLink?.href && headerData?.announcementLink?.label && (() => {
-              const annLink = headerData.announcementLink;
-              const linkTarget = annLink.isExternal ? "_blank" : (annLink.target?.replace(/^_?/, "_") || "_self");
+            {headerData?.announcementLink?.href &&
+              headerData?.announcementLink?.label &&
+              (() => {
+                const annLink = headerData.announcementLink;
+                const linkTarget = annLink.isExternal
+                  ? "_blank"
+                  : annLink.target?.replace(/^_?/, "_") || "_self";
 
-              return (
-                <Link
-                  href={annLink.href ?? "#"}
-                  target={linkTarget}
-                  rel={linkTarget === "_blank" ? "noopener noreferrer" : undefined}
-                  aria-label={annLink.label}
-                  className="ml-6 hover:bg-white text-white px-3 rounded-[8px] border border-white font-semibold hover:text-[#3c4cff] text-[14px] h-10 flex items-center shrink-0"
-                >
-                  {annLink.label}
-                </Link>
-              );
-            })()}
+                return (
+                  <Link
+                    href={annLink.href ?? "#"}
+                    target={linkTarget}
+                    rel={linkTarget === "_blank" ? "noopener noreferrer" : undefined}
+                    aria-label={annLink.label}
+                    className="ml-6 hover:bg-white text-white px-3 rounded-[8px] border border-white font-semibold hover:text-[#3c4cff] text-[14px] h-10 flex items-center shrink-0"
+                  >
+                    {annLink.label}
+                  </Link>
+                );
+              })()}
           </div>
         </div>
       )}
@@ -628,6 +731,15 @@ const Header = ({
             );
           })}
 
+          <button
+            type="button"
+            onClick={() => setIsSearchOpen((prev) => !prev)}
+            aria-label="Search site"
+            className="ml-4 p-2.5 rounded-[8px] border border-[#2E2E2E] text-white hover:text-[#3C4CFF] hover:border-[#3C4CFF] transition-colors flex items-center justify-center cursor-pointer"
+          >
+            {isSearchOpen ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
+          </button>
+
           <Link
             href={contactHref}
             target={contactIsExternal ? "_blank" : "_self"}
@@ -650,6 +762,14 @@ const Header = ({
 
         {/* Mobile buttons */}
         <div className="lg:hidden flex items-center space-x-3">
+          <button
+            type="button"
+            onClick={() => setIsSearchOpen((prev) => !prev)}
+            aria-label="Search site"
+            className="p-2 rounded-[6px] border border-[#2E2E2E] text-white hover:text-[#3C4CFF] flex items-center justify-center"
+          >
+            {isSearchOpen ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
+          </button>
           <Link
             href={contactHref}
             target={contactIsExternal ? "_blank" : "_self"}
@@ -680,6 +800,88 @@ const Header = ({
           </button>
         </div>
       </div>
+
+      {/* Header Search Overlay */}
+      {isSearchOpen && (
+        <div className="fixed inset-x-0 top-[72px] lg:top-[104px] z-[130] bg-[#090B10]/98 backdrop-blur-md text-[#F8FAFC] flex flex-col items-center py-8 px-4 border-b border-[#1E2534] shadow-2xl shadow-black/80 max-h-[80vh] overflow-y-auto">
+          <div className="w-full max-w-3xl relative z-10">
+            <h2 className="!text-[24px] md:!text-[30px] !leading-[1.2] font-bold text-center mb-6 text-[#F8FAFC]">
+              {headerSearchTitle}
+            </h2>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const q = headerSearchQuery.trim();
+                if (!q) return;
+                setIsSearchOpen(false);
+                window.location.href = `/search?q=${encodeURIComponent(q)}`;
+              }}
+              className="relative flex items-center bg-[#12161F] border border-[#242B3B] focus-within:border-[#3C4CFF] rounded-xl px-4 transition-colors"
+            >
+              <Search className="w-5 h-5 text-[#7A869A] shrink-0" />
+              <input
+                type="text"
+                autoFocus
+                value={headerSearchQuery}
+                onChange={(e) => setHeaderSearchQuery(e.target.value)}
+                placeholder={headerSearchPlaceholder}
+                className="w-full bg-transparent py-3.5 px-3 text-[#F8FAFC] placeholder-[#64748B] text-[16px] outline-none"
+              />
+              {headerSearchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setHeaderSearchQuery("")}
+                  className="text-xs text-[#94A3B8] hover:text-white px-2 py-1 cursor-pointer"
+                >
+                  Clear
+                </button>
+              )}
+              <button
+                type="submit"
+                aria-label="Submit search"
+                className="ml-1 bg-[#3C4CFF] hover:bg-[#3440CB] text-white text-sm font-bold px-5 py-2 rounded-lg transition-colors cursor-pointer shrink-0"
+              >
+                {headerSearchButtonText}
+              </button>
+            </form>
+
+            <div className="flex items-center justify-between mt-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs text-[#64748B] font-medium">{headerRelatedLabel}:</span>
+                {headerRelatedTags.map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => setHeaderSearchQuery(tag)}
+                    className="text-xs px-3 py-1 rounded-lg bg-[#171E2C] border border-[#242B3B] text-[#CBD5E1] hover:border-[#3C4CFF] hover:text-white transition-colors cursor-pointer"
+                  >
+                    {tag}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {headerSearchQuery.trim().length >= 3 && headerSuggestions.length > 0 && (
+              <div className="mt-6 bg-[#141414] border border-[#2E2E2E] rounded-xl overflow-hidden max-h-[340px] overflow-y-auto">
+                {headerSuggestions.map((s) => (
+                  <Link
+                    key={s.id}
+                    href={s.url}
+                    onClick={() => setIsSearchOpen(false)}
+                    className="flex items-center justify-between px-4 py-3 border-b border-[#242424] last:border-b-0 hover:bg-[#1E1E1E] transition-colors"
+                  >
+                    <span className="text-sm text-white line-clamp-1 pr-3">{s.title}</span>
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-[#3C4CFF]/20 text-[#7B86FF] shrink-0">
+                      {s.category || s.type}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Mobile overlay */}
       {isMobileMenuOpen && (

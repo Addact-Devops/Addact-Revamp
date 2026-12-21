@@ -1,0 +1,90 @@
+{
+  "kind": "singleType",
+  "collectionName": "search_pages",
+  "info": {
+    "singularName": "search-page",
+    "pluralName": "search-pages",
+    "displayName": "SearchPage"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "Title": {
+      "type": "string",
+      "default": "Search Addact"
+    },
+    "Subtitle": {
+      "type": "string",
+      "default": "Explore services, sub-services, hire experts, careers, blogs, case studies, and more."
+    },
+    "SearchPlaceholder": {
+      "type": "string",
+      "default": "Search services, blogs, careers, case studies..."
+    },
+    "SearchButtonText": {
+      "type": "string",
+      "default": "Search"
+    },
+    "BestMatchLabel": {
+      "type": "string",
+      "default": "Best Match"
+    },
+    "QuickJumpLabel": {
+      "type": "string",
+      "default": "Quick Jump"
+    },
+    "RelatedSearchesLabel": {
+      "type": "string",
+      "default": "Related Searches"
+    },
+    "NoResultsText": {
+      "type": "string",
+      "default": "No results found"
+    },
+    "MatchingServicesLabel": {
+      "type": "string",
+      "default": "Matching Services"
+    },
+    "ResourcesLabel": {
+      "type": "string",
+      "default": "Resources"
+    },
+    "HireExpertsLabel": {
+      "type": "string",
+      "default": "Hire Experts"
+    },
+    "IndustriesLabel": {
+      "type": "string",
+      "default": "Industries"
+    },
+    "CareersLabel": {
+      "type": "string",
+      "default": "Careers"
+    },
+    "HeaderRelatedKeywords": {
+      "type": "string",
+      "default": "Sitecore XM Cloud, Umbraco Migration, Headless CMS, AI Search Setup"
+    },
+    "Slug": {
+      "type": "string",
+      "default": "/search"
+    },
+    "SEO": {
+      "type": "component",
+      "component": "shared.seo",
+      "repeatable": false
+    },
+    "quickJumpDefault": {
+      "type": "component",
+      "component": "shared.quick-jump-rule",
+      "repeatable": false
+    },
+    "quickJumpRules": {
+      "type": "component",
+      "component": "shared.quick-jump-rule",
+      "repeatable": true
+    }
+  }
+}

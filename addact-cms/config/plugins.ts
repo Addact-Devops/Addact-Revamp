@@ -56,6 +56,10 @@ export default () => {
         },
       },
     },
+    "elasticsearch-sync": {
+      enabled: true,
+      resolve: "./src/plugins/elasticsearch-sync",
+    },
     // seo: {
     //   enabled: true,
     // },

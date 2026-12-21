@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@_sh/strapi-plugin-ckeditor": "^6.0.2",
+    "@elastic/elasticsearch": "^9.6.1",
     "@strapi/plugin-cloud": "5.16.0",
     "@strapi/plugin-graphql": "^5.16.0",
     "@strapi/plugin-users-permissions": "5.16.0",
