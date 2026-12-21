@@ -88,17 +88,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     activeFestival = null;
   }
 
-  if (!activeFestival) {
-    activeFestival = {
-      name: "Diwali",
-      primaryColor: "#B45309",
-      accentColor: "#FACC15",
-      bannerText: "🪔 Happy Diwali! Wishing you light, joy, and prosperity from Addact ✨",
-      bannerLink: "/contact-us",
-      effect: "diyas",
-    };
-  }
-
   return (
     <html lang="en">
       <head>

@@ -104,7 +104,7 @@ export default function FestivalThemeOverlay({ theme }: { theme: FestivalThemeDa
     <>
       {theme.bannerText && (
         <div
-          className="w-full text-center py-2.5 px-4 text-xs md:text-sm font-semibold text-white z-50 relative shadow-md border-b border-white/10"
+          className="fixed bottom-5 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-2xl text-center py-2.5 px-5 text-xs md:text-sm font-semibold text-white z-50 rounded-full shadow-xl border border-white/15 backdrop-blur-md"
           style={{
             background: `linear-gradient(90deg, ${theme.primaryColor || "#3C4CFF"} 0%, #1E1B4B 50%, ${theme.primaryColor || "#3C4CFF"} 100%)`,
           }}
