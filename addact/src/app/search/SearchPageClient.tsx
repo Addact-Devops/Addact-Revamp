@@ -583,7 +583,10 @@ export default function SearchPageClient({
                 <div className="text-center py-14 px-6 bg-[#11151E] border border-[#1E2534] rounded-2xl space-y-5">
                   <p className="text-[18px] font-semibold text-[#F8FAFC]">
                     {noResultsText}
-                    {query.trim() ? ` for "${query.trim()}"` : ""}.
+                    {query.trim()
+                      ? `${/\bfor$/i.test(noResultsText.trim()) ? "" : " for"} "${query.trim()}"`
+                      : ""}
+                    .
                   </p>
                   <div className="flex flex-wrap justify-center gap-2">
                     {headerRelatedKeywords
