@@ -79,31 +79,16 @@ export default function FestivalThemeOverlay({ theme }: { theme: FestivalThemeDa
     const rawCount = theme.particleCount ?? (eff === "holi" ? 45 : 50);
     const count = Math.min(500, Math.max(10, rawCount));
     const baseSize = Math.min(15, Math.max(1, theme.particleSize ?? (eff === "holi" ? 6 : eff === "diyas" ? 3 : 5)));
-    const hasMascot = Boolean(theme.mascotImage?.url);
-    const spawnParticle = () => {
-      if (hasMascot) {
-        return {
-          x: 64,
-          y: canvas.height - 64,
-          vx: 1.5 + Math.random() * 4.5,
-          vy: -(3.5 + Math.random() * 5.5),
-          size: baseSize * (0.6 + Math.random() * 0.8),
-          color: colors[Math.floor(Math.random() * colors.length)],
-          angle: Math.random() * Math.PI * 2,
-          spin: (Math.random() - 0.5) * 0.12,
-        };
-      }
-      return {
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        vx: (Math.random() - 0.5) * (eff === "petals" ? 0.9 : isRising ? 0.5 : 1.2),
-        vy: isRising ? -(0.4 + Math.random() * 1.1) : 1.0 + Math.random() * 1.8,
-        size: baseSize * (0.6 + Math.random() * 0.8),
-        color: colors[Math.floor(Math.random() * colors.length)],
-        angle: Math.random() * Math.PI * 2,
-        spin: (Math.random() - 0.5) * 0.1,
-      };
-    };
+    const spawnParticle = () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      vx: (Math.random() - 0.5) * (eff === "petals" ? 0.9 : isRising ? 0.5 : 1.2),
+      vy: isRising ? -(0.4 + Math.random() * 1.1) : 1.0 + Math.random() * 1.8,
+      size: baseSize * (0.6 + Math.random() * 0.8),
+      color: colors[Math.floor(Math.random() * colors.length)],
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.1,
+    });
 
     const particles = Array.from({ length: count }).map(spawnParticle);
 
@@ -113,15 +98,12 @@ export default function FestivalThemeOverlay({ theme }: { theme: FestivalThemeDa
         const p = particles[i];
         p.x += p.vx;
         p.y += p.vy;
-        if (hasMascot) p.vy += 0.08;
         p.angle += p.spin;
 
-        if (hasMascot && (p.y > canvas.height + 20 || p.x > canvas.width + 20)) {
-          particles[i] = spawnParticle();
-        } else if (isRising && p.y < -10) {
+        if (isRising && p.y < -10) {
           p.y = canvas.height + 10;
           p.x = Math.random() * canvas.width;
-        } else if (!isRising && !hasMascot && p.y > canvas.height + 10) {
+        } else if (!isRising && p.y > canvas.height + 10) {
           p.y = -10;
           p.x = Math.random() * canvas.width;
         }
