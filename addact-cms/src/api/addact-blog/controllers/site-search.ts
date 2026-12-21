@@ -173,7 +173,7 @@ export default {
             query: {
               multi_match: {
                 query: q,
-                fields: ["title^3", "summary^2", "category", "slug"],
+                fields: ["title^3", "summary^2", "category", "slug", "author^2"],
               },
             },
           }

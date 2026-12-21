@@ -12,7 +12,7 @@ async function getSearchPageContent() {
     const res = await fetch(
       `${strapiUrl}/api/search-page?populate[SEO][populate]=ogImage&populate[quickJumpDefault]=*&populate[quickJumpRules]=*`,
       {
-        next: { revalidate: 60 },
+        cache: "no-store",
       }
     );
     if (!res.ok) return {};
