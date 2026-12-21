@@ -583,6 +583,30 @@ const Header = ({
   ${transparentHeader && scrolled ? "bg-transparent border-transparent" : "bg-[#0F0F0F] border-b border-b-[#2e2e2e]"}
   ${headerHidden && !isMobileMenuOpen ? "-translate-y-full" : ""}`}
     >
+      {/* Festival Topbar */}
+      {(headerData as { festivalBanner?: { bannerText?: string; bannerLink?: string; primaryColor?: string } })?.festivalBanner?.bannerText && (
+        <div
+          className="w-full text-center py-2 px-4 text-xs md:text-sm font-semibold tracking-wide text-white border-b border-white/15 shadow-sm"
+          style={{
+            background: `linear-gradient(90deg, ${(headerData as { festivalBanner?: { primaryColor?: string } })?.festivalBanner?.primaryColor || "#3C4CFF"} 0%, #0F172A 50%, ${(headerData as { festivalBanner?: { primaryColor?: string } })?.festivalBanner?.primaryColor || "#3C4CFF"} 100%)`,
+          }}
+        >
+          {(headerData as { festivalBanner?: { bannerLink?: string; bannerText?: string } })?.festivalBanner?.bannerLink ? (
+            <Link
+              href={(headerData as { festivalBanner?: { bannerLink?: string } })!.festivalBanner!.bannerLink!}
+              className="hover:underline inline-flex items-center gap-2"
+            >
+              <span>{(headerData as { festivalBanner?: { bannerText?: string } })!.festivalBanner!.bannerText}</span>
+              <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/15 border border-white/25">
+                Explore →
+              </span>
+            </Link>
+          ) : (
+            <span>{(headerData as { festivalBanner?: { bannerText?: string } })!.festivalBanner!.bannerText}</span>
+          )}
+        </div>
+      )}
+
       {/* Banner */}
       {isBannerActuallyVisible && (
         <div

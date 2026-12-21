@@ -22,6 +22,8 @@ export interface FestivalThemeData {
   bannerText?: string;
   bannerLink?: string;
   effect?: FestivalEffect;
+  particleCount?: number;
+  effectZIndex?: number;
 }
 
 export default function FestivalThemeOverlay({ theme }: { theme: FestivalThemeData | null }) {
@@ -32,9 +34,13 @@ export default function FestivalThemeOverlay({ theme }: { theme: FestivalThemeDa
     const root = document.documentElement;
     if (theme.primaryColor) root.style.setProperty("--festival-primary", theme.primaryColor);
     if (theme.accentColor) root.style.setProperty("--festival-accent", theme.accentColor);
+    if (theme.bannerText) {
+      document.body.style.paddingTop = "36px";
+    }
     return () => {
       root.style.removeProperty("--festival-primary");
       root.style.removeProperty("--festival-accent");
+      document.body.style.paddingTop = "";
     };
   }, [theme]);
 
@@ -67,7 +73,8 @@ export default function FestivalThemeOverlay({ theme }: { theme: FestivalThemeDa
     };
     const colors = paletteMap[eff] || paletteMap.confetti;
 
-    const particles = Array.from({ length: eff === "holi" ? 45 : 50 }).map(() => ({
+    const count = theme.particleCount ?? (eff === "holi" ? 45 : 50);
+    const particles = Array.from({ length: count }).map(() => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
       vx: (Math.random() - 0.5) * (eff === "petals" ? 0.9 : isRising ? 0.5 : 1.2),
@@ -122,33 +129,26 @@ export default function FestivalThemeOverlay({ theme }: { theme: FestivalThemeDa
 
   return (
     <>
-      {theme.bannerText && (
-        <div
-          className="fixed bottom-5 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-2xl text-center py-2.5 px-5 text-xs md:text-sm font-semibold text-white z-50 rounded-full shadow-xl border border-white/15 backdrop-blur-md"
-          style={{
-            background: `linear-gradient(90deg, ${theme.primaryColor || "#3C4CFF"} 0%, #1E1B4B 50%, ${theme.primaryColor || "#3C4CFF"} 100%)`,
-          }}
-        >
-          {theme.bannerLink ? (
-            <Link href={theme.bannerLink} className="hover:underline inline-flex items-center gap-2">
-              <span>{theme.bannerText}</span>
-              <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/15 border border-white/25">
-                Explore →
-              </span>
-            </Link>
-          ) : (
-            <span>{theme.bannerText}</span>
-          )}
-        </div>
+      {theme.effect === "snow" && (
+        <SnowfallWrapper
+          snowflakeCount={theme.particleCount ?? 220}
+          zIndex={theme.effectZIndex ?? 9999}
+        />
       )}
-
-      {theme.effect === "snow" && <SnowfallWrapper />}
 
       {theme.effect && theme.effect !== "none" && theme.effect !== "snow" && (
         <canvas
           ref={canvasRef}
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-40"
+          style={{
+            position: "fixed",
+            width: "100vw",
+            height: "100vh",
+            top: 0,
+            left: 0,
+            pointerEvents: "none",
+            zIndex: theme.effectZIndex ?? 9999,
+          }}
         />
       )}
     </>

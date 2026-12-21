@@ -47,6 +47,14 @@
       "multiple": false,
       "required": false,
       "allowedTypes": ["images"]
+    },
+    "particleCount": {
+      "type": "integer",
+      "default": 220
+    },
+    "effectZIndex": {
+      "type": "integer",
+      "default": 9999
     }
   }
 }

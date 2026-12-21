@@ -64,14 +64,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   let activeFestival: FestivalThemeData | null = null;
   try {
     const strapiUrl =
-      process.env.NEXT_PUBLIC_STRAPI_URL ||
-      process.env.STRAPI_URL ||
-      "http://localhost:1337";
+      process.env.NEXT_PUBLIC_STRAPI_URL || process.env.STRAPI_URL || "http://localhost:1337";
     const fRes = await fetch(
       `${strapiUrl}/api/festival-themes?filters[isActive][$eq]=true&populate=festiveLogo`,
       {
         cache: "no-store",
-      }
+      },
     );
     if (fRes.ok) {
       const fJson = await fRes.json();
@@ -86,6 +84,32 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     }
   } catch {
     activeFestival = null;
+  }
+
+  if (activeFestival && headerRes?.addactHeader) {
+    const rawFestiveLogoUrl = (activeFestival as { festiveLogo?: { url?: string } } | null)
+      ?.festiveLogo?.url;
+    const strapiBase =
+      process.env.NEXT_PUBLIC_STRAPI_URL || process.env.STRAPI_URL || "http://localhost:1337";
+    const fullFestiveLogoUrl =
+      rawFestiveLogoUrl && !rawFestiveLogoUrl.startsWith("http")
+        ? `${strapiBase}${rawFestiveLogoUrl}`
+        : rawFestiveLogoUrl;
+    headerRes = {
+      ...headerRes,
+      addactHeader: {
+        ...headerRes.addactHeader,
+        festivalBanner: activeFestival,
+        ...(fullFestiveLogoUrl
+          ? {
+              logo: {
+                ...headerRes.addactHeader.logo,
+                url: fullFestiveLogoUrl,
+              },
+            }
+          : {}),
+      },
+    };
   }
 
   return (
