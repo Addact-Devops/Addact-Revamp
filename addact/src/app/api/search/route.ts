@@ -50,6 +50,14 @@ export async function GET(req: NextRequest) {
     }
   }
 
+  const dynamicFields = [
+    `title^${typeWeights.field_title ?? 6}`,
+    `summary^${typeWeights.field_summary ?? 3}`,
+    `category^${typeWeights.field_category ?? 1}`,
+    `slug^${typeWeights.field_slug ?? 1}`,
+    `author^${typeWeights.field_author ?? 2}`,
+  ];
+
   const baseQuery = query
     ? {
         bool: {
@@ -57,7 +65,7 @@ export async function GET(req: NextRequest) {
             {
               multi_match: {
                 query,
-                fields: ["title^3", "summary^2", "category", "slug", "author^2"],
+                fields: dynamicFields,
                 fuzziness: "AUTO",
               },
             },
@@ -66,7 +74,15 @@ export async function GET(req: NextRequest) {
             {
               multi_match: {
                 query,
-                fields: ["title^3", "summary^2", "category", "slug", "author^2"],
+                fields: dynamicFields,
+                type: "phrase",
+                boost: 5,
+              },
+            },
+            {
+              multi_match: {
+                query,
+                fields: dynamicFields,
                 operator: "and",
                 boost: 4,
               },
@@ -88,7 +104,9 @@ export async function GET(req: NextRequest) {
   const filter: Record<string, unknown>[] =
     types.length > 0 ? [{ terms: { "type.keyword": types } }] : [];
 
-  const functions = Object.entries(typeWeights).map(([t, weight]) => ({
+  const functions = Object.entries(typeWeights)
+    .filter(([t]) => !t.startsWith("field_"))
+    .map(([t, weight]) => ({
     filter: { term: { "type.keyword": t } },
     weight: Math.max(1, Number(weight) || 1),
   }));

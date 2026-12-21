@@ -171,6 +171,11 @@ export const HomePage = () => {
           "webinars",
           "press-releases",
           "careers",
+          "field_title",
+          "field_summary",
+          "field_category",
+          "field_slug",
+          "field_author",
         ] as const);
 
   return (
@@ -289,7 +294,9 @@ export const HomePage = () => {
               key={field}
               style={{ display: "flex", flexDirection: "column", fontSize: "13px", gap: "4px" }}
             >
-              <span style={{ fontWeight: 600 }}>{field}</span>
+              <span style={{ fontWeight: 600 }}>
+                {field.startsWith("field_") ? `Field: ${field.replace("field_", "")}` : field}
+              </span>
               <input
                 type="number"
                 min={1}

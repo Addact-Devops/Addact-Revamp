@@ -190,8 +190,8 @@ export default function SearchPageClient({
     }
 
     const controller = new AbortController();
+    setLoading(true);
     const timer = setTimeout(async () => {
-      setLoading(true);
       try {
         const params = new URLSearchParams({
           page: String(page),
