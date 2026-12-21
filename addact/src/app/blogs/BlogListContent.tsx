@@ -55,7 +55,13 @@ export default function BlogListContent({}: Props) {
   const [currentPage, setCurrentPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [categories, setCategories] = useState<string[]>([]);
-  const [bgImageUrl, setBgImageUrl] = useState<string | null>(null);
+  const initialBanner =
+    (data as { blogBanner?: { Banner?: BannerType[] }; BannerImage?: { url?: string } })?.blogBanner
+      ?.Banner?.[0] ||
+    (data as { BannerImage?: { url?: string } });
+  const [bgImageUrl, setBgImageUrl] = useState<string | null>(
+    initialBanner?.BannerImage?.url || null
+  );
   const [title, setTitle] = useState("The think tank");
   const [description, setDescription] = useState("");
   const route = usePathname();
