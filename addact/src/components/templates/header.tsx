@@ -377,6 +377,7 @@ const Header = ({
     "Search services, blogs, case studies, careers..."
   );
   const [headerSearchButtonText, setHeaderSearchButtonText] = useState("Search");
+  const [headerRelatedLabel, setHeaderRelatedLabel] = useState("Related");
   const [headerSuggestions, setHeaderSuggestions] = useState<
     Array<{ id: string; title: string; category?: string; type: string; url: string }>
   >([]);
@@ -396,6 +397,9 @@ const Header = ({
         }
         if (typeof d.SearchButtonText === "string" && d.SearchButtonText.trim()) {
           setHeaderSearchButtonText(d.SearchButtonText.trim());
+        }
+        if (typeof d.RelatedSearchesLabel === "string" && d.RelatedSearchesLabel.trim()) {
+          setHeaderRelatedLabel(d.RelatedSearchesLabel.trim());
         }
         const kw = d.HeaderRelatedKeywords;
         if (typeof kw === "string" && kw.trim()) {
@@ -820,7 +824,7 @@ const Header = ({
 
             <div className="flex items-center justify-between mt-4">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs text-[#64748B] font-medium">Related:</span>
+                <span className="text-xs text-[#64748B] font-medium">{headerRelatedLabel}:</span>
                 {headerRelatedTags.map((tag) => (
                   <button
                     key={tag}

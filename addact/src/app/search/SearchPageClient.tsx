@@ -89,6 +89,17 @@ const BADGE_STYLES: Record<string, { bg: string; text: string }> = {
 
 const PAGE_SIZE = 10;
 
+function decodeHtmlEntities(text?: string): string {
+  if (!text) return "";
+  return text
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&nbsp;/g, " ");
+}
+
 interface QuickJumpRule {
   keyword?: string;
   title?: string;
@@ -461,13 +472,13 @@ export default function SearchPageClient({
           )}
         </div>
 
-        {/* Empty Query: Show only Strapi Related Keywords in body */}
+        {/* Empty Query: Show only Strapi Related Keywords centered in body */}
         {!query.trim() ? (
-          <div className="bg-[#0F131B] border border-[#1E2534] rounded-2xl p-6 md:p-8">
+          <div className="bg-[#0F131B] border border-[#1E2534] rounded-2xl p-6 md:p-8 text-center">
             <p className="text-[12px] font-bold uppercase tracking-wider text-[#94A3B8] mb-4">
               {relatedSearchesLabel}
             </p>
-            <div className="flex flex-wrap gap-2.5">
+            <div className="flex flex-wrap justify-center gap-2.5">
               {headerRelatedKeywords
                 .split(",")
                 .map((s) => s.trim())
@@ -511,10 +522,10 @@ export default function SearchPageClient({
                     Top {bestMatch.category || bestMatch.type} Match
                   </span>
                   <h2 className="!text-[22px] md:!text-[26px] !leading-[1.3] font-bold text-white mb-2.5">
-                    {bestMatch.title}
+                    {decodeHtmlEntities(bestMatch.title)}
                   </h2>
                   <p className="text-[15px] text-[#CBD5E1] leading-relaxed mb-4 line-clamp-2">
-                    {bestMatch.summary}
+                    {decodeHtmlEntities(bestMatch.summary)}
                   </p>
                   <span className="text-[14px] font-bold text-[#60A5FA]">
                     Explore {bestMatch.category || bestMatch.type} →
@@ -525,10 +536,46 @@ export default function SearchPageClient({
 
             {/* Results Grid */}
             {restItems.length === 0 && !bestMatch ? (
-              <div className="text-center py-16 text-[#94A3B8] bg-[#11151E] border border-[#1E2534] rounded-2xl">
-                {noResultsText}
-                {query.trim() ? ` for "${query.trim()}"` : ""}.
-              </div>
+              loading ? (
+                <div className="text-center py-16 text-[#94A3B8] bg-[#11151E] border border-[#1E2534] rounded-2xl">
+                  Searching{query.trim() ? ` for "${query.trim()}"` : ""}...
+                </div>
+              ) : (
+                <div className="text-center py-14 px-6 bg-[#11151E] border border-[#1E2534] rounded-2xl space-y-5">
+                  <p className="text-[18px] font-semibold text-[#F8FAFC]">
+                    {noResultsText}
+                    {query.trim() ? ` for "${query.trim()}"` : ""}.
+                  </p>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    {headerRelatedKeywords
+                      .split(",")
+                      .map((s) => s.trim())
+                      .filter(Boolean)
+                      .map((term) => (
+                        <button
+                          key={term}
+                          type="button"
+                          onClick={() => {
+                            setQuery(term);
+                            setPage(1);
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                          }}
+                          className="px-3.5 py-1.5 rounded-lg bg-[#171E2C] border border-[#242B3B] hover:border-[#3C4CFF] text-[#CBD5E1] hover:text-white text-[13px] transition-colors cursor-pointer"
+                        >
+                          {term}
+                        </button>
+                      ))}
+                  </div>
+                  <div className="pt-2">
+                    <Link
+                      href="/contact-us"
+                      className="inline-block bg-[#3C4CFF] hover:bg-[#3440CB] text-white font-bold text-[14px] px-6 py-2.5 rounded-xl transition-colors"
+                    >
+                      {quickJumpDefault?.primaryCtaText || "Book a Free Consultation"}
+                    </Link>
+                  </div>
+                </div>
+              )
             ) : activeTopTab === "all" ? (
               <div className="space-y-8">
                 {[
@@ -621,10 +668,10 @@ export default function SearchPageClient({
                                   {item.category || item.type}
                                 </span>
                                 <h3 className="!text-[17px] !leading-[1.35] font-bold text-[#F8FAFC] mb-2">
-                                  {item.title}
+                                  {decodeHtmlEntities(item.title)}
                                 </h3>
                                 <p className="text-[14px] text-[#94A3B8] line-clamp-2 leading-relaxed">
-                                  {item.summary}
+                                  {decodeHtmlEntities(item.summary)}
                                 </p>
                               </div>
                             </Link>
@@ -659,10 +706,10 @@ export default function SearchPageClient({
                             {item.category || item.type}
                           </span>
                           <h3 className="!text-[17px] !leading-[1.35] font-bold text-[#F8FAFC] mb-2">
-                            {item.title}
+                            {decodeHtmlEntities(item.title)}
                           </h3>
                           <p className="text-[14px] text-[#94A3B8] line-clamp-2 leading-relaxed">
-                            {item.summary}
+                            {decodeHtmlEntities(item.summary)}
                           </p>
                         </div>
                       </Link>
