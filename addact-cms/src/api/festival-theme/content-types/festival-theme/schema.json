@@ -1,0 +1,52 @@
+{
+  "kind": "collectionType",
+  "collectionName": "festival_themes",
+  "info": {
+    "singularName": "festival-theme",
+    "pluralName": "festival-themes",
+    "displayName": "FestivalTheme"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "isActive": {
+      "type": "boolean",
+      "default": false
+    },
+    "startDate": {
+      "type": "date"
+    },
+    "endDate": {
+      "type": "date"
+    },
+    "primaryColor": {
+      "type": "string"
+    },
+    "accentColor": {
+      "type": "string"
+    },
+    "bannerText": {
+      "type": "string"
+    },
+    "bannerLink": {
+      "type": "string"
+    },
+    "effect": {
+      "type": "enumeration",
+      "enum": ["none", "snow", "confetti", "diyas"],
+      "default": "none"
+    },
+    "festiveLogo": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": ["images"]
+    }
+  }
+}

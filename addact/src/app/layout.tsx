@@ -8,6 +8,7 @@ import { getFooterData } from "@/graphql/queries/footer";
 import { getContactUsData } from "@/graphql/queries/getContactUs";
 import ScrollToTop from "@/components/atom/scrollToTop";
 import LayoutWrapper from "./LayoutWrapper";
+import FestivalThemeOverlay, { type FestivalThemeData } from "@/components/FestivalThemeOverlay";
 import TidioWrapper from "@/components/organisms/TidioWrapper";
 import CustomCursor from "@/components/atom/Customcursor";
 
@@ -60,6 +61,44 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     contactSidebarData = undefined;
   }
 
+  let activeFestival: FestivalThemeData | null = null;
+  try {
+    const strapiUrl =
+      process.env.NEXT_PUBLIC_STRAPI_URL ||
+      process.env.STRAPI_URL ||
+      "http://localhost:1337";
+    const fRes = await fetch(
+      `${strapiUrl}/api/festival-themes?filters[isActive][$eq]=true&populate=festiveLogo`,
+      {
+        cache: "no-store",
+      }
+    );
+    if (fRes.ok) {
+      const fJson = await fRes.json();
+      const today = new Date().toISOString().slice(0, 10);
+      const list = Array.isArray(fJson?.data) ? fJson.data : [];
+      activeFestival =
+        list.find((item: { startDate?: string; endDate?: string }) => {
+          const afterStart = !item.startDate || today >= item.startDate;
+          const beforeEnd = !item.endDate || today <= item.endDate;
+          return afterStart && beforeEnd;
+        }) || null;
+    }
+  } catch {
+    activeFestival = null;
+  }
+
+  if (!activeFestival) {
+    activeFestival = {
+      name: "Diwali",
+      primaryColor: "#B45309",
+      accentColor: "#FACC15",
+      bannerText: "🪔 Happy Diwali! Wishing you light, joy, and prosperity from Addact ✨",
+      bannerLink: "/contact-us",
+      effect: "diyas",
+    };
+  }
+
   return (
     <html lang="en">
       <head>
@@ -74,6 +113,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         className={`${geistSans.variable} ${geistMono.variable} ${montserrat.variable} ${poppins.variable} antialiased`}
       >
         <CustomCursor />
+        <FestivalThemeOverlay theme={activeFestival} />
         <noscript>
           <iframe
             src="https://www.googletagmanager.com/ns.html?id=GTM-M4B35B8"
