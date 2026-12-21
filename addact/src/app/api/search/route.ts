@@ -57,7 +57,7 @@ export async function GET(req: NextRequest) {
             {
               multi_match: {
                 query,
-                fields: ["title^3", "summary^2", "category", "slug"],
+                fields: ["title^3", "summary^2", "category", "slug", "author^2"],
                 fuzziness: "AUTO",
               },
             },
@@ -66,7 +66,7 @@ export async function GET(req: NextRequest) {
             {
               multi_match: {
                 query,
-                fields: ["title^3", "summary^2", "category", "slug"],
+                fields: ["title^3", "summary^2", "category", "slug", "author^2"],
                 operator: "and",
                 boost: 4,
               },

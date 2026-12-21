@@ -319,6 +319,28 @@ export default function SearchPageClient({
   const bestMatch = esItems[0];
   const restItems = activeTopTab === "all" && bestMatch ? esItems.slice(1) : esItems;
 
+  const relatedSearchTerms = useMemo(() => {
+    const seen = new Set<string>();
+    const normalizedQuery = query.trim().toLowerCase();
+    const dynamicTerms: string[] = [];
+
+    for (const item of restItems) {
+      const cleanTitle = (item.title || "")
+        .replace(/\s*\|\s*Addact.*$/i, "")
+        .replace(/\s*-\s*Addact.*$/i, "")
+        .trim();
+      if (!cleanTitle) continue;
+      const key = cleanTitle.toLowerCase();
+      if (key && key !== normalizedQuery && !seen.has(key)) {
+        seen.add(key);
+        dynamicTerms.push(cleanTitle);
+      }
+      if (dynamicTerms.length >= 6) break;
+    }
+
+    return dynamicTerms;
+  }, [restItems, query]);
+
   return (
     <main className="min-h-screen bg-[#090B10] text-[#F8FAFC] pt-[124px] pb-24">
       <div className="container-main">
@@ -722,27 +744,7 @@ export default function SearchPageClient({
             <div className="bg-[#0F131B] border border-[#1E2534] rounded-2xl p-6">
               <h3 className="!text-[15px] font-bold text-[#F1F5F9] mb-3.5">{relatedSearchesLabel}</h3>
               <div className="flex flex-wrap gap-2">
-                {useMemo(() => {
-                  const seen = new Set<string>();
-                  const normalizedQuery = query.trim().toLowerCase();
-                  const dynamicTerms: string[] = [];
-
-                  for (const item of restItems) {
-                    const cleanTitle = (item.title || "")
-                      .replace(/\s*\|\s*Addact.*$/i, "")
-                      .replace(/\s*-\s*Addact.*$/i, "")
-                      .trim();
-                    if (!cleanTitle) continue;
-                    const key = cleanTitle.toLowerCase();
-                    if (key && key !== normalizedQuery && !seen.has(key)) {
-                      seen.add(key);
-                      dynamicTerms.push(cleanTitle);
-                    }
-                    if (dynamicTerms.length >= 6) break;
-                  }
-
-                  return dynamicTerms;
-                }, [restItems, query]).map((term) => (
+                {relatedSearchTerms.map((term) => (
                   <button
                     key={term}
                     type="button"
