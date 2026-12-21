@@ -295,11 +295,13 @@ export default function SearchPageClient({
     } else if (tab.types) {
       setSelectedTypes(tab.types);
     }
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setPage(1);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const remaining = Math.max(0, esTotal - esItems.length);
@@ -398,6 +400,7 @@ export default function SearchPageClient({
                 onClick={() => {
                   setSelectedTypes(activeTopTab === "services" ? SERVICE_TYPES : RESOURCE_TYPES);
                   setPage(1);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
                 className={`px-3.5 py-1.5 rounded-lg text-[13px] cursor-pointer transition-colors ${
                   selectedTypes.length ===
@@ -417,6 +420,7 @@ export default function SearchPageClient({
                     onClick={() => {
                       setSelectedTypes([sub.key]);
                       setPage(1);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
                     }}
                     className={`px-3.5 py-1.5 rounded-lg text-[13px] cursor-pointer transition-colors ${
                       isSelected
@@ -710,6 +714,7 @@ export default function SearchPageClient({
                     onClick={() => {
                       setQuery(term);
                       setPage(1);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
                     }}
                     className="px-3 py-1.5 rounded-lg bg-[#171E2C] hover:bg-[#1E2738] text-[#CBD5E1] text-[13px] text-left transition-colors cursor-pointer"
                   >
