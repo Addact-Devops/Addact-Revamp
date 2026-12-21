@@ -44,7 +44,7 @@ type BlogType = {
 
 type Props = { data?: unknown };
 
-export default function BlogListContent({}: Props) {
+export default function BlogListContent({ data }: Props) {
   const searchParams = useSearchParams();
   const [addactBlogs, setAddactBlogs] = useState<BlogType[]>([]);
   const [filteredBlogs, setFilteredBlogs] = useState<BlogType[]>([]);
