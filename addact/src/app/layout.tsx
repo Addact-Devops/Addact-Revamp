@@ -9,8 +9,6 @@ import { getContactUsData } from "@/graphql/queries/getContactUs";
 import ScrollToTop from "@/components/atom/scrollToTop";
 import LayoutWrapper from "./LayoutWrapper";
 import FestivalThemeOverlay, { type FestivalThemeData } from "@/components/FestivalThemeOverlay";
-
-export const dynamic = "force-dynamic";
 import TidioWrapper from "@/components/organisms/TidioWrapper";
 import CustomCursor from "@/components/atom/Customcursor";
 
