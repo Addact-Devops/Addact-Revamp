@@ -439,7 +439,11 @@ export default function SearchPageClient({
         {/* Main 2-Column Content + Quick Jump Sidebar */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Results Column */}
-          <div className="lg:col-span-8 space-y-6">
+          <div
+            className={`lg:col-span-8 space-y-6 transition-opacity duration-200 ${
+              loading ? "opacity-60" : "opacity-100"
+            }`}
+          >
             {/* Best Match Card */}
             {bestMatch && activeTopTab === "all" && (
               <div>
