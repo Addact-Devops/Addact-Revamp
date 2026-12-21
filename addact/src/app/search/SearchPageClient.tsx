@@ -246,8 +246,15 @@ export default function SearchPageClient({
           setEsTotal(data.total || 0);
           if (activeTopTab === "all") {
             setEsCounts(data.counts || {});
-          } else {
-            setEsCounts((prev) => (Object.keys(prev).length === 0 ? data.counts || {} : prev));
+          } else if (page === 1) {
+            fetch(`/api/search?q=${encodeURIComponent(trimmedQ)}&page=1&pageSize=1`, {
+              signal: controller.signal,
+            })
+              .then((r) => (r.ok ? r.json() : null))
+              .then((cData) => {
+                if (cData?.counts) setEsCounts(cData.counts);
+              })
+              .catch(() => {});
           }
         } else if (page === 1) {
           setEsItems([]);
