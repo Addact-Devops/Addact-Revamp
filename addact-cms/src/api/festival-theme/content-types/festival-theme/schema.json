@@ -50,11 +50,21 @@
     },
     "particleCount": {
       "type": "integer",
-      "default": 220
+      "default": 220,
+      "min": 10,
+      "max": 500
     },
     "effectZIndex": {
       "type": "integer",
-      "default": 9999
+      "default": 9999,
+      "min": 1,
+      "max": 99999
+    },
+    "particleSize": {
+      "type": "float",
+      "default": 3,
+      "min": 1,
+      "max": 15
     }
   }
 }

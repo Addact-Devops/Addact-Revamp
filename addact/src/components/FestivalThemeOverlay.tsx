@@ -23,6 +23,7 @@ export interface FestivalThemeData {
   effect?: FestivalEffect;
   particleCount?: number;
   effectZIndex?: number;
+  particleSize?: number;
 }
 
 export default function FestivalThemeOverlay({ theme }: { theme: FestivalThemeData | null }) {
@@ -72,13 +73,15 @@ export default function FestivalThemeOverlay({ theme }: { theme: FestivalThemeDa
     };
     const colors = paletteMap[eff] || paletteMap.confetti;
 
-    const count = theme.particleCount ?? (eff === "holi" ? 45 : 50);
+    const rawCount = theme.particleCount ?? (eff === "holi" ? 45 : 50);
+    const count = Math.min(500, Math.max(10, rawCount));
+    const baseSize = Math.min(15, Math.max(1, theme.particleSize ?? (eff === "holi" ? 6 : eff === "diyas" ? 3 : 5)));
     const particles = Array.from({ length: count }).map(() => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
       vx: (Math.random() - 0.5) * (eff === "petals" ? 0.9 : isRising ? 0.5 : 1.2),
       vy: isRising ? -(0.4 + Math.random() * 1.1) : 1.0 + Math.random() * 1.8,
-      size: eff === "holi" ? 5 + Math.random() * 7 : eff === "diyas" ? 2 + Math.random() * 3 : 4 + Math.random() * 5,
+      size: baseSize * (0.6 + Math.random() * 0.8),
       color: colors[Math.floor(Math.random() * colors.length)],
       angle: Math.random() * Math.PI * 2,
       spin: (Math.random() - 0.5) * 0.1,
@@ -122,7 +125,7 @@ export default function FestivalThemeOverlay({ theme }: { theme: FestivalThemeDa
       cancelAnimationFrame(animId);
       window.removeEventListener("resize", resize);
     };
-  }, [theme?.effect, theme?.particleCount]);
+  }, [theme?.effect, theme?.particleCount, theme?.particleSize]);
 
   if (!theme) return null;
 
@@ -130,8 +133,9 @@ export default function FestivalThemeOverlay({ theme }: { theme: FestivalThemeDa
     <>
       {theme.effect === "snow" && (
         <SnowfallWrapper
-          snowflakeCount={theme.particleCount ?? 220}
+          snowflakeCount={Math.min(500, Math.max(10, theme.particleCount ?? 220))}
           zIndex={theme.effectZIndex ?? 9999}
+          maxRadius={Math.min(15, Math.max(1, theme.particleSize ?? 3))}
         />
       )}
 
