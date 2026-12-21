@@ -160,12 +160,44 @@ export default function FestivalThemeOverlay({ theme }: { theme: FestivalThemeDa
 
   return (
     <>
-      {theme.effect === "snow" && (
-        <SnowfallWrapper
-          snowflakeCount={Math.min(500, Math.max(10, theme.particleCount ?? 220))}
-          zIndex={theme.effectZIndex ?? 9999}
-          maxRadius={Math.min(15, Math.max(1, theme.particleSize ?? 3))}
-        />
+      {(theme.effect === "snow" || theme.effect === "gifts") && (
+        <>
+          <SnowfallWrapper
+            snowflakeCount={Math.min(500, Math.max(10, theme.particleCount ?? 220))}
+            zIndex={theme.effectZIndex ?? 9999}
+            maxRadius={Math.min(15, Math.max(1, theme.particleSize ?? 3))}
+          />
+          <div
+            aria-hidden="true"
+            style={{ zIndex: (theme.effectZIndex ?? 9999) - 2 }}
+            className="pointer-events-none fixed bottom-0 inset-x-0 h-14 md:h-20 overflow-hidden"
+          >
+            <svg
+              viewBox="0 0 1440 90"
+              preserveAspectRatio="none"
+              className="w-full h-full blur-[2px]"
+            >
+              <defs>
+                <linearGradient id="snowGradBack" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#E0F2FE" stopOpacity="0.55" />
+                  <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.85" />
+                </linearGradient>
+                <linearGradient id="snowGradFront" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#F8FAFC" stopOpacity="0.85" />
+                  <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.98" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M0,42 C160,18 320,62 500,36 C680,10 880,58 1080,32 C1260,12 1360,46 1440,28 L1440,90 L0,90 Z"
+                fill="url(#snowGradBack)"
+              />
+              <path
+                d="M0,58 C220,34 420,76 660,50 C900,24 1140,70 1440,44 L1440,90 L0,90 Z"
+                fill="url(#snowGradFront)"
+              />
+            </svg>
+          </div>
+        </>
       )}
 
       {theme.effect && theme.effect !== "none" && theme.effect !== "snow" && (
@@ -184,12 +216,23 @@ export default function FestivalThemeOverlay({ theme }: { theme: FestivalThemeDa
         />
       )}
       {theme.mascotImage?.url && (
-        <img
-          src={theme.mascotImage.url}
-          alt={theme.name || "Festival mascot"}
-          style={{ zIndex: (theme.effectZIndex ?? 9999) - 1 }}
-          className="pointer-events-none fixed bottom-4 left-4 w-24 md:w-32 h-auto object-contain select-none"
-        />
+        <>
+          <style>{`
+            @keyframes festival-walk {
+              0% { transform: translateX(-15vw); }
+              100% { transform: translateX(110vw); }
+            }
+            .festival-mascot-walk {
+              animation: festival-walk 14s linear infinite;
+            }
+          `}</style>
+          <img
+            src={theme.mascotImage.url}
+            alt={theme.name || "Festival mascot"}
+            style={{ zIndex: (theme.effectZIndex ?? 9999) - 1 }}
+            className="pointer-events-none fixed bottom-2 left-0 w-24 md:w-32 h-auto object-contain select-none festival-mascot-walk"
+          />
+        </>
       )}
     </>
   );
