@@ -39,7 +39,7 @@
     },
     "effect": {
       "type": "enumeration",
-      "enum": ["none", "snow", "confetti", "diyas"],
+      "enum": ["none", "snow", "confetti", "diyas", "fireworks", "holi", "petals", "tricolor", "stars"],
       "default": "none"
     },
     "festiveLogo": {

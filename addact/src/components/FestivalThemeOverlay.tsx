@@ -4,13 +4,24 @@ import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import SnowfallWrapper from "@/components/organisms/SnowfallWrapper";
 
+export type FestivalEffect =
+  | "none"
+  | "snow"
+  | "confetti"
+  | "diyas"
+  | "fireworks"
+  | "holi"
+  | "petals"
+  | "tricolor"
+  | "stars";
+
 export interface FestivalThemeData {
   name?: string;
   primaryColor?: string;
   accentColor?: string;
   bannerText?: string;
   bannerLink?: string;
-  effect?: "none" | "snow" | "confetti" | "diyas";
+  effect?: FestivalEffect;
 }
 
 export default function FestivalThemeOverlay({ theme }: { theme: FestivalThemeData | null }) {
@@ -42,17 +53,26 @@ export default function FestivalThemeOverlay({ theme }: { theme: FestivalThemeDa
     resize();
     window.addEventListener("resize", resize);
 
-    const isDiyas = theme.effect === "diyas";
-    const colors = isDiyas
-      ? ["#FACC15", "#F59E0B", "#FB923C", "#FEF08A"]
-      : ["#3C4CFF", "#FACC15", "#EC4899", "#22C55E", "#38BDF8"];
+    const eff = theme.effect;
+    const isRising = eff === "diyas" || eff === "fireworks";
+    const isCircle = eff === "diyas" || eff === "holi" || eff === "stars" || eff === "fireworks";
+    const paletteMap: Record<string, string[]> = {
+      diyas: ["#FACC15", "#F59E0B", "#FB923C", "#FEF08A"],
+      holi: ["#EC4899", "#A855F7", "#22C55E", "#FACC15", "#38BDF8", "#F97316"],
+      petals: ["#FDA4AF", "#F472B6", "#FBCFE8", "#FDE047"],
+      tricolor: ["#FF9933", "#FFFFFF", "#138808"],
+      stars: ["#FEF08A", "#E0F2FE", "#FACC15", "#FFFFFF"],
+      fireworks: ["#FACC15", "#EC4899", "#38BDF8", "#22C55E", "#F97316"],
+      confetti: ["#3C4CFF", "#FACC15", "#EC4899", "#22C55E", "#38BDF8"],
+    };
+    const colors = paletteMap[eff] || paletteMap.confetti;
 
-    const particles = Array.from({ length: isDiyas ? 35 : 55 }).map(() => ({
+    const particles = Array.from({ length: eff === "holi" ? 45 : 50 }).map(() => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      vx: (Math.random() - 0.5) * (isDiyas ? 0.4 : 1.2),
-      vy: isDiyas ? -(0.3 + Math.random() * 0.7) : 1.2 + Math.random() * 1.8,
-      size: isDiyas ? 2 + Math.random() * 3 : 4 + Math.random() * 5,
+      vx: (Math.random() - 0.5) * (eff === "petals" ? 0.9 : isRising ? 0.5 : 1.2),
+      vy: isRising ? -(0.4 + Math.random() * 1.1) : 1.0 + Math.random() * 1.8,
+      size: eff === "holi" ? 5 + Math.random() * 7 : eff === "diyas" ? 2 + Math.random() * 3 : 4 + Math.random() * 5,
       color: colors[Math.floor(Math.random() * colors.length)],
       angle: Math.random() * Math.PI * 2,
       spin: (Math.random() - 0.5) * 0.1,
@@ -65,10 +85,10 @@ export default function FestivalThemeOverlay({ theme }: { theme: FestivalThemeDa
         p.y += p.vy;
         p.angle += p.spin;
 
-        if (isDiyas && p.y < -10) {
+        if (isRising && p.y < -10) {
           p.y = canvas.height + 10;
           p.x = Math.random() * canvas.width;
-        } else if (!isDiyas && p.y > canvas.height + 10) {
+        } else if (!isRising && p.y > canvas.height + 10) {
           p.y = -10;
           p.x = Math.random() * canvas.width;
         }
@@ -77,8 +97,8 @@ export default function FestivalThemeOverlay({ theme }: { theme: FestivalThemeDa
         ctx.translate(p.x, p.y);
         ctx.rotate(p.angle);
         ctx.fillStyle = p.color;
-        if (isDiyas) {
-          ctx.shadowBlur = 10;
+        if (isCircle) {
+          ctx.shadowBlur = eff === "diyas" || eff === "stars" || eff === "fireworks" ? 10 : 0;
           ctx.shadowColor = p.color;
           ctx.beginPath();
           ctx.arc(0, 0, p.size, 0, Math.PI * 2);
