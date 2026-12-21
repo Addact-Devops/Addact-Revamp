@@ -12,7 +12,8 @@ export type FestivalEffect =
   | "holi"
   | "petals"
   | "tricolor"
-  | "stars";
+  | "stars"
+  | "gifts";
 
 export interface FestivalThemeData {
   name?: string;
@@ -24,6 +25,7 @@ export interface FestivalThemeData {
   particleCount?: number;
   effectZIndex?: number;
   particleSize?: number;
+  mascotImage?: { url?: string };
 }
 
 export default function FestivalThemeOverlay({ theme }: { theme: FestivalThemeData | null }) {
@@ -68,6 +70,7 @@ export default function FestivalThemeOverlay({ theme }: { theme: FestivalThemeDa
       petals: ["#FDA4AF", "#F472B6", "#FBCFE8", "#FDE047"],
       tricolor: ["#FF9933", "#FFFFFF", "#138808"],
       stars: ["#FEF08A", "#E0F2FE", "#FACC15", "#FFFFFF"],
+      gifts: ["#EF4444", "#22C55E", "#FACC15", "#3B82F6"],
       fireworks: ["#FACC15", "#EC4899", "#38BDF8", "#22C55E", "#F97316"],
       confetti: ["#3C4CFF", "#FACC15", "#EC4899", "#22C55E", "#38BDF8"],
     };
@@ -76,28 +79,49 @@ export default function FestivalThemeOverlay({ theme }: { theme: FestivalThemeDa
     const rawCount = theme.particleCount ?? (eff === "holi" ? 45 : 50);
     const count = Math.min(500, Math.max(10, rawCount));
     const baseSize = Math.min(15, Math.max(1, theme.particleSize ?? (eff === "holi" ? 6 : eff === "diyas" ? 3 : 5)));
-    const particles = Array.from({ length: count }).map(() => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      vx: (Math.random() - 0.5) * (eff === "petals" ? 0.9 : isRising ? 0.5 : 1.2),
-      vy: isRising ? -(0.4 + Math.random() * 1.1) : 1.0 + Math.random() * 1.8,
-      size: baseSize * (0.6 + Math.random() * 0.8),
-      color: colors[Math.floor(Math.random() * colors.length)],
-      angle: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 0.1,
-    }));
+    const hasMascot = Boolean(theme.mascotImage?.url);
+    const spawnParticle = () => {
+      if (hasMascot) {
+        return {
+          x: 64,
+          y: canvas.height - 64,
+          vx: 1.5 + Math.random() * 4.5,
+          vy: -(3.5 + Math.random() * 5.5),
+          size: baseSize * (0.6 + Math.random() * 0.8),
+          color: colors[Math.floor(Math.random() * colors.length)],
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.12,
+        };
+      }
+      return {
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * (eff === "petals" ? 0.9 : isRising ? 0.5 : 1.2),
+        vy: isRising ? -(0.4 + Math.random() * 1.1) : 1.0 + Math.random() * 1.8,
+        size: baseSize * (0.6 + Math.random() * 0.8),
+        color: colors[Math.floor(Math.random() * colors.length)],
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.1,
+      };
+    };
+
+    const particles = Array.from({ length: count }).map(spawnParticle);
 
     const render = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (const p of particles) {
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
         p.x += p.vx;
         p.y += p.vy;
+        if (hasMascot) p.vy += 0.08;
         p.angle += p.spin;
 
-        if (isRising && p.y < -10) {
+        if (hasMascot && (p.y > canvas.height + 20 || p.x > canvas.width + 20)) {
+          particles[i] = spawnParticle();
+        } else if (isRising && p.y < -10) {
           p.y = canvas.height + 10;
           p.x = Math.random() * canvas.width;
-        } else if (!isRising && p.y > canvas.height + 10) {
+        } else if (!isRising && !hasMascot && p.y > canvas.height + 10) {
           p.y = -10;
           p.x = Math.random() * canvas.width;
         }
@@ -106,7 +130,12 @@ export default function FestivalThemeOverlay({ theme }: { theme: FestivalThemeDa
         ctx.translate(p.x, p.y);
         ctx.rotate(p.angle);
         ctx.fillStyle = p.color;
-        if (isCircle) {
+        if (eff === "gifts") {
+          ctx.font = `${Math.round(p.size * 4)}px serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("🎁", 0, 0);
+        } else if (isCircle) {
           ctx.shadowBlur = eff === "diyas" || eff === "stars" || eff === "fireworks" ? 10 : 0;
           ctx.shadowColor = p.color;
           ctx.beginPath();
@@ -125,7 +154,7 @@ export default function FestivalThemeOverlay({ theme }: { theme: FestivalThemeDa
       cancelAnimationFrame(animId);
       window.removeEventListener("resize", resize);
     };
-  }, [theme?.effect, theme?.particleCount, theme?.particleSize]);
+  }, [theme?.effect, theme?.particleCount, theme?.particleSize, theme?.mascotImage?.url]);
 
   if (!theme) return null;
 
@@ -152,6 +181,14 @@ export default function FestivalThemeOverlay({ theme }: { theme: FestivalThemeDa
             pointerEvents: "none",
             zIndex: theme.effectZIndex ?? 9999,
           }}
+        />
+      )}
+      {theme.mascotImage?.url && (
+        <img
+          src={theme.mascotImage.url}
+          alt={theme.name || "Festival mascot"}
+          style={{ zIndex: (theme.effectZIndex ?? 9999) - 1 }}
+          className="pointer-events-none fixed bottom-4 left-4 w-24 md:w-32 h-auto object-contain select-none"
         />
       )}
     </>

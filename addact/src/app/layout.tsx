@@ -66,7 +66,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     const strapiUrl =
       process.env.NEXT_PUBLIC_STRAPI_URL || process.env.STRAPI_URL || "http://localhost:1337";
     const fRes = await fetch(
-      `${strapiUrl}/api/festival-themes?filters[isActive][$eq]=true&populate=festiveLogo`,
+      `${strapiUrl}/api/festival-themes?filters[isActive][$eq]=true&populate=*`,
       {
         cache: "no-store",
       },
@@ -95,6 +95,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       rawFestiveLogoUrl && !rawFestiveLogoUrl.startsWith("http")
         ? `${strapiBase}${rawFestiveLogoUrl}`
         : rawFestiveLogoUrl;
+    const rawMascotUrl = (activeFestival as { mascotImage?: { url?: string } } | null)
+      ?.mascotImage?.url;
+    if (rawMascotUrl && !rawMascotUrl.startsWith("http")) {
+      (activeFestival as { mascotImage?: { url?: string } }).mascotImage = {
+        url: `${strapiBase}${rawMascotUrl}`,
+      };
+    }
     headerRes = {
       ...headerRes,
       addactHeader: {

@@ -39,10 +39,16 @@
     },
     "effect": {
       "type": "enumeration",
-      "enum": ["none", "snow", "confetti", "diyas", "fireworks", "holi", "petals", "tricolor", "stars"],
+      "enum": ["none", "snow", "confetti", "diyas", "fireworks", "holi", "petals", "tricolor", "stars", "gifts"],
       "default": "none"
     },
     "festiveLogo": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": ["images"]
+    },
+    "mascotImage": {
       "type": "media",
       "multiple": false,
       "required": false,
