@@ -475,11 +475,17 @@ export default function SearchPageClient({
         {/* Empty Query: Show Related Keywords (left) + Quick Jump (right) */}
         {!query.trim() ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-8 bg-[#0F131B] border border-[#1E2534] rounded-2xl p-6 md:p-8 text-center">
-              <p className="text-[12px] font-bold uppercase tracking-wider text-[#94A3B8] mb-4">
+            <div className="lg:col-span-8 bg-gradient-to-b from-[#121826] to-[#0F131B] border border-[#1E2534] rounded-2xl p-8 md:p-10 text-center flex flex-col items-center justify-center min-h-[260px]">
+              <div className="w-11 h-11 rounded-full bg-[#3C4CFF]/15 border border-[#3C4CFF]/30 flex items-center justify-center mb-4">
+                <SearchIcon className="w-5 h-5 text-[#60A5FA]" />
+              </div>
+              <p className="text-[12px] font-bold uppercase tracking-wider text-[#94A3B8] mb-2">
                 {relatedSearchesLabel}
               </p>
-              <div className="flex flex-wrap justify-center gap-2.5">
+              <p className="text-[14px] text-[#64748B] mb-6 max-w-md">
+                {searchPlaceholder}
+              </p>
+              <div className="flex flex-wrap justify-center gap-2.5 max-w-xl">
                 {headerRelatedKeywords
                   .split(",")
                   .map((s) => s.trim())
@@ -493,7 +499,7 @@ export default function SearchPageClient({
                         setPage(1);
                         window.scrollTo({ top: 0, behavior: "smooth" });
                       }}
-                      className="px-4 py-2 rounded-xl bg-[#171E2C] border border-[#242B3B] hover:border-[#3C4CFF] hover:text-white text-[#CBD5E1] text-[14px] transition-colors cursor-pointer"
+                      className="px-4 py-2.5 rounded-xl bg-[#171E2C] border border-[#242B3B] hover:border-[#3C4CFF] hover:bg-[#1C2436] hover:text-white text-[#CBD5E1] text-[14px] font-medium transition-colors cursor-pointer"
                     >
                       {term}
                     </button>

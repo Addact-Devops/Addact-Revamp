@@ -104,10 +104,24 @@ export default {
                     ? (item.Author || item.author).trim()
                     : Array.isArray(item.Author || item.author)
                       ? (item.Author || item.author)
-                          .map((x: any) => x?.Name || x?.AuthorName || x?.name || x?.FullName || x?.Title || "")
+                          .map(
+                            (x: any) =>
+                              x?.ReferenceTitle ||
+                              x?.Author?.Name ||
+                              x?.Author?.name ||
+                              x?.Name ||
+                              x?.AuthorName ||
+                              x?.name ||
+                              x?.FullName ||
+                              x?.Title ||
+                              ""
+                          )
                           .filter(Boolean)
                           .join(", ")
                       : (
+                          (item.Author || item.author)?.ReferenceTitle ||
+                          (item.Author || item.author)?.Author?.Name ||
+                          (item.Author || item.author)?.Author?.name ||
                           (item.Author || item.author)?.Name ||
                           (item.Author || item.author)?.AuthorName ||
                           (item.Author || item.author)?.name ||
