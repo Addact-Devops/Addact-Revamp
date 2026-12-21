@@ -156,6 +156,13 @@ export interface AddactHeaderData {
   };
   announcementLink?: HeaderLink;
   contactDetails?: HeaderLink[]; // ARRAY (repeatable: true)
+  festivalBanner?: {
+    name?: string;
+    bannerText?: string;
+    bannerLink?: string;
+    primaryColor?: string;
+    accentColor?: string;
+  };
 }
 
 export interface AddactHeaderResponse {
