@@ -81,6 +81,7 @@ export default async function SearchPage() {
           hireExpertsLabel={content?.HireExpertsLabel}
           industriesLabel={content?.IndustriesLabel}
           careersLabel={content?.CareersLabel}
+          headerRelatedKeywords={content?.HeaderRelatedKeywords}
           quickJumpDefault={content?.quickJumpDefault}
           quickJumpRules={content?.quickJumpRules}
         />

@@ -113,6 +113,7 @@ interface SearchPageClientProps {
   hireExpertsLabel?: string;
   industriesLabel?: string;
   careersLabel?: string;
+  headerRelatedKeywords?: string;
   quickJumpDefault?: QuickJumpRule;
   quickJumpRules?: QuickJumpRule[];
 }
@@ -121,7 +122,6 @@ export default function SearchPageClient({
   pageTitle = "Search Results",
   pageSubtitle,
   searchPlaceholder = "Search services, blogs, careers, case studies...",
-  searchButtonText = "Search",
   bestMatchLabel = "Best Match",
   quickJumpLabel = "Quick Jump",
   relatedSearchesLabel = "Related Searches",
@@ -131,6 +131,7 @@ export default function SearchPageClient({
   hireExpertsLabel = "Hire Experts",
   industriesLabel = "Industries",
   careersLabel = "Careers",
+  headerRelatedKeywords = "Sitecore XM Cloud, Umbraco Migration, Headless CMS, AI Search Setup",
   quickJumpDefault,
   quickJumpRules = [],
 }: SearchPageClientProps) {
@@ -167,7 +168,13 @@ export default function SearchPageClient({
 
   useEffect(() => {
     const trimmedQ = query.trim();
-    if (trimmedQ.length > 0 && trimmedQ.length < 3) {
+    if (!trimmedQ) {
+      setEsItems([]);
+      setEsTotal(0);
+      setLoading(false);
+      return;
+    }
+    if (trimmedQ.length < 3) {
       return;
     }
 
@@ -358,16 +365,11 @@ export default function SearchPageClient({
                   <X className="w-4 h-4" />
                 </button>
               )}
-              <button
-                type="submit"
-                className="bg-[#3C4CFF] hover:bg-[#3440CB] text-white font-bold text-[13px] md:text-[14px] px-4 md:px-6 py-2 md:py-2.5 rounded-lg transition-colors cursor-pointer shrink-0"
-              >
-                {loading ? "Searching..." : searchButtonText}
-              </button>
             </form>
           </div>
 
-          {/* Top Filter Pills */}
+          {/* Top Filter Pills — only when query is non-empty */}
+          {query.trim().length > 0 && (
           <div className="flex items-center gap-2 md:gap-2.5 overflow-x-auto md:flex-wrap pb-4 border-b border-[#1E2534] mb-4">
             {TOP_TABS.map((tab) => {
               const isActive = activeTopTab === tab.key;
@@ -388,9 +390,10 @@ export default function SearchPageClient({
               );
             })}
           </div>
+          )}
 
           {/* Sub-filter bar for Services or Resources */}
-          {(activeTopTab === "resources" || activeTopTab === "services") && (
+          {query.trim().length > 0 && (activeTopTab === "resources" || activeTopTab === "services") && (
             <div className="bg-[#0E121A] border border-[#1C2332] rounded-xl px-4 py-3 flex flex-wrap items-center gap-2.5">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] mr-1">
                 Refine {activeTopTab}:
@@ -436,7 +439,35 @@ export default function SearchPageClient({
           )}
         </div>
 
-        {/* Main 2-Column Content + Quick Jump Sidebar */}
+        {/* Empty Query: Show only Strapi Related Keywords in body */}
+        {!query.trim() ? (
+          <div className="bg-[#0F131B] border border-[#1E2534] rounded-2xl p-6 md:p-8">
+            <p className="text-[12px] font-bold uppercase tracking-wider text-[#94A3B8] mb-4">
+              {relatedSearchesLabel}
+            </p>
+            <div className="flex flex-wrap gap-2.5">
+              {headerRelatedKeywords
+                .split(",")
+                .map((s) => s.trim())
+                .filter(Boolean)
+                .map((term) => (
+                  <button
+                    key={term}
+                    type="button"
+                    onClick={() => {
+                      setQuery(term);
+                      setPage(1);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    className="px-4 py-2 rounded-xl bg-[#171E2C] border border-[#242B3B] hover:border-[#3C4CFF] hover:text-white text-[#CBD5E1] text-[14px] transition-colors cursor-pointer"
+                  >
+                    {term}
+                  </button>
+                ))}
+            </div>
+          </div>
+        ) : (
+        /* Main 2-Column Content + Quick Jump Sidebar */
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Results Column */}
           <div
@@ -729,6 +760,7 @@ export default function SearchPageClient({
             </div>
           </aside>
         </div>
+        )}
       </div>
     </main>
   );
