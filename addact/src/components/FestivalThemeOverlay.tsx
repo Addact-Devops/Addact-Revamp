@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import Link from "next/link";
 import SnowfallWrapper from "@/components/organisms/SnowfallWrapper";
 
 export type FestivalEffect =
@@ -123,7 +122,7 @@ export default function FestivalThemeOverlay({ theme }: { theme: FestivalThemeDa
       cancelAnimationFrame(animId);
       window.removeEventListener("resize", resize);
     };
-  }, [theme?.effect]);
+  }, [theme?.effect, theme?.particleCount]);
 
   if (!theme) return null;
 
