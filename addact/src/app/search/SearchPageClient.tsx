@@ -472,32 +472,65 @@ export default function SearchPageClient({
           )}
         </div>
 
-        {/* Empty Query: Show only Strapi Related Keywords centered in body */}
+        {/* Empty Query: Show Related Keywords (left) + Quick Jump (right) */}
         {!query.trim() ? (
-          <div className="bg-[#0F131B] border border-[#1E2534] rounded-2xl p-6 md:p-8 text-center">
-            <p className="text-[12px] font-bold uppercase tracking-wider text-[#94A3B8] mb-4">
-              {relatedSearchesLabel}
-            </p>
-            <div className="flex flex-wrap justify-center gap-2.5">
-              {headerRelatedKeywords
-                .split(",")
-                .map((s) => s.trim())
-                .filter(Boolean)
-                .map((term) => (
-                  <button
-                    key={term}
-                    type="button"
-                    onClick={() => {
-                      setQuery(term);
-                      setPage(1);
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
-                    className="px-4 py-2 rounded-xl bg-[#171E2C] border border-[#242B3B] hover:border-[#3C4CFF] hover:text-white text-[#CBD5E1] text-[14px] transition-colors cursor-pointer"
-                  >
-                    {term}
-                  </button>
-                ))}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-8 bg-[#0F131B] border border-[#1E2534] rounded-2xl p-6 md:p-8 text-center">
+              <p className="text-[12px] font-bold uppercase tracking-wider text-[#94A3B8] mb-4">
+                {relatedSearchesLabel}
+              </p>
+              <div className="flex flex-wrap justify-center gap-2.5">
+                {headerRelatedKeywords
+                  .split(",")
+                  .map((s) => s.trim())
+                  .filter(Boolean)
+                  .map((term) => (
+                    <button
+                      key={term}
+                      type="button"
+                      onClick={() => {
+                        setQuery(term);
+                        setPage(1);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      className="px-4 py-2 rounded-xl bg-[#171E2C] border border-[#242B3B] hover:border-[#3C4CFF] hover:text-white text-[#CBD5E1] text-[14px] transition-colors cursor-pointer"
+                    >
+                      {term}
+                    </button>
+                  ))}
+              </div>
             </div>
+
+            <aside className="lg:col-span-4 space-y-6">
+              <div>
+                <p className="text-[12px] font-bold uppercase tracking-wider text-[#94A3B8] mb-3">
+                  {quickJumpLabel}
+                </p>
+                <div className="bg-[#0F131B] border border-[#1E2534] rounded-2xl p-6 space-y-4">
+                  <h3 className="!text-[16px] font-bold text-[#F1F5F9]">
+                    {quickJumpDefault?.title || "Need a Digital Partner?"}
+                  </h3>
+                  <p className="text-[14px] text-[#94A3B8] leading-relaxed">
+                    {quickJumpDefault?.description ||
+                      "Talk directly with our certified architects for audits, migrations, or dedicated hiring."}
+                  </p>
+                  <div className="flex flex-col gap-2.5 pt-1">
+                    <Link
+                      href={quickJumpDefault?.primaryCtaLink || "/contact-us"}
+                      className="w-full text-center bg-[#3C4CFF] hover:bg-[#3440CB] text-white font-bold text-[14px] py-3 rounded-xl transition-colors"
+                    >
+                      {quickJumpDefault?.primaryCtaText || "Book a Free Consultation"}
+                    </Link>
+                    <Link
+                      href={quickJumpDefault?.secondaryCtaLink || "/hire-experts"}
+                      className="w-full text-center bg-[#171E2C] border border-[#283349] hover:border-[#3C4CFF] text-[#CBD5E1] font-medium text-[14px] py-3 rounded-xl transition-colors"
+                    >
+                      {quickJumpDefault?.secondaryCtaText || "Hire Dedicated Developers"}
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </aside>
           </div>
         ) : (
         /* Main 2-Column Content + Quick Jump Sidebar */

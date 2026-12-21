@@ -99,6 +99,22 @@ export default {
                 category: src.category,
                 title: extractTitle(item),
                 summary: extractSummary(item),
+                author:
+                  typeof (item.Author || item.author) === "string"
+                    ? (item.Author || item.author).trim()
+                    : Array.isArray(item.Author || item.author)
+                      ? (item.Author || item.author)
+                          .map((x: any) => x?.Name || x?.AuthorName || x?.name || x?.FullName || x?.Title || "")
+                          .filter(Boolean)
+                          .join(", ")
+                      : (
+                          (item.Author || item.author)?.Name ||
+                          (item.Author || item.author)?.AuthorName ||
+                          (item.Author || item.author)?.name ||
+                          (item.Author || item.author)?.FullName ||
+                          (item.Author || item.author)?.Title ||
+                          ""
+                        ).trim(),
                 slug,
                 url: buildUrl(src.basePath, slug),
                 publishedAt: item.PublishDate || item.publishedAt || null,
