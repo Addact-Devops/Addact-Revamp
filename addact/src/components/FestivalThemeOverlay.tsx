@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import SnowfallWrapper from "@/components/organisms/SnowfallWrapper";
 
 export type FestivalEffect =
@@ -30,6 +30,47 @@ export interface FestivalThemeData {
 
 export default function FestivalThemeOverlay({ theme }: { theme: FestivalThemeData | null }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const htmlContainerRef = useRef<HTMLDivElement | null>(null);
+  const [mascotHtml, setMascotHtml] = useState<string>("");
+
+  useEffect(() => {
+    const url = theme?.mascotImage?.url;
+    if (!url || !/\.html?(\?|$)/i.test(url)) {
+      setMascotHtml("");
+      return;
+    }
+    let cancelled = false;
+    fetch(`/api/mascot-html?url=${encodeURIComponent(url)}`)
+      .then((r) => (r.ok ? r.text() : ""))
+      .then((html) => {
+        if (!cancelled) setMascotHtml(html);
+      })
+      .catch(() => {
+        if (!cancelled) setMascotHtml("");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [theme?.mascotImage?.url]);
+
+  useEffect(() => {
+    const container = htmlContainerRef.current;
+    if (!container || !mascotHtml) return;
+    container.innerHTML = mascotHtml;
+    const scripts = Array.from(container.querySelectorAll("script"));
+    for (const oldScript of scripts) {
+      const newScript = document.createElement("script");
+      if (oldScript.src) {
+        newScript.src = oldScript.src;
+      } else {
+        newScript.textContent = oldScript.textContent;
+      }
+      oldScript.parentNode?.replaceChild(newScript, oldScript);
+    }
+    return () => {
+      container.innerHTML = "";
+    };
+  }, [mascotHtml]);
 
   useEffect(() => {
     if (!theme) return;
@@ -208,12 +249,22 @@ export default function FestivalThemeOverlay({ theme }: { theme: FestivalThemeDa
               animation: festival-walk 14s linear infinite;
             }
           `}</style>
-          <img
-            src={theme.mascotImage.url}
-            alt={theme.name || "Festival mascot"}
-            style={{ zIndex: (theme.effectZIndex ?? 9999) - 1 }}
-            className="pointer-events-none fixed bottom-2 left-0 w-24 md:w-32 h-auto object-contain select-none festival-mascot-walk"
-          />
+          {/\.html?(\?|$)/i.test(theme.mascotImage.url) ? (
+            mascotHtml ? (
+              <div
+                ref={htmlContainerRef}
+                style={{ zIndex: (theme.effectZIndex ?? 9999) - 1 }}
+                className="relative"
+              />
+            ) : null
+          ) : (
+            <img
+              src={theme.mascotImage.url}
+              alt={theme.name || "Festival mascot"}
+              style={{ zIndex: (theme.effectZIndex ?? 9999) - 1 }}
+              className="pointer-events-none fixed bottom-2 left-0 w-24 md:w-32 h-auto object-contain select-none festival-mascot-walk"
+            />
+          )}
         </>
       )}
     </>
